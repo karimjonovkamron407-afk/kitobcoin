@@ -1073,20 +1073,39 @@ html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3e
 <label>Muallif<input id="bookAuthor" type="text" placeholder="Muallif ismi" required maxlength="60"></label>
 <label>Kitob holati<select id="bookCondition" required><option value="">Tanlang</option><option>Yangi</option><option>Yaxshi</option><option>O‘qilgan, lekin soz</option></select></label>
 <label>Janr<select id="bookCategory" required><option value="">Tanlang</option><option>Badiiy adabiyot</option><option>Fantastika</option><option>Ilmiy-ommabop</option><option>Darslik</option><option>Shaxsiy rivojlanish</option><option>Boshqa</option></select></label>
-<label style="grid-auto-flow:column;justify-content:start;align-items:center;gap:10px;cursor:pointer"><input id="bookExchange" type="checkbox" checked style="width:auto;margin:0" disabled> 🔄 Kitobga yoki 🪙 Coin bilan almashish</label>
+<div style="display:grid;gap:6px">
+  <span style="font-size:13.5px;font-weight:600">Almashish turi</span>
+  <input type="hidden" id="bookExchangeMode" value="both">
+  <div id="addExModeTabs" class="ach-tabs" style="margin:0;flex-wrap:wrap">
+    <button type="button" class="ach-tab on" data-exmode="both">🔄 + 🪙 Kitob yoki Coin</button>
+    <button type="button" class="ach-tab" data-exmode="book">🔄 Faqat kitobga</button>
+    <button type="button" class="ach-tab" data-exmode="coin">🪙 Faqat Coin bilan</button>
+  </div>
+</div>
 <label id="wantBookLabel">Qaysi kitobga almashtirmoqchisiz? <small>(ixtiyoriy)</small><input id="bookWant" type="text" maxlength="80" placeholder="Masalan: Mehrobdan chayon"></label>
-<label id="coinPriceLabel">Coin bilan almashish narxi <small>(ixtiyoriy, 0 = faqat kitobga)</small><input id="bookCoinPrice" type="number" min="0" max="100000" step="1" value="0" placeholder="Masalan: 20"><small id="bookCoinFeeHint">Har 20 Coindan 1 ta Coin saytga komissiya sifatida olinadi.</small></label>
+<label id="coinPriceLabel">Coin bilan almashish narxi <small id="coinPriceSub">(ixtiyoriy, 0 = faqat kitobga)</small>
+  <input id="bookCoinPrice" type="number" min="0" max="100000" step="1" value="0" placeholder="Masalan: 20">
+  <div id="coinPriceChips" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+    <button type="button" class="btn secondary" data-coin-chip="10" style="padding:5px 10px;font-size:12px">10 🪙</button>
+    <button type="button" class="btn secondary" data-coin-chip="20" style="padding:5px 10px;font-size:12px">20 🪙</button>
+    <button type="button" class="btn secondary" data-coin-chip="40" style="padding:5px 10px;font-size:12px">40 🪙</button>
+    <button type="button" class="btn secondary" data-coin-chip="60" style="padding:5px 10px;font-size:12px">60 🪙</button>
+    <button type="button" class="btn secondary" data-coin-chip="100" style="padding:5px 10px;font-size:12px">100 🪙</button>
+  </div>
+  <small id="bookCoinFeeHint">Har 20 Coindan 1 ta Coin saytga komissiya sifatida olinadi.</small>
+</label>
 <label>Telegram username <small>(ixtiyoriy)</small><input id="telegramUser" type="text" placeholder="@username (shart emas)" maxlength="32" pattern="@?[A-Za-z0-9_]{5,32}"><small>Bo‘sh qoldirsangiz aloqa sayt chatida bo‘ladi.</small></label>
 <label>Qo‘shimcha ma’lumot<textarea id="bookDescription" rows="3" placeholder="Kitob haqida qisqacha..."></textarea></label>
 <div class="card" style="padding:14px 16px;margin-bottom:4px;border:1px solid #7c5cff44;background:linear-gradient(135deg,#7c5cff14,#22d3ee0d)">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-    <strong style="font-size:14px">🪙 Premium e’lon</strong>
+    <strong style="font-size:14px">🪙 Coin va Premium</strong>
     <span style="font-size:13px;color:var(--muted)">Balans: <b id="addCoinBal">0</b> 🪙</span>
   </div>
   <label style="grid-auto-flow:column;justify-content:start;align-items:center;gap:10px;cursor:pointer;margin:0">
     <input id="bookPremiumToggle" type="checkbox" style="width:auto;margin:0">
     <span>⭐ 7 kun katalog yuqorisida (5 Coin)</span>
   </label>
+  <div id="addCoinSummary" style="font-size:12.5px;color:var(--muted);margin-top:8px"></div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px">
     <small id="addPremiumHint" style="color:var(--muted)">Ixtiyoriy.</small>
     <button type="button" class="btn secondary" data-go="donate" style="padding:6px 12px;font-size:12px">🪙 Coin olish</button>
@@ -1282,7 +1301,11 @@ html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3e
 <section id="adminPanel" class="card" style="margin-bottom:22px" hidden>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
     <h2 class="subheading" style="margin:0;font-size:20px">🛡 Tezkor tasdiqlash</h2>
-    <small id="adminNote" style="color:var(--muted)"></small>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button type="button" id="btnEmailOwnerReport" class="btn secondary" hidden style="padding:6px 10px;font-size:12px">📧 Emailga hisobot</button>
+      <button type="button" id="btnOpenRulesModal" class="btn secondary" hidden style="padding:6px 10px;font-size:12px">🔐 Rules</button>
+      <small id="adminNote" style="color:var(--muted)"></small>
+    </div>
   </div>
   <div id="admTabs" class="ach-tabs" style="margin:0 0 14px">
     <button type="button" class="ach-tab on" data-admtab="books">📚 Kitoblar</button>
@@ -2190,11 +2213,11 @@ function renderBooks() {
                 <p>${escapeHTML(book.condition)} · ${escapeHTML(book.category || 'Boshqa')}</p>
                 <div style="margin:8px 0" onclick="event.stopPropagation()">${starsHTML(book.id, true)}</div>
                 ${book.telegram ? `<p class="telegram">✈ ${tgLink(book.telegram)}</p>` : `<p class="telegram">💬 Sayt chati orqali</p>`}
-                ${book.wantBook ? `<p>🔄 <b>${escapeHTML(book.wantBook)}</b></p>` : ''}
-                ${Number(book.coinPrice) > 0 ? `<p class="price">🪙 ${Number(book.coinPrice)} Coin bilan ham almashish mumkin</p>` : ''}
+                ${book.exchangeMode !== 'coin' && book.wantBook ? `<p>🔄 <b>${escapeHTML(book.wantBook)}</b></p>` : ''}
+                ${Number(book.coinPrice) > 0 ? `<p class="price">🪙 ${book.exchangeMode === 'coin' ? ('Faqat Coin: ' + Number(book.coinPrice) + ' Coin') : (Number(book.coinPrice) + ' Coin bilan ham almashish mumkin')}</p>` : ''}
                 <div class="book-actions-row" onclick="event.stopPropagation()">
                   <button type="button" class="fav-btn ${(typeof isFavorite==='function'&&isFavorite(book.id))?'on':''}" data-fav-id="${book.id}" title="Sevimli" onclick="event.preventDefault();event.stopPropagation();window.toggleFavorite&&toggleFavorite('${book.id}')">${(typeof isFavorite==='function'&&isFavorite(book.id))?'❤️':'🤍'}</button>
-                  <button type="button" class="btn primary" style="flex:1" onclick="openExchange('${book.id}')">${Number(book.coinPrice) > 0 ? '🔄 / 🪙 Almashish' : '🔄 Almashish'}</button>
+                  <button type="button" class="btn primary" style="flex:1" onclick="openExchange('${book.id}')">${book.exchangeMode === 'coin' && Number(book.coinPrice) > 0 ? '🪙 Coin bilan olish' : (Number(book.coinPrice) > 0 ? '🔄 / 🪙 Almashish' : '🔄 Almashish')}</button>
                   <button type="button" class="btn secondary" onclick="openBook('${book.id}')">📖 Batafsil</button>
                 </div>
                 ${book.ownerUid && window.kitobCoinCurrentUser && book.ownerUid !== window.kitobCoinCurrentUser.uid
@@ -2299,27 +2322,75 @@ imageInput.addEventListener('change', () => {
     preview.hidden = false;
 });
 
-document.getElementById('bookExchange').addEventListener('change', e => {
-    document.getElementById('wantBookLabel').hidden = !e.target.checked;
-});
-
+const _exModeInp = document.getElementById('bookExchangeMode');
+const _exModeTabs = document.getElementById('addExModeTabs');
 const _coinPriceInp = document.getElementById('bookCoinPrice');
 const _coinFeeHint = document.getElementById('bookCoinFeeHint');
-if (_coinPriceInp && _coinFeeHint) {
-    _coinPriceInp.addEventListener('input', () => {
-        const val = Math.max(0, Math.floor(Number(_coinPriceInp.value) || 0));
+const _coinPriceLabel = document.getElementById('coinPriceLabel');
+const _coinPriceSub = document.getElementById('coinPriceSub');
+const _wantBookLabel = document.getElementById('wantBookLabel');
+const _premToggle = document.getElementById('bookPremiumToggle');
+const _addCoinSummary = document.getElementById('addCoinSummary');
+
+function updateAddBookCoinUI() {
+    const mode = (_exModeInp && _exModeInp.value) || 'both';
+    if (_exModeTabs) {
+        _exModeTabs.querySelectorAll('[data-exmode]').forEach(btn => {
+            btn.classList.toggle('on', btn.dataset.exmode === mode);
+        });
+    }
+    if (_wantBookLabel) _wantBookLabel.hidden = mode === 'coin';
+    if (_coinPriceLabel) _coinPriceLabel.hidden = mode === 'book';
+    if (_coinPriceSub) {
+        _coinPriceSub.textContent = mode === 'coin'
+            ? '(majburiy, kamida 1 Coin)'
+            : '(ixtiyoriy, 0 = faqat kitobga)';
+    }
+    if (mode === 'book' && _coinPriceInp) _coinPriceInp.value = '0';
+    if (mode === 'coin' && _coinPriceInp && Math.floor(Number(_coinPriceInp.value) || 0) < 1) {
+        _coinPriceInp.value = '20';
+    }
+
+    const val = mode === 'book' ? 0 : Math.max(0, Math.floor(Number((_coinPriceInp && _coinPriceInp.value) || 0)));
+    const fee = Math.floor(val / 20);
+    const net = Math.max(0, val - fee);
+    if (_coinFeeHint) {
         if (val > 0) {
-            const fee = Math.floor(val / 20);
-            _coinFeeHint.style.color = fee > 0 ? 'var(--ok)' : 'var(--muted)';
-            _coinFeeHint.textContent = 'Taklif qiluvchi: ' + val + ' 🪙 · Sayt komissiyasi (20:1): ' + fee + ' 🪙 · Sizga: ' + (val - fee) + ' 🪙.';
+            _coinFeeHint.style.color = 'var(--ok)';
+            _coinFeeHint.textContent = 'Taklif qiluvchi: ' + val + ' 🪙 · Sayt komissiyasi (20:1): ' + fee + ' 🪙 · Sizga: ' + net + ' 🪙.';
         } else {
             _coinFeeHint.style.color = 'var(--muted)';
             _coinFeeHint.textContent = 'Har 20 Coindan 1 ta Coin saytga komissiya sifatida olinadi.';
         }
+    }
+    if (_addCoinSummary) {
+        const spend = (_premToggle && _premToggle.checked) ? 5 : 0;
+        const earnPart = val > 0 ? ('Almashuvdan tushadigan: ' + net + ' 🪙') : 'Faqat kitobga almashiladi';
+        _addCoinSummary.textContent = 'Joylash sarfi: ' + spend + ' 🪙 · ' + earnPart;
+    }
+}
+window.updateAddBookCoinUI = updateAddBookCoinUI;
+
+if (_exModeTabs && _exModeInp) {
+    _exModeTabs.addEventListener('click', e => {
+        const btn = e.target.closest('[data-exmode]');
+        if (!btn) return;
+        _exModeInp.value = btn.dataset.exmode;
+        updateAddBookCoinUI();
     });
 }
+document.querySelectorAll('#coinPriceChips [data-coin-chip]').forEach(chip => {
+    chip.addEventListener('click', () => {
+        if (_coinPriceInp) {
+            _coinPriceInp.value = chip.dataset.coinChip;
+            updateAddBookCoinUI();
+        }
+    });
+});
+if (_coinPriceInp) {
+    _coinPriceInp.addEventListener('input', updateAddBookCoinUI);
+}
 
-const _premToggle = document.getElementById('bookPremiumToggle');
 if (_premToggle) {
     _premToggle.addEventListener('change', () => {
         const hint = document.getElementById('addPremiumHint');
@@ -2330,6 +2401,7 @@ if (_premToggle) {
                 hint.style.color = '#fbbf24';
                 hint.textContent = '5 Coin kerak — «🪙 Coin olish» tugmasi orqali hisobingizni to‘ldiring.';
             }
+            updateAddBookCoinUI();
             return;
         }
         if (hint) {
@@ -2338,8 +2410,10 @@ if (_premToggle) {
                 ? '✅ Joylashda −5 Coin yechiladi va kitob 7 kun Premium bo‘ladi.'
                 : 'Ixtiyoriy. Tasdiqlangach 7 kun tepada turadi.';
         }
+        updateAddBookCoinUI();
     });
 }
+updateAddBookCoinUI();
 
 // Kitob joylash formasi
 document.getElementById('addBookForm').addEventListener('submit', event => {
@@ -2351,10 +2425,19 @@ document.getElementById('addBookForm').addEventListener('submit', event => {
         return;
     }
 
+    const exchangeMode = (_exModeInp && _exModeInp.value) || 'both';
+    const rawCoinPrice = Math.min(100000, Math.max(0, Math.floor(Number((_coinPriceInp && _coinPriceInp.value) || 0))));
+    if (exchangeMode === 'coin' && rawCoinPrice < 1) {
+        showToast('Coin narxini kiriting (kamida 1 Coin).');
+        if (_coinPriceInp) _coinPriceInp.focus();
+        return;
+    }
+
     const wantPremium = !!(_premToggle && _premToggle.checked);
     if (wantPremium && getCoins() < 5) {
         if (_premToggle) _premToggle.checked = false;
         showToast('Yetarli Coin yo‘q (kerak: 5)');
+        updateAddBookCoinUI();
         return;
     }
 
@@ -2381,7 +2464,7 @@ document.getElementById('addBookForm').addEventListener('submit', event => {
             telegram = '@' + telegram;
         }
 
-        const coinPrice = Math.min(100000, Math.max(0, Math.floor(Number((_coinPriceInp && _coinPriceInp.value) || 0))));
+        const coinPrice = exchangeMode === 'book' ? 0 : rawCoinPrice;
         const book = {
             id: 'book_' + Date.now(),
             title: document.getElementById('bookTitle').value.trim(),
@@ -2390,10 +2473,11 @@ document.getElementById('addBookForm').addEventListener('submit', event => {
             category: document.getElementById('bookCategory').value,
             price: 0,
             coinPrice: coinPrice,
+            exchangeMode: exchangeMode,
             telegram: telegram,
             description: document.getElementById('bookDescription').value.trim(),
             exchange: true,
-            wantBook: document.getElementById('bookWant').value.trim(),
+            wantBook: exchangeMode === 'coin' ? '' : document.getElementById('bookWant').value.trim(),
             image: imageData,
             ownerUid: window.kitobCoinCurrentUser.uid,
             ownerNick: window.kitobCoinCurrentUser.displayName,
@@ -2460,6 +2544,9 @@ document.getElementById('addBookForm').addEventListener('submit', event => {
             'Muallif': book.author,
             'Holat': book.condition,
             'Janr': book.category,
+            'Almashish turi': book.exchangeMode === 'coin' ? 'Faqat Coin bilan' : book.exchangeMode === 'book' ? 'Faqat kitobga' : 'Kitob yoki Coin',
+            'Coin narxi': book.coinPrice > 0 ? (book.coinPrice + ' Coin (komissiya 20:1: ' + Math.floor(book.coinPrice / 20) + ' Coin)') : 'Yo‘q',
+            'Premium': wantPremium ? 'Ha (5 Coin yechildi, 7 kun)' : 'Yo‘q',
             'Telegram': book.telegram || 'Ko‘rsatilmagan (sayt chati)',
             'Istaydi': book.wantBook || '—',
             'Joylagan': book.ownerNick,
@@ -2468,18 +2555,14 @@ document.getElementById('addBookForm').addEventListener('submit', event => {
         }
 
         event.target.reset();
+        if (_exModeInp) _exModeInp.value = 'both';
         document.getElementById('imagePreview').hidden = true;
-        document.getElementById('wantBookLabel').hidden = false;
-        const _cfh = document.getElementById('bookCoinFeeHint');
-        if (_cfh) {
-            _cfh.style.color = 'var(--muted)';
-            _cfh.textContent = 'Har 20 Coindan 1 ta Coin saytga komissiya sifatida olinadi.';
-        }
         const _premHintEl = document.getElementById('addPremiumHint');
         if (_premHintEl) {
             _premHintEl.style.color = 'var(--muted)';
             _premHintEl.textContent = 'Ixtiyoriy. Tasdiqlangach 7 kun tepada turadi.';
         }
+        updateAddBookCoinUI();
 
         updateTotalBooks();
         renderBooks();
@@ -2516,7 +2599,7 @@ function showToast(text) {
     document.querySelectorAll('.toast').forEach(t => t.remove());
     const el = document.createElement('div');
     el.className = 'toast';
-    el.textContent = text;
+    el.textContent = (window.kcTr && text) ? window.kcTr(String(text)) : text;
     document.body.appendChild(el);
     setTimeout(() => el.remove(), 3200);
 }
@@ -3107,6 +3190,16 @@ setTimeout(observeReveals, 100);
         const updParts = [];
         if (allowPts) updParts.push("⭐ " + newPoints + " ball");
         if (allowCoins) updParts.push("🪙 " + newCoins + " coin");
+        if (window.mailAdmin) {
+          window.mailAdmin("BALANS YANGILANDI — @" + (u.nickname || u.uid), {
+            "Hodisa": "Foydalanuvchi ball/coin balansi tahrirlandi",
+            "Foydalanuvchi": "@" + (u.nickname || u.uid),
+            "UID": u.uid,
+            "Ball": allowPts ? (basePoints + " → " + newPoints) : "O‘zgarmadi",
+            "Coin": allowCoins ? (baseCoins + " → " + newCoins) : "O‘zgarmadi",
+            "Kim tahrirladi": me.email || me.displayName || me.uid
+          });
+        }
         showToast("✅ @" + (u.nickname || "Foydalanuvchi") + " yangilandi: " + updParts.join(" · "));
       } catch (err) {
         saveBtn.disabled = false;
@@ -3282,6 +3375,10 @@ setTimeout(observeReveals, 100);
     $("adminForm").hidden = !owner;
     const grantForm = $("grantCoinForm");
     if (grantForm) grantForm.hidden = !canCoins;
+    const repBtn = $("btnEmailOwnerReport");
+    if (repBtn) repBtn.hidden = !owner;
+    const rulesBtn = $("btnOpenRulesModal");
+    if (rulesBtn) rulesBtn.hidden = !owner;
     const hasAnyPerm = canBooks || canEx || canMod || canApproveCoins || canCoins || canUsers || canViewAdmins;
     $("adminNote").textContent = owner
       ? (u && !u.emailVerified ? "⚠️ Avval Gmailni tasdiqlang." : "1 bosish bilan tasdiqlang")
@@ -3340,6 +3437,18 @@ setTimeout(observeReveals, 100);
               }
               await cloudDb.collection("admins").doc(a.uid).set(patch, { merge: true });
               Object.assign(a, patch);
+              if (window.mailAdmin) {
+                const nextPerms = normalizeAdminPerms(a);
+                const activeList = ADMIN_PERM_DEFS.filter(([k]) => nextPerms[k]).map(([, l]) => l).join(", ") || "Yo‘q";
+                window.mailAdmin("ADMIN HUQUQI — " + (a.nick || a.uid), {
+                  "Hodisa": "Admin huquqi o‘zgartirildi",
+                  "Admin": a.nick || a.uid,
+                  "UID": a.uid,
+                  "O‘zgarish": label + " → " + (cb.checked ? "✅ Yoqildi" : "❌ O‘chirildi"),
+                  "Faol huquqlari": activeList,
+                  "Kim": (u && (u.email || u.displayName)) || "Sayt egasi"
+                });
+              }
               renderAdminPanel();
               showToast("✅ Ruxsat yangilandi");
             } catch (er) {
@@ -3367,6 +3476,14 @@ setTimeout(observeReveals, 100);
         b.addEventListener("click", async () => {
           try { await cloudDb.collection("admins").doc(a.uid).delete(); }
           catch (er) { showToast("❌ " + (er.code || er.message)); return; }
+          if (window.mailAdmin) {
+            window.mailAdmin("ADMIN OLIB TASHLANDI — " + (a.nick || a.uid), {
+              "Hodisa": "Adminlik huquqi olib tashlandi",
+              "Admin": a.nick || a.uid,
+              "UID": a.uid,
+              "Kim": (u && (u.email || u.displayName)) || "Sayt egasi"
+            });
+          }
           await loadAdmins();
           renderAdminPanel();
           showToast("Admin olib tashlandi.");
@@ -3432,6 +3549,15 @@ setTimeout(observeReveals, 100);
         }));
         $("grantNick").value = "";
         $("grantCoins").value = "";
+        if (window.mailAdmin) {
+          window.mailAdmin("COIN BERILDI — " + targetNick + " (+" + coins + " Coin)", {
+            "Hodisa": "Qo‘lda Coin berildi",
+            "Foydalanuvchi": targetNick,
+            "UID": targetUid,
+            "Coin": "+" + coins + " Coin",
+            "Kim berdi": (me && (me.email || me.displayName)) || "Admin"
+          });
+        }
         if (window.syncCoins) await window.syncCoins(true);
         showToast("✅ +" + coins + " Coin " + targetNick + " hisobiga tushirildi!");
       } catch (err) {
@@ -3514,8 +3640,115 @@ setTimeout(observeReveals, 100);
     if ($("permCoins")) $("permCoins").checked = false;
     await loadAdmins();
     renderAdminPanel();
+    if (window.mailAdmin) {
+      const addedPerms = normalizeAdminPerms({
+        canApproveBooks: !($("permBooks") && !$("permBooks").checked),
+        canApproveExchanges: !($("permExchanges") && !$("permExchanges").checked),
+        canModerate: !($("permModerate") && !$("permModerate").checked),
+        canApproveCoins: !($("permApproveCoins") && !$("permApproveCoins").checked),
+        canViewAdmins: !($("permViewAdmins") && !$("permViewAdmins").checked),
+        canViewUsers: false,
+        canManagePoints: false,
+        canManageCoins: false
+      });
+      const latestAdm = getAdmins().find(x => x.uid === uid) || addedPerms;
+      const np = normalizeAdminPerms(latestAdm);
+      const permsSummary = ADMIN_PERM_DEFS.filter(([k]) => np[k]).map(([, l]) => l).join(", ") || "Yo‘q";
+      window.mailAdmin("YANGI ADMIN — " + nick, {
+        "Hodisa": "Yangi admin qo‘shildi",
+        "Admin": nick,
+        "UID": uid,
+        "Huquqlari": permsSummary,
+        "Kim qo‘shdi": (me && (me.email || me.displayName)) || "Sayt egasi"
+      });
+    }
     showToast("✅ " + nick + " admin qilindi.");
   });
+
+  window.sendOwnerFullReport = async function () {
+    if (!window.isOwner || !window.isOwner() || !window.mailAdmin) return;
+    const btn = $("btnEmailOwnerReport");
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ Yuborilmoqda..."; }
+    try {
+      const allBooks = (typeof getBooks === "function" ? getBooks() : [])
+        .filter(b => b && b.approved === true && !String(b.id || "").startsWith("sample"));
+      const booksLines = allBooks.map((b, i) =>
+        (i + 1) + ". " + (b.title || "—") + " — " + (b.author || "—") +
+        " | Egasi: @" + (b.ownerNick || "—") +
+        (Number(b.coinPrice) > 0 ? " | " + b.coinPrice + " Coin" : "") +
+        (b.exchanged ? " [Almashilgan]" : " [Faol]")
+      );
+
+      let usersRows = [];
+      let coinSums = {};
+      let feeTotal = 0;
+      let topupTotal = 0;
+      let pendingReqs = [];
+      if (hasCloud()) {
+        try {
+          const [uSnap, gSnap, rSnap] = await Promise.all([
+            cloudDb.collection("users").get(),
+            cloudDb.collection("coinGrants").get(),
+            cloudDb.collection("coinRequests").where("status", "==", "pending").get()
+          ]);
+          uSnap.forEach(d => {
+            const x = d.data() || {};
+            usersRows.push(Object.assign({ uid: d.id }, x));
+          });
+          gSnap.forEach(d => {
+            const g = d.data() || {};
+            if (g.uid) coinSums[g.uid] = (coinSums[g.uid] || 0) + (Number(g.coins) || 0);
+            if (g.type === "exchange_fee") feeTotal += Number(g.coins) || 0;
+            if (g.type === "topup") topupTotal += Number(g.coins) || 0;
+          });
+          rSnap.forEach(d => pendingReqs.push(d.data() || {}));
+        } catch (e) { console.warn("report load", e); }
+      }
+      if (!usersRows.length) {
+        await loadAdminUsers(true);
+        usersRows = adminUsersCache || [];
+      }
+      const totalCoinsCirc = Object.values(coinSums).reduce((s, v) => s + Math.max(0, Math.floor(v)), 0);
+      const usersLines = usersRows.map((u, i) => {
+        const uid = u.uid || "";
+        const c = Math.max(0, Math.floor(coinSums[uid] || u.coins || 0));
+        return (i + 1) + ". @" + (u.nickname || uid || "—") + " | Ball: " + (Number(u.points) || 0) + " | Coin: " + c + " | UID: " + uid;
+      });
+
+      await loadAdmins();
+      const admLines = getAdmins().map((a, i) => {
+        const p = normalizeAdminPerms(a);
+        const lbls = ADMIN_PERM_DEFS.filter(([k]) => p[k]).map(([, l]) => l).join(", ") || "Huquq yo‘q";
+        return (i + 1) + ". @" + (a.nick || a.uid) + " (" + a.uid + ") -> " + lbls;
+      });
+      const pendingLines = pendingReqs.map((r, i) =>
+        (i + 1) + ". @" + (r.nick || r.uid) + ": " + r.amount + " so‘m → " + r.coins + " Coin"
+      );
+
+      await window.mailAdmin("TO‘LIQ HISOBOT — Kitoblar, Coinlar, Foydalanuvchilar, Adminlar", {
+        "Tasdiqlangan kitoblar soni": String(allBooks.length),
+        "Tasdiqlangan kitoblar": booksLines.length ? booksLines.join("\n") : "Yo‘q",
+        "Jami foydalanuvchilar soni": String(usersRows.length),
+        "Foydalanuvchilar": usersLines.length ? usersLines.join("\n") : "Yo‘q",
+        "Jami Coin balansi (aylanmada)": totalCoinsCirc + " Coin",
+        "Tasdiqlangan Humo to‘lovlar": topupTotal + " Coin",
+        "Platforma 20:1 komissiya daromadi": feeTotal + " Coin",
+        "Kutilayotgan Coin so‘rovlari": pendingLines.length ? pendingLines.join("\n") : "Yo‘q",
+        "Adminlar soni": String(admLines.length),
+        "Adminlar ro‘yxati": admLines.length ? admLines.join("\n") : "Qo‘shimcha admin yo‘q"
+      });
+      showToast("📧 Barcha kitoblar, coinlar, foydalanuvchilar va adminlar owner emailiga yuborildi!");
+    } catch (err) {
+      showToast("❌ Hisobot yuborilmadi: " + (err.code || err.message));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "📧 Emailga hisobot"; }
+    }
+  };
+
+  const _repBtn = $("btnEmailOwnerReport");
+  if (_repBtn) _repBtn.addEventListener("click", window.sendOwnerFullReport);
+  const _rulesBtn = $("btnOpenRulesModal");
+  if (_rulesBtn) _rulesBtn.addEventListener("click", () => { if (window.showRulesFixModal) window.showRulesFixModal(); });
 
   window.googleSignOut = () => { if (window.fbAuth) window.fbAuth.signOut(); else setSession(null); };
 
@@ -3941,6 +4174,16 @@ setTimeout(observeReveals, 100);
             reviewedBy: me ? me.uid : "",
             reviewedAt: Date.now()
           }));
+          if (window.mailAdmin) {
+            window.mailAdmin("COIN TASDIQLANDI — " + (p.nick || p.uid) + " (+" + p.coins + " Coin)", {
+              "Hodisa": "Coin to‘lovi tasdiqlandi",
+              "Foydalanuvchi": p.nick || p.uid,
+              "UID": p.uid,
+              "Summa": p.amount + " so‘m",
+              "Coin": "+" + p.coins + " Coin",
+              "Tasdiqlagan": (me && (me.email || me.displayName)) || "Admin"
+            });
+          }
           showToast("✅ +" + p.coins + " Coin tasdiqlandi");
           await window.syncCoins(true);
         } catch (err) {
@@ -3968,6 +4211,14 @@ setTimeout(observeReveals, 100);
             reviewedBy: me ? me.uid : "",
             reviewedAt: Date.now()
           }));
+          if (window.mailAdmin) {
+            window.mailAdmin("COIN RAD ETILDI — " + (p.nick || p.uid), {
+              "Hodisa": "Coin to‘lov so‘rovi rad etildi",
+              "Foydalanuvchi": p.nick || p.uid,
+              "Summa": p.amount + " so‘m (" + p.coins + " Coin)",
+              "Kim rad etdi": (me && (me.email || me.displayName)) || "Admin"
+            });
+          }
           showToast("↩️ So‘rov rad etildi");
           await window.syncCoins(true);
         } catch (err) {
@@ -4115,6 +4366,10 @@ setTimeout(observeReveals, 100);
     const mine = books.filter(b => b.ownerUid === user.uid && b.approved === true && !b.exchanged && !busy.has(b.id));
     const targetCoinPrice = Math.max(0, Math.floor(Number(target.coinPrice) || 0));
 
+    const exMode = (target.exchangeMode === "coin" && targetCoinPrice > 0)
+      ? "coin"
+      : (target.exchangeMode === "book" ? "book" : "both");
+
     closeExchange();
     overlay = document.createElement("div");
     overlay.className = "auth-overlay";
@@ -4124,9 +4379,13 @@ setTimeout(observeReveals, 100);
     box.style.textAlign = "left";
     const close = document.createElement("button");
     close.className = "auth-close"; close.type = "button"; close.textContent = "×"; close.onclick = closeExchange;
-    const h = document.createElement("h2"); h.textContent = "🔄 Kitob almashish";
+    const h = document.createElement("h2"); h.textContent = exMode === "coin" ? "🪙 Coin bilan olish" : "🔄 Kitob almashish";
     const p = document.createElement("p");
-    p.textContent = "«" + target.title + "» uchun kitob yoki Coin taklif qiling. Uchrashuvda 6 xonali kod / QR yoki admin orqali tasdiqlanadi.";
+    p.textContent = exMode === "coin"
+      ? "«" + target.title + "» uchun Coin taklif qiling. Uchrashuvda 6 xonali kod / QR yoki admin orqali tasdiqlanadi."
+      : exMode === "book"
+      ? "«" + target.title + "» uchun kitob taklif qiling. Uchrashuvda 6 xonali kod / QR yoki admin orqali tasdiqlanadi."
+      : "«" + target.title + "» uchun kitob yoki Coin taklif qiling. Uchrashuvda 6 xonali kod / QR yoki admin orqali tasdiqlanadi.";
 
     const tabs = document.createElement("div");
     tabs.className = "ach-tabs";
@@ -4136,9 +4395,10 @@ setTimeout(observeReveals, 100);
     const tabCoin = document.createElement("button");
     tabCoin.type = "button"; tabCoin.className = "ach-tab"; tabCoin.textContent = "🪙 Coin bilan";
     tabs.append(tabBook, tabCoin);
+    if (exMode === "coin") tabBook.hidden = true;
+    if (exMode === "book") tabCoin.hidden = true;
 
-    let mode = (mine.length && !(targetCoinPrice > 0 && !mine.length)) ? "book" : "coin";
-    if (!mine.length) mode = "coin";
+    let mode = exMode === "coin" ? "coin" : exMode === "book" ? "book" : (mine.length ? "book" : "coin");
 
     const bookPane = document.createElement("div");
     const sel = document.createElement("select");
@@ -4153,7 +4413,9 @@ setTimeout(observeReveals, 100);
       const noBook = document.createElement("div");
       noBook.className = "history-item";
       noBook.style.marginBottom = "8px";
-      noBook.textContent = "Tasdiqlangan kitobingiz yo‘q. Kitob joylashingiz yoki Coin bilan almashishingiz mumkin.";
+      noBook.textContent = exMode === "book"
+        ? "Bu kitob faqat kitobga almashiladi. Avval kitob joylang."
+        : "Tasdiqlangan kitobingiz yo‘q. Kitob joylashingiz yoki Coin bilan almashishingiz mumkin.";
       const addBtn = document.createElement("button");
       addBtn.type = "button"; addBtn.className = "btn secondary full";
       addBtn.textContent = "➕ Kitob joylash";
@@ -4214,8 +4476,8 @@ setTimeout(observeReveals, 100);
       coinPane.hidden = mode !== "coin";
       send.hidden = mode === "book" && !mine.length;
     };
-    tabBook.onclick = () => { mode = "book"; syncMode(); };
-    tabCoin.onclick = () => { mode = "coin"; syncMode(); };
+    tabBook.onclick = () => { if (exMode !== "coin") { mode = "book"; syncMode(); } };
+    tabCoin.onclick = () => { if (exMode !== "book") { mode = "coin"; syncMode(); } };
     syncMode();
 
     send.addEventListener("click", async () => {
@@ -4473,6 +4735,14 @@ setTimeout(observeReveals, 100);
       await cloudDb.collection("exchanges").doc(exId).update(upd);
       const updated = Object.assign({}, ex, upd);
       await settleCoinExchange(updated);
+      if (window.mailAdmin) {
+        window.mailAdmin("ALMASHUV BEKOR QILINDI — " + ex.giveBook + " ↔ " + ex.takeBook, {
+          "Hodisa": "Almashuv taklifi bekor qilindi",
+          "Kim": user.displayName || user.email || user.uid,
+          "Kitob": ex.takeBook,
+          "Coin": ex.exType === "coin" ? (ex.coinAmount + " Coin qaytarildi") : "Yo‘q"
+        });
+      }
       if (ex.exType === "coin" && window.syncCoins) await window.syncCoins(true);
       await window.syncExchanges();
       showToast(ex.exType === "coin" ? "↩️ Taklif bekor qilindi va Coinlar qaytarildi" : "↩️ Almashuv taklifi bekor qilindi");
@@ -4515,6 +4785,17 @@ setTimeout(observeReveals, 100);
           await cloudDb.collection("books").doc(docId).update({ exchanged: true, exchangedBy: exId });
           if (bk) syncCachedBook(docId, Object.assign({}, bk, { exchanged: true, exchangedBy: exId }));
         } catch (e) {}
+      }
+      if (window.mailAdmin) {
+        const fee = ex.exType === "coin" ? (typeof ex.feeCoins === "number" ? ex.feeCoins : Math.floor((Number(ex.coinAmount) || 0) / 20)) : 0;
+        const net = ex.exType === "coin" ? (typeof ex.sellerCoins === "number" ? ex.sellerCoins : ((Number(ex.coinAmount) || 0) - fee)) : 0;
+        window.mailAdmin("ALMASHUV YAKUNLANDI — " + ex.giveBook + " ↔ " + ex.takeBook, {
+          "Hodisa": ex.exType === "coin" ? "Coin bilan almashuv kod orqali tasdiqlandi" : "Kitob almashuvi kod orqali tasdiqlandi",
+          "Taklif qilgan": ex.fromNick || ex.fromUid,
+          "Kitob egasi": ex.toNick || ex.toUid,
+          "Ball": "+" + pts + " ball",
+          "Coin tafsiloti": ex.exType === "coin" ? (ex.coinAmount + " Coin (egasiga " + net + ", komissiya 20:1 -> " + fee + " Coin)") : "Yo‘q"
+        });
       }
       showToast(pts ? "✅ Almashuv tasdiqlandi (+15 ball)" : "✅ Almashuv tasdiqlandi");
       await window.syncExchanges();
@@ -5069,6 +5350,18 @@ service cloud.firestore {
       if (!saveBooks(books)) { showToast("Saqlanmadi"); return; }
     }
     showToast("✅ Kitob tasdiqlandi va katalogga chiqdi");
+    if (window.mailAdmin) {
+      window.mailAdmin("TASDIQLANGAN KITOB — " + (b.title || "—"), {
+        "Hodisa": "Kitob tasdiqlandi",
+        "Kitob": b.title || "—",
+        "Muallif": b.author || "—",
+        "Holati": b.condition || "—",
+        "Janr": b.category || "—",
+        "Egasi": (b.ownerNick || "—") + (b.telegram ? " (" + b.telegram + ")" : ""),
+        "Coin narxi": Number(b.coinPrice) > 0 ? (b.coinPrice + " Coin") : "Yo‘q",
+        "Tasdiqlagan": (me && (me.email || me.displayName)) || "Admin"
+      });
+    }
     window.renderAdminQueues(); if (window.renderBooks) renderBooks();
     if (window.notifyTelegram) {
       const contactLine = b.telegram ? "\n✈️ " + b.telegram : "\n💬 Aloqa: Sayt chati (" + (b.ownerNick || "foydalanuvchi") + ")";
@@ -5085,6 +5378,7 @@ service cloud.firestore {
     const pend = books.filter(b => b.approved !== true && b.approved !== "rejected" && !String(b.id).startsWith("sample"));
     if (!pend.length) { showToast("Tasdiq kutayotgan kitob yo‘q"); return; }
     let okCount = 0, lastErr = null, refreshed = false;
+    const approvedList = [];
     if (typeof cloudDb !== "undefined" && cloudDb) {
       for (const b of pend) {
         const docId = getBookDocId(b, b.id);
@@ -5092,6 +5386,7 @@ service cloud.firestore {
         try {
           await cloudDb.collection("books").doc(docId).update(patch);
           syncCachedBook(docId, Object.assign({}, b, patch));
+          approvedList.push(b);
           okCount++;
         } catch (e) {
           if (e && e.code === "permission-denied" && !refreshed) {
@@ -5100,6 +5395,7 @@ service cloud.firestore {
             try {
               await cloudDb.collection("books").doc(docId).update(patch);
               syncCachedBook(docId, Object.assign({}, b, patch));
+              approvedList.push(b);
               okCount++;
               continue;
             } catch (e2) { lastErr = e2; }
@@ -5107,7 +5403,7 @@ service cloud.firestore {
         }
       }
     } else {
-      pend.forEach(b => { b.approved = true; b.approvedAt = Date.now(); b.rejectReason = ""; okCount++; });
+      pend.forEach(b => { b.approved = true; b.approvedAt = Date.now(); b.rejectReason = ""; approvedList.push(b); okCount++; });
       saveBooks(books);
     }
     if (!okCount && lastErr) {
@@ -5120,6 +5416,14 @@ service cloud.firestore {
       return;
     }
     showToast("✅ " + okCount + " ta kitob bir zumda tasdiqlandi!");
+    if (window.mailAdmin && approvedList.length) {
+      window.mailAdmin("TASDIQLANGAN KITOBLAR (" + okCount + " ta)", {
+        "Hodisa": "Bir nechta kitob tasdiqlandi",
+        "Soni": String(okCount),
+        "Kitoblar": approvedList.map((b, idx) => (idx + 1) + ". " + b.title + " — " + (b.ownerNick || "—") + (Number(b.coinPrice) > 0 ? " (" + b.coinPrice + " Coin)" : "")).join("\n"),
+        "Tasdiqlagan": (me && (me.email || me.displayName)) || "Admin"
+      });
+    }
     window.renderAdminQueues(); if (window.renderBooks) renderBooks();
     if (window.notifyTelegram) {
       let tgWarn = null;
@@ -5140,6 +5444,7 @@ service cloud.firestore {
     if (!pend.length) { showToast("Tasdiq kutayotgan almashuv yo‘q"); return; }
     const allBooks = getBooks();
     let okCount = 0, lastErr = null;
+    const doneSummary = [];
     for (const x of pend) {
       try {
         const before = adminEx.filter(y => y.status === "done" && y.id !== x.id && ((y.fromUid === x.fromUid && y.toUid === x.toUid) || (y.fromUid === x.toUid && y.toUid === x.fromUid))).length;
@@ -5147,6 +5452,7 @@ service cloud.firestore {
         await runWithTokenRetry(() => cloudDb.collection("exchanges").doc(x.id).update(upd));
         x.status = "done";
         if (x.exType === "coin") await settleCoinExchange(Object.assign({}, x, upd));
+        doneSummary.push((doneSummary.length + 1) + ". " + x.giveBook + " ↔ " + x.takeBook + (x.exType === "coin" ? " (komissiya: " + (x.feeCoins ?? Math.floor((x.coinAmount || 0) / 20)) + " 🪙)" : ""));
         await Promise.all([x.giveId, x.takeId].filter(Boolean).map(async bid => {
           const bk = allBooks.find(z => z.id === bid);
           const docId = getBookDocId(bk, bid);
@@ -5162,6 +5468,14 @@ service cloud.firestore {
       if (lastErr.code === "permission-denied") window.showRulesFixModal(lastErr);
       else showToast("❌ " + (lastErr.code || lastErr.message));
       return;
+    }
+    if (window.mailAdmin && doneSummary.length) {
+      window.mailAdmin("ALMASHUVLAR TASDIQLANDI (" + okCount + " ta)", {
+        "Hodisa": "Bir nechta almashuv admin tomonidan tasdiqlandi",
+        "Soni": String(okCount),
+        "Ro‘yxat": doneSummary.join("\n"),
+        "Tasdiqlagan": user.email || user.displayName || user.uid
+      });
     }
     showToast("✅ " + okCount + " ta almashuv tasdiqlandi");
     if (window.renderBooks) renderBooks();
@@ -5206,6 +5520,15 @@ service cloud.firestore {
         saveBooks(books);
       }
       ov.remove();
+      if (window.mailAdmin) {
+        window.mailAdmin("KITOB RAD ETILDI — " + (b.title || "—"), {
+          "Hodisa": "Kitob rad etildi",
+          "Kitob": b.title || "—",
+          "Egasi": b.ownerNick || "—",
+          "Sabab": reason || "Ko‘rsatilmagan",
+          "Kim": (me && (me.email || me.displayName)) || "Admin"
+        });
+      }
       showToast("↩️ Rad etildi" + (reason ? ": " + reason : ""));
       window.renderAdminQueues(); if (window.renderBooks) renderBooks();
     };
@@ -5227,6 +5550,7 @@ service cloud.firestore {
     btnReject.onclick = () => doReject(inp.value);
 
     btnDel.onclick = async () => {
+      const me = window.kitobCoinCurrentUser;
       if (typeof cloudDb !== "undefined" && cloudDb) {
         try {
           await runWithTokenRetry(() => cloudDb.collection("books").doc(docId).delete());
@@ -5240,6 +5564,14 @@ service cloud.firestore {
         saveBooks(books.filter(z => z.id !== id));
       }
       ov.remove();
+      if (window.mailAdmin) {
+        window.mailAdmin("KITOB O‘CHIRILDI — " + (b.title || "—"), {
+          "Hodisa": "Kitob o‘chirildi",
+          "Kitob": b.title || "—",
+          "Egasi": b.ownerNick || "—",
+          "Kim": (me && (me.email || me.displayName)) || "Admin"
+        });
+      }
       showToast("🗑 Kitob o‘chirildi");
       window.renderAdminQueues(); if (window.renderBooks) renderBooks();
     };
@@ -5275,6 +5607,13 @@ service cloud.firestore {
     const inCat = document.createElement("select");
     ["Badiiy adabiyot", "Fantastika", "Ilmiy-ommabop", "Darslik", "Shaxsiy rivojlanish", "Boshqa"].forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v; inCat.append(o); });
     inCat.value = b.category || "Badiiy adabiyot";
+    const inExMode = document.createElement("select");
+    [
+      { v: "both", t: "Kitob yoki Coin" },
+      { v: "book", t: "Faqat kitobga" },
+      { v: "coin", t: "Faqat Coin bilan" }
+    ].forEach(it => { const o = document.createElement("option"); o.value = it.v; o.textContent = it.t; inExMode.append(o); });
+    inExMode.value = b.exchangeMode || "both";
     const inWant = document.createElement("input"); inWant.maxLength = 80; inWant.value = b.wantBook || "";
     const inCoinPrice = document.createElement("input"); inCoinPrice.type = "number"; inCoinPrice.min = "0"; inCoinPrice.max = "100000"; inCoinPrice.step = "1"; inCoinPrice.value = String(Math.max(0, Math.floor(Number(b.coinPrice) || 0)));
     const inTg = document.createElement("input"); inTg.required = false; inTg.maxLength = 40; inTg.placeholder = "@username (ixtiyoriy)"; inTg.value = b.telegram || "";
@@ -5285,6 +5624,7 @@ service cloud.firestore {
       mkField("Muallif", inAuthor),
       mkField("Holati", inCond),
       mkField("Janr", inCat),
+      mkField("Almashish turi", inExMode),
       mkField("Almashishga istaydi", inWant),
       mkField("Coin narxi (0 = faqat kitobga)", inCoinPrice),
       mkField("Telegram username (ixtiyoriy)", inTg),
@@ -5294,13 +5634,16 @@ service cloud.firestore {
     const savePatch = async (andApprove) => {
       let tg = inTg.value.trim();
       if (tg && !tg.startsWith("@")) tg = "@" + tg;
-      const coinPrice = Math.min(100000, Math.max(0, Math.floor(Number(inCoinPrice.value) || 0)));
+      const exM = inExMode.value || "both";
+      const coinPrice = exM === "book" ? 0 : Math.min(100000, Math.max(0, Math.floor(Number(inCoinPrice.value) || 0)));
+      if (exM === "coin" && coinPrice < 1) { showToast("Coin narxini kiriting (kamida 1 Coin)."); return; }
       const patch = {
         title: inTitle.value.trim(),
         author: inAuthor.value.trim(),
         condition: inCond.value,
         category: inCat.value,
-        wantBook: inWant.value.trim(),
+        exchangeMode: exM,
+        wantBook: exM === "coin" ? "" : inWant.value.trim(),
         coinPrice: coinPrice,
         telegram: tg,
         description: inDesc.value.trim()
@@ -5332,6 +5675,16 @@ service cloud.firestore {
       ov.remove();
       if (mode === "owner") showToast("✅ Tuzatildi va qayta admin tekshiruviga yuborildi!");
       else if (andApprove) {
+        if (window.mailAdmin) {
+          window.mailAdmin("TASDIQLANGAN KITOB (TAHRIR) — " + patch.title, {
+            "Hodisa": "Kitob tahrirlandi va tasdiqlandi",
+            "Kitob": patch.title,
+            "Muallif": patch.author,
+            "Egasi": b.ownerNick || "—",
+            "Coin narxi": patch.coinPrice > 0 ? (patch.coinPrice + " Coin") : "Yo‘q",
+            "Tasdiqlagan": me.email || me.displayName || me.uid
+          });
+        }
         showToast("✅ Saqlandi va tasdiqlandi!");
       } else showToast("✅ O‘zgarishlar saqlandi");
       if (window.renderAdminQueues) window.renderAdminQueues();
@@ -5390,6 +5743,19 @@ service cloud.firestore {
           } catch (e) {}
         }));
         if (window.renderBooks) renderBooks();
+      }
+      if (window.mailAdmin && x) {
+        const isCoin = x.exType === "coin";
+        const fee = isCoin ? (typeof x.feeCoins === "number" ? x.feeCoins : Math.floor((Number(x.coinAmount) || 0) / 20)) : 0;
+        const net = isCoin ? (typeof x.sellerCoins === "number" ? x.sellerCoins : ((Number(x.coinAmount) || 0) - fee)) : 0;
+        window.mailAdmin((ok ? "ALMASHUV TASDIQLANDI — " : "ALMASHUV RAD ETILDI — ") + x.giveBook + " ↔ " + x.takeBook, {
+          "Hodisa": ok ? "Admin almashuvni tasdiqladi" : "Admin almashuvni rad etdi",
+          "Taklif qilgan": x.fromNick || x.fromUid,
+          "Kitob egasi": x.toNick || x.toUid,
+          "Ball": ok ? ("+" + upd.points + " ball") : "0",
+          "Coin tafsiloti": isCoin ? (ok ? (x.coinAmount + " Coin (egasiga " + net + ", komissiya 20:1 -> " + fee + " Coin)") : (x.coinAmount + " Coin qaytarildi")) : "Yo‘q",
+          "Admin": user.email || user.displayName || user.uid
+        });
       }
       showToast(ok ? (upd.points ? "✅ Almashuv tasdiqlandi (+15 ball)" : "✅ Almashuv tasdiqlandi (takroriy juftlik — ball berilmadi)") : (x && x.exType === "coin" ? "↩️ Almashuv rad etildi, Coinlar qaytarildi" : "Almashuv rad etildi"));
       await window.syncExchanges();
@@ -5772,7 +6138,12 @@ service cloud.firestore {
       row("Reyting", rateWrap),
       row("Aloqa", book.telegram ? tgNode(book.telegram) : "💬 Sayt chati orqali")
     );
-    if (book.wantBook) rows.append(row("Almashish uchun istaydi", book.wantBook));
+    if (book.exchangeMode === "coin" && Number(book.coinPrice) > 0) {
+      rows.append(row("Almashish turi", "🪙 Faqat Coin bilan"));
+    } else if (book.exchangeMode === "book") {
+      rows.append(row("Almashish turi", "🔄 Faqat kitobga"));
+    }
+    if (book.exchangeMode !== "coin" && book.wantBook) rows.append(row("Almashish uchun istaydi", book.wantBook));
     if (Number(book.coinPrice) > 0) {
       const cp = Math.floor(Number(book.coinPrice));
       const fee = Math.floor(cp / 20);
@@ -5787,7 +6158,10 @@ service cloud.firestore {
     const desc = mk("p", "bm-desc", book.description || "Tavsif kiritilmagan.");
 
     const actions = mk("div", "bm-actions");
-    const ex = mk("button", "btn primary", Number(book.coinPrice) > 0 ? "🔄 Kitob / 🪙 Coin bilan almashish" : "🔄 Kitobga almashish");
+    const exBtnTxt = book.exchangeMode === "coin" && Number(book.coinPrice) > 0
+      ? "🪙 Coin bilan olish"
+      : (Number(book.coinPrice) > 0 ? "🔄 Kitob / 🪙 Coin bilan almashish" : "🔄 Kitobga almashish");
+    const ex = mk("button", "btn primary", exBtnTxt);
     ex.type = "button"; ex.onclick = () => { closeBook(); openExchange(id); };
     actions.append(ex);
     const me = window.kitobCoinCurrentUser;
@@ -6443,6 +6817,14 @@ service cloud.firestore {
         localStorage.setItem(hkey, JSON.stringify(history.slice(0, 100)));
       } catch (e) {}
       if (msg) { msg.style.color = "var(--ok)"; msg.textContent = "✅ «" + book.title + "» 7 kun Premium (−5 Coin)."; }
+      if (window.mailAdmin) {
+        window.mailAdmin("PREMIUM E’LON — " + book.title, {
+          "Hodisa": "Kitob Premium qilindi (−5 Coin)",
+          "Kitob": book.title,
+          "Foydalanuvchi": user.displayName || user.email || user.uid,
+          "Sarflangan Coin": "5 Coin"
+        });
+      }
       showToast("⭐ Premium e’lon yoqildi");
       if (typeof renderBooks === "function") renderBooks();
       if (typeof window.renderCabinet === "function") window.renderCabinet();
@@ -6929,8 +7311,14 @@ window.renderNotifs = function () {
       openModal('Jins', field('Jinsingiz', sel), () => { save({ gender: sel.value }); closeModal(); window.renderSettings(); toast('✅ Saqlandi'); });
     },
     lang() {
-      const sel = select([{ v: 'uz', t: 'O‘zbekcha' }, { v: 'ru', t: 'Русский (tez orada)', d: true }, { v: 'en', t: 'English (tez orada)', d: true }], 'uz');
-      openModal('Til', field('Ilova tili', sel), () => { closeModal(); });
+      const cur = window.getAppLang ? window.getAppLang() : 'uz';
+      const sel = select([{ v: 'uz', t: 'O‘zbekcha' }, { v: 'ru', t: 'Русский' }, { v: 'en', t: 'English' }], cur);
+      openModal('Til', field('Ilova tili', sel), () => {
+        if (window.setAppLang) window.setAppLang(sel.value);
+        closeModal();
+        window.renderSettings();
+        toast('✅ Saqlandi');
+      });
     },
     photo(s) {
       const av = document.createElement('div'); av.className = 'st-ava'; paint(av, s);
@@ -7016,7 +7404,9 @@ window.renderNotifs = function () {
     set('region', [s.regionV, s.district].filter(Boolean).join(', '), 'Kiritilmagan');
     set('birth', fmtBirth(s.birth), 'Kiritilmagan');
     set('gender', s.gender, 'Tanlanmagan');
-    set('lang', 'O‘zbekcha', '');
+    const _curLang = window.getAppLang ? window.getAppLang() : 'uz';
+    const _langLabel = _curLang === 'ru' ? 'Русский' : _curLang === 'en' ? 'English' : 'O‘zbekcha';
+    set('lang', _langLabel, '');
     // Kirish usullari
     $('stTgSub').textContent = s.telegram ? '@' + s.telegram : 'Ulanmagan';
     $('stTgBtn').textContent = s.telegram ? 'O‘zgartirish' : 'Ulash';
@@ -7464,6 +7854,20 @@ window.renderNotifs = function () {
       await db().collection("restrictions").doc(uid).set(
         Object.assign({ uid, nick: nick || "", reason: reason || "", by: me.uid, at: Date.now() }, patch),
         { merge: true });
+      if (window.mailAdmin) {
+        const types = [];
+        if (patch.ban) types.push("Ban (" + fmtUntil(patch.ban) + ")");
+        if (patch.muteComments) types.push("Izoh mute (" + fmtUntil(patch.muteComments) + ")");
+        if (patch.muteChat) types.push("Chat mute (" + fmtUntil(patch.muteChat) + ")");
+        window.mailAdmin("FOYDALANUVCHI CHEKLANDI — " + (nick || uid), {
+          "Hodisa": "Foydalanuvchiga cheklov qo‘yildi",
+          "Foydalanuvchi": nick || uid,
+          "UID": uid,
+          "Cheklov": types.join(", ") || "Cheklov",
+          "Sabab": reason || "—",
+          "Admin": me.email || me.displayName || me.uid
+        });
+      }
       toast("✅ Cheklov qo‘yildi: " + (nick || uid));
       if (window.renderAdminQueues) window.renderAdminQueues();
       return true;
@@ -7471,8 +7875,16 @@ window.renderNotifs = function () {
   };
   window.liftRestriction = async function (uid) {
     if (!isAdm() || !db()) return;
+    const me = window.kitobCoinCurrentUser;
     try {
       await db().collection("restrictions").doc(uid).delete();
+      if (window.mailAdmin) {
+        window.mailAdmin("CHEKLOV OLIB TASHLANDI — " + uid, {
+          "Hodisa": "Foydalanuvchi cheklovi olib tashlandi",
+          "UID": uid,
+          "Admin": (me && (me.email || me.displayName || me.uid)) || "Admin"
+        });
+      }
       toast("Cheklov olib tashlandi");
       await syncMod(true);
     } catch (e) { toast("❌ " + (e.code || e.message)); }
@@ -7841,7 +8253,109 @@ window.renderNotifs = function () {
     ["Kitob haqida izoh yozing...","Напишите комментарий о книге...","Write a comment about the book..."],
     ["Taklif yuborish","Отправить предложение","Send offer"],["Nusxalandi","Скопировано","Copied"],
     ["Kitob o‘chirildi.","Книга удалена.","Book deleted."],["Premium e’lon yoqildi","Premium-объявление включено","Premium listing enabled"],
-    ["Hozircha almashuvlar tarixi yo‘q.","История обменов пока пуста.","No swap history yet."]
+    ["Hozircha almashuvlar tarixi yo‘q.","История обменов пока пуста.","No swap history yet."],
+    ["Kitob almashish","Обмен книгами","Book exchange"],["platformasi","платформа","platform"],
+    ["O‘qilgan kitoblarni bepul almashing, katalogdan kerakli asarlarni toping.","Обменивайтесь прочитанными книгами бесплатно и находите нужные издания в каталоге.","Swap books you’ve read for free and find titles in the catalog."],
+    ["Kitob ma’lumoti va rasmini kiriting. Admin tasdiqlagach katalogga chiqadi.","Укажите данные и фото книги. После проверки админом она появится в каталоге.","Enter book info and photo. After admin approval it appears in the catalog."],
+    ["2. Almashing","2. Обменивайтесь","2. Swap"],["Chat yoki Telegramda kelishib, uchrashuvda QR/kod bilan tasdiqlang.","Договоритесь в чате или Telegram и подтвердите встречу по QR/коду.","Agree in chat or Telegram and confirm the meetup with QR/code."],
+    ["3. Ball yig‘ing","3. Копите баллы","3. Earn points"],["Almashuv va baholar uchun ball to‘plang, reytingda ko‘tariling.","Получайте баллы за обмены и оценки, поднимайтесь в рейтинге.","Earn points for swaps and ratings, climb the leaderboard."],
+    ["Katalogdagi kitoblar","Книг в каталоге","Books in catalog"],["Har tasdiqlangan almashuv","За каждый подтверждённый обмен","Per confirmed swap"],
+    ["Daraja va reyting","Уровни и рейтинг","Levels and leaderboard"],["8 daraja","8 уровней","8 levels"],
+    ["Hali kitob joylanmagan","Книги ещё не добавлены","No books posted yet"],["Telegram kanal · @khwarizmibookbaza","Telegram-канал · @khwarizmibookbaza","Telegram channel · @khwarizmibookbaza"],
+    ["Kitob joylash va almashish bepulmi?","Добавление и обмен книг бесплатны?","Are posting and swapping books free?"],
+    ["Ha, kitob joylash va almashish bepul. Coin faqat e’lonni 7 kun katalog yuqorisida ko‘rsatish uchun ishlatiladi.","Да, добавление и обмен книг бесплатны. Монеты используются для продвижения и Coin-обменов.","Yes, posting and swapping are free. Coins are used for 7-day top placement and Coin swaps."],
+    ["Admin tekshiruvi nima uchun kerak?","Зачем нужна проверка админа?","Why is admin review needed?"],
+    ["Spam va soxta e’lonlarni filtrlab, tasdiqlangan kitoblarni katalog va Telegram kanalga chiqarish uchun.","Чтобы фильтровать спам и фейки и публиковать проверенные книги в каталоге и Telegram-канале.","To filter spam and fakes and publish verified books to the catalog and Telegram channel."],
+    ["Almashuv qanday tasdiqlanadi?","Как подтверждается обмен?","How is a swap confirmed?"],
+    ["Uchrashuvda taklif yuborgan foydalanuvchining 6 xonali kodi yoki QR kodi kiritiladi yoxud admin tasdiqlaydi.","На встрече вводится 6-значный или QR-код отправителя предложения либо обмен подтверждает админ.","Enter the sender’s 6-digit or QR code at meetup, or an admin confirms the swap."],
+    ["KATALOG","КАТАЛОГ","CATALOG"],["katalogi","каталог","catalog"],["Katalog","Каталог","Catalog"],
+    ["Qidirilayotganlar","Разыскиваются","Wishlist"],["Mos kitob topilmadi.","Подходящие книги не найдены.","No matching books found."],
+    ["Istaklar ro‘yxatiga qo‘shish","Добавить в список желаемого","Add to wishlist"],
+    ["Kerakli kitob saytga qo‘shilsa, avtomatik bildirishnoma olasiz.","Когда нужная книга появится на сайте, вы получите уведомление.","You’ll get notified automatically when the book is posted."],
+    ["Kitob nomi (masalan: Sariq devni minib)","Название книги (напр.: Верхом на жёлтом диве)","Book title (e.g. The Hobbit)"],
+    ["Muallif (ixtiyoriy)","Автор (необязательно)","Author (optional)"],
+    ["Hozircha qidirilayotgan kitob yo‘q.","Список желаемого пока пуст.","No wishlist requests yet."],
+    ["Taklif qilish","Предложить","Offer"],["Menyu","Меню","Menu"],["Yopish","Закрыть","Close"],
+    ["Tezkor to‘ldirish (ISBN yoki nom)","Быстрое заполнение (ISBN или название)","Quick fill (ISBN or title)"],
+    ["ISBN (masalan: 9780143127741) yoki kitob nomi","ISBN (напр.: 9780143127741) или название","ISBN (e.g. 9780143127741) or book title"],
+    ["Topish","Найти","Find"],["Shtrix-kod","Штрих-код","Barcode"],["Qidirilmoqda...","Поиск...","Searching..."],
+    ["Topilmadi. Ma’lumotni qo‘lda kiriting.","Не найдено. Введите данные вручную.","Not found. Enter details manually."],
+    ["Tanlash","Выбрать","Select"],["Muallif ko‘rsatilmagan","Автор не указан","Author not specified"],
+    ["Almashish turi","Тип обмена","Exchange type"],["Kitob yoki Coin","Книга или монеты","Book or Coins"],
+    ["Faqat kitobga","Только на книгу","Book swap only"],["Faqat Coin bilan","Только за монеты","Coins only"],
+    ["Coin bilan almashish narxi","Цена обмена в монетах","Coin exchange price"],
+    ["(ixtiyoriy, 0 = faqat kitobga)","(необязательно, 0 = только на книгу)","(optional, 0 = book swap only)"],
+    ["(majburiy, kamida 1 Coin)","(обязательно, минимум 1 монета)","(required, at least 1 Coin)"],
+    ["Masalan: 20","Например: 20","E.g. 20"],
+    ["Har 20 Coindan 1 ta Coin saytga komissiya sifatida olinadi.","Из каждых 20 монет 1 монета удерживается как комиссия сайта.","1 Coin out of every 20 Coins is taken as a platform fee."],
+    ["Bo‘sh qoldirsangiz aloqa sayt chatida bo‘ladi.","Если оставить пустым, связь будет через чат сайта.","Leave blank to communicate via site chat."],
+    ["Coin va Premium","Монеты и Premium","Coins & Premium"],["7 kun katalog yuqorisida (5 Coin)","7 дней в топе каталога (5 монет)","7 days top of catalog (5 Coins)"],
+    ["Ixtiyoriy.","Необязательно.","Optional."],
+    ["5 Coin kerak — «🪙 Coin olish» tugmasi orqali hisobingizni to‘ldiring.","Нужно 5 монет — пополните баланс через кнопку «🪙 Получить монеты».","Requires 5 Coins — top up via «🪙 Get Coins»."],
+    ["Joylashda −5 Coin yechiladi va kitob 7 kun Premium bo‘ladi.","При добавлении спишется −5 монет, и книга получит Premium на 7 дней.","−5 Coins will be deducted on post and the book gets 7 days Premium."],
+    ["Faqat kitobga almashiladi","Обмен только на книгу","Book swap only"],
+    ["Kitob rasmini tanlang.","Выберите фото книги.","Please select a book photo."],
+    ["Rasm hajmi 2 MB dan oshmasin.","Размер фото не должен превышать 2 МБ.","Image size must not exceed 2 MB."],
+    ["Coin narxini kiriting (kamida 1 Coin).","Укажите цену в монетах (минимум 1 монета).","Enter Coin price (at least 1 Coin)."],
+    ["Yetarli Coin yo‘q (kerak: 5). Avval Coin oling.","Недостаточно монет (нужно: 5). Сначала получите монеты.","Not enough Coins (need 5). Get Coins first."],
+    ["Yetarli Coin yo‘q (kerak: 5)","Недостаточно монет (нужно: 5)","Not enough Coins (need 5)"],
+    ["Kitob joylash uchun avval akkauntingizga kiring.","Войдите в аккаунт, чтобы добавить книгу.","Log in first to post a book."],
+    ["Saqlanmoqda...","Сохранение...","Saving..."],
+    ["Joylash! Hozir faqat adminlarga ko‘rinadi — tasdiqlangach katalogga chiqadi.","Добавлено! Сейчас видно только админам — после одобрения появится в каталоге.","Posted! Visible to admins only until approved."],
+    ["Joylandi! Hozir faqat adminlarga ko‘rinadi — tasdiqlangach katalogga chiqadi.","Добавлено! Сейчас видно только админам — после одобрения появится в каталоге.","Posted! Visible to admins only until approved."],
+    ["Kitob admin tekshiruviga yuborildi.","Книга отправлена на проверку админу.","Book submitted for admin review."],
+    ["Kitob ma’lumotlari to‘ldirildi","Данные книги заполнены","Book details filled in"],
+    ["Coin bilan olish","Взять за монеты","Get with Coins"],["Kitob / Coin bilan almashish","Обмен на книгу / монеты","Swap with book / Coins"],
+    ["Umumiy","Общий","Overall"],["Oylik marafon","Ежемесячный марафон","Monthly marathon"],
+    ["Oylik kitob marafoni","Ежемесячный книжный марафон","Monthly book marathon"],
+    ["Oy yakunida eng ko‘p kitob almashgan Top-3 foydalanuvchiga marafon nishoni va bepul Premium kunlari beriladi (🥇 7 kun · 🥈 5 kun · 🥉 3 kun).","В конце месяца Топ-3 участника по обменам получат значок марафона и бесплатные дни Premium (🥇 7 дн. · 🥈 5 дн. · 🥉 3 дн.).","At month end, the Top 3 swappers earn the marathon badge and free Premium days (🥇 7d · 🥈 5d · 🥉 3d)."],
+    ["Ballar tizimi","Система баллов","Points system"],["Almashuv tasdiqlash","Подтверждение обмена","Confirm swap"],
+    ["Izoh qoldirish","Оставить комментарий","Post comment"],["Yutuqlar bonusi","Бонус за достижения","Achievement bonus"],
+    ["Barcha kitobxonlar","Все читатели","All readers"],["Bu oy hali marafon natijalari yo‘q.","В этом месяце результатов марафона пока нет.","No marathon results this month yet."],
+    ["Hozircha foydalanuvchilar yo‘q.","Пользователей пока нет.","No users yet."],["Marafonda: —","В марафоне: —","Marathon: —"],
+    ["Almashish","Обмен","Exchange"],["Tekshiruv","Проверка","Review"],
+    ["Faqat bepul kitob almashuvi (pul oldi-berdisi taqiqlanadi).","Только бесплатный обмен книгами (денежные расчёты запрещены).","Free book swaps only (cash transactions prohibited)."],
+    ["Uchrashuv joyi va vaqti chat yoki Telegram orqali kelishiladi.","Место и время встречи согласовываются в чате или Telegram.","Meetup place and time are arranged via chat or Telegram."],
+    ["Yangi kitoblar admin tasdiqlaganidan keyin katalogga chiqadi.","Новые книги появляются в каталоге после одобрения админом.","New books appear in the catalog after admin approval."],
+    ["Almashuv QR/kod orqali uchrashuvda yoki admin tomonidan tasdiqlanadi.","Обмен подтверждается по QR/коду на встрече или администратором.","Swaps are confirmed via QR/code at meetup or by an admin."],
+    ["Uchrashuvni gavjum jamoat joyida belgilang.","Назначайте встречу в людном общественном месте.","Choose a busy public place for the meetup."],
+    ["Telefon raqam va uy manzilini chatda yozmang.","Не пишите номер телефона и домашний адрес в чате.","Don’t share phone numbers or home addresses in chat."],
+    ["Almashuv tasdiqlash +15 · baholash +2 · izoh +1 ball.","Подтверждение обмена +15 · оценка +2 · комментарий +1 балл.","Confirmed swap +15 · rating +2 · comment +1 pts."],
+    ["Coin (1 = 500 so‘m) Premium e’lon va kitob almashuvi uchun; Coin almashuvida har 20 Coindan 1 ta Coin platforma komissiyasi sifatida yechiladi.","Монеты (1 = 500 сум) для Premium и обмена книг; при обмене за монеты с каждых 20 монет удерживается 1 монета комиссии.","Coins (1 = 500 UZS) for Premium listings & Coin swaps; 1 Coin fee per 20 Coins on Coin swaps."],
+    ["KABINET","КАБИНЕТ","CABINET"],["Ishonch","Доверие","Trust"],["Coin","Монеты","Coins"],
+    ["Tezkor tasdiqlash","Быстрая проверка","Quick moderation"],["Emailga hisobot","Отчёт на Email","Email report"],
+    ["Almashuvlar","Обмены","Exchanges"],["Shikoyatlar","Жалобы","Reports"],["Adminlar","Админы","Admins"],
+    ["Admin boshqaruvi ishlashi uchun Gmail pochtangizni tasdiqlang.","Подтвердите Gmail-почту для работы панели администратора.","Verify your Gmail address to enable admin controls."],
+    ["Tasdiqlash xatini yuborish","Отправить письмо","Send verification"],["Tasdiqladim","Я подтвердил","I verified"],
+    ["Hammasi ko‘rib chiqilgan — navbat bo‘sh.","Всё проверено — очередь пуста.","All reviewed — queue is empty."],
+    ["Tasdiq kutayotgan almashuv yo‘q.","Нет обменов, ожидающих подтверждения.","No pending exchanges."],
+    ["Ochiq shikoyat yo‘q.","Открытых жалоб нет.","No open reports."],
+    ["Ro‘yxatdan o‘tgan nickname","Зарегистрированный никнейм","Registered nickname"],
+    ["Admin qo‘shish","Добавить админа","Add admin"],
+    ["Kitoblarni tasdiqlash","Одобрять книги","Approve books"],["Almashuvlarni tasdiqlash","Подтверждать обмены","Approve exchanges"],
+    ["Shikoyatlar / Ban / Mute","Жалобы / Бан / Мут","Reports / Ban / Mute"],
+    ["Coin to‘lovlarini tasdiqlash","Одобрять платежи монет","Approve Coin top-ups"],
+    ["Adminlarni ko‘rish","Видеть админов","View admins"],["Foydalanuvchilarni ko‘rish","Видеть пользователей","View users"],
+    ["Ballarni ko‘rish/tahrirlash","Видеть/менять баллы","View/edit points"],
+    ["Qo‘lda coin berish/balans","Выдавать монеты/баланс","Grant Coins/balance"],
+    ["Tuzatib yuborish","Исправить и отправить","Fix & resubmit"],
+    ["Xavfsizlik va katalog tartibi uchun kitoblarni bazadan faqat adminlar o‘chiradi.","Для безопасности и порядка книги из базы удаляют только администраторы.","For safety and catalog order, only admins delete books from the database."],
+    ["QR / Kodni ko‘rsatish","Показать QR / код","Show QR / Code"],["Kod bilan tasdiqlandi","Подтверждено кодом","Confirmed by code"],
+    ["Tasdiqlandi","Подтверждено","Confirmed"],["Rad etildi","Отклонено","Rejected"],
+    ["Bekor qilindi","Отменено","Cancelled"],["6 xonali kod","6-значный код","6-digit code"],
+    ["Almashuv kodi","Код обмена","Exchange code"],
+    ["Uchrashuvda kitob egasi ushbu QR kodni skaner qilsin yoki 6 xonali kodni kiritsin:","На встрече владелец книги должен отсканировать QR-код или ввести 6-значный код:","At the meetup, let the book owner scan this QR code or enter the 6-digit code:"],
+    ["Kitob almashish","Обмен книгой","Book exchange"],["Kitob bilan","Книгой","With book"],["Coin bilan","Монетами","With Coins"],
+    ["Tasdiqlangan kitobingiz yo‘q. Kitob joylashingiz yoki Coin bilan almashishingiz mumkin.","У вас нет подтверждённых книг. Вы можете добавить книгу или обменяться за монеты.","You have no approved books. Post a book or swap using Coins."],
+    ["Bu kitob faqat kitobga almashiladi. Avval kitob joylang.","Эта книга обменивается только на книгу. Сначала добавьте свою книгу.","This book is swap-only. Post a book first."],
+    ["Taklif qilinadigan Coin miqdori","Предлагаемое количество монет","Coin offer amount"],
+    ["Uchrashuv — faqat gavjum jamoat joyida. Coin taklifi rad etilsa yoki bekor qilinsa, Coinlar to‘liq qaytariladi.","Встреча — только в людном общественном месте. При отклонении или отмене монеты вернутся полностью.","Meet in a busy public place. If the Coin offer is declined or cancelled, Coins are fully refunded."],
+    ["Hozircha izoh yo‘q.","Комментариев пока нет.","No comments yet."],
+    ["Saqlandi","Сохранено","Saved"],["Til","Язык","Language"],["Ilova tili","Язык приложения","App language"],
+    ["O‘zbekcha","O‘zbekcha","O‘zbekcha"],["Русский","Русский","Русский"],["English","English","English"],
+    ["Emailga kelgan kod","Код из письма","Code from email"],["Yangi parol","Новый пароль","New password"],
+    ["Yangi parolni tasdiqlang","Подтвердите новый пароль","Confirm new password"],["Parolni yangilash","Обновить пароль","Update password"],
+    ["Qayta kiriting","Повторите ввод","Re-enter"],["Tezkor menyu","Быстрое меню","Quick menu"]
   ];
   var MAP = {};
   D.forEach(function (r) { MAP[r[0]] = { ru: r[1], en: r[2] }; });
@@ -7859,11 +8373,24 @@ window.renderNotifs = function () {
     [/^bonus \+(\d+)$/, function (m) { return 'бонус +' + m[1]; }, function (m) { return 'bonus +' + m[1]; }],
     [/^Daraja: (.*)$/, function (m, t) { return 'Уровень: ' + t(m[1]); }, function (m, t) { return 'Level: ' + t(m[1]); }],
     [/^Reytingda: (.*)$/, function (m, t) { return 'В рейтинге: ' + t(m[1]); }, function (m, t) { return 'Rank: ' + t(m[1]); }],
+    [/^Marafonda: (.*)$/, function (m, t) { return 'В марафоне: ' + t(m[1]); }, function (m, t) { return 'Marathon: ' + t(m[1]); }],
     [/^(\d+)-o‘rin$/, function (m) { return m[1] + ' место'; }, function (m) { return '#' + m[1]; }],
+    [/^(\d+)-o‘rin \/ (\d+)$/, function (m) { return m[1] + ' место из ' + m[2]; }, function (m) { return '#' + m[1] + ' / ' + m[2]; }],
     [/^(\d+) yosh$/, function (m) { return m[1] + ' ' + ruPl(+m[1], 'год', 'года', 'лет'); }, function (m) { return m[1] + ' y/o'; }],
     [/^(\d+) yulduz$/, function (m) { return m[1] + ' ' + ruPl(+m[1], 'звезда', 'звезды', 'звёзд'); }, function (m) { return m[1] + (m[1] === '1' ? ' star' : ' stars'); }],
     [/^kitoblar: (\d+)$/, function (m) { return 'книг: ' + m[1]; }, function (m) { return 'books: ' + m[1]; }],
     [/^(\d+) kitob$/, function (m) { return m[1] + ' книг'; }, function (m) { return m[1] + (m[1] === '1' ? ' book' : ' books'); }],
+    [/^(\d+) kun$/, function (m) { return m[1] + ' дн.'; }, function (m) { return m[1] + 'd'; }],
+    [/^Ishonchli \((\d+)\)$/, function (m) { return 'Надёжный (' + m[1] + ')'; }, function (m) { return 'Trusted (' + m[1] + ')'; }],
+    [/^Ishonchli \((\d+) ta almashuv\)$/, function (m) { return 'Надёжный (' + m[1] + ' обменов)'; }, function (m) { return 'Trusted (' + m[1] + ' swaps)'; }],
+    [/^(\d+) Coin bilan ham almashish mumkin$/, function (m) { return 'Также можно обменять за ' + m[1] + ' монет'; }, function (m) { return 'Also available for ' + m[1] + ' Coins'; }],
+    [/^Faqat Coin: (\d+) Coin$/, function (m) { return 'Только монеты: ' + m[1] + ' монет'; }, function (m) { return 'Coins only: ' + m[1] + ' Coins'; }],
+    [/^Taklif qiluvchi: (\d+) 🪙 · Sayt komissiyasi \(20:1\): (\d+) 🪙 · Sizga: (\d+) 🪙\.$/, function (m) { return 'Отправитель: ' + m[1] + ' 🪙 · Комиссия сайта (20:1): ' + m[2] + ' 🪙 · Вам: ' + m[3] + ' 🪙.'; }, function (m) { return 'Buyer pays: ' + m[1] + ' 🪙 · Platform fee (20:1): ' + m[2] + ' 🪙 · You get: ' + m[3] + ' 🪙.'; }],
+    [/^Joylash sarfi: (\d+) 🪙 · Almashuvdan tushadigan: (\d+) 🪙$/, function (m) { return 'Расход при добавлении: ' + m[1] + ' 🪙 · Получите за обмен: ' + m[2] + ' 🪙'; }, function (m) { return 'Post cost: ' + m[1] + ' 🪙 · Swap payout: ' + m[2] + ' 🪙'; }],
+    [/^Joylash sarfi: (\d+) 🪙 · (.*)$/, function (m, t) { return 'Расход при добавлении: ' + m[1] + ' 🪙 · ' + t(m[2]); }, function (m, t) { return 'Post cost: ' + m[1] + ' 🪙 · ' + t(m[2]); }],
+    [/^(.*) qidirmoqda$/, function (m) { return m[1] + ' ищет'; }, function (m) { return m[1] + ' is looking for'; }],
+    [/^Oylik marafon \(([^)]+)\)$/, function (m) { return 'Месячный марафон (' + m[1] + ')'; }, function (m) { return 'Monthly marathon (' + m[1] + ')'; }],
+    [/^(Kitoblar|Almashuvlar|Shikoyatlar|Coinlar|Kutilmoqda|Faol cheklovlar|Rad etilgan kitoblar|Hammasini tasdiqlash) \((\d+)\)$/, function (m, t) { return t(m[1]) + ' (' + m[2] + ')'; }, function (m, t) { return t(m[1]) + ' (' + m[2] + ')'; }],
     [/^Jami: (\d+) ta foydalanuvchi$/, function (m) { return 'Всего пользователей: ' + m[1]; }, function (m) { return 'Total users: ' + m[1]; }],
     [/^Topildi: (\d+) \/ (\d+) ta foydalanuvchi$/, function (m) { return 'Найдено: ' + m[1] + ' из ' + m[2]; }, function (m) { return 'Found: ' + m[1] + ' / ' + m[2] + ' users'; }],
     [/^(?:(Bronza|Kumush|Oltin|Platina|Olmos) · )?(.*) kuni olingan$/, function (m, t) { return (m[1] ? t(m[1]) + ' · ' : '') + m[2] + ' получено'; }, function (m, t) { return (m[1] ? t(m[1]) + ' · ' : '') + 'earned ' + m[2]; }],
@@ -7895,6 +8422,11 @@ window.renderNotifs = function () {
   }
   function tr(s) {
     if (lang === 'uz' || !s) return s;
+    var lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0];
+    var trimmed = s.slice(lead.length, s.length - trail.length);
+    if (!trimmed) return s;
+    var direct = trCore(trimmed);
+    if (direct !== trimmed) return lead + direct + trail;
     var m = RX.exec(s); if (!m || !m[2]) return s;
     var c = trCore(m[2]);
     return c === m[2] ? s : m[1] + c + m[3];
@@ -7925,10 +8457,13 @@ window.renderNotifs = function () {
       r.cur = t;
     });
   }
-  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, CANVAS: 1, SVG: 1 };
+  var SKIP = { SCRIPT: 1, STYLE: 1, CANVAS: 1, SVG: 1 };
   function walk(n) {
     if (n.nodeType === 3) { procText(n); return; }
-    if (n.nodeType !== 1 || SKIP[n.nodeName.toUpperCase()]) return;
+    if (n.nodeType !== 1) return;
+    var tag = n.nodeName.toUpperCase();
+    if (tag === 'TEXTAREA') { procAttrs(n); return; }
+    if (SKIP[tag]) return;
     procAttrs(n);
     for (var c = n.firstChild; c; c = c.nextSibling) walk(c);
   }
@@ -7937,7 +8472,28 @@ window.renderNotifs = function () {
   }
 
   var titleUz = document.title;
+  window.kcTr = tr;
+  window.getAppLang = function () { return lang; };
+  window.__afterLang = function () {
+    try { if (typeof updatePoints === 'function') updatePoints(); } catch (e) {}
+    try { if (typeof updateAccountUI === 'function') updateAccountUI(); } catch (e) {}
+    try { if (typeof window.updateAddBookCoinUI === 'function') window.updateAddBookCoinUI(); } catch (e) {}
+    try { if (typeof renderHeroBooks === 'function') renderHeroBooks(false); } catch (e) {}
+    try { if (typeof renderBooks === 'function') renderBooks(); } catch (e) {}
+    try { if (typeof renderHistory === 'function') renderHistory(); } catch (e) {}
+    try { if (typeof window.renderLeaderboard === 'function') window.renderLeaderboard(); } catch (e) {}
+    try { if (typeof window.renderRewards === 'function') window.renderRewards(); } catch (e) {}
+    try { if (typeof window.renderDonatePage === 'function') window.renderDonatePage(); } catch (e) {}
+    try { if (typeof window.renderCabinet === 'function') window.renderCabinet(); } catch (e) {}
+    try { if (typeof window.renderSettings === 'function') window.renderSettings(); } catch (e) {}
+    try { if (typeof window.renderNotifs === 'function') window.renderNotifs(); } catch (e) {}
+    try { if (typeof window.renderAchievements === 'function') window.renderAchievements(); } catch (e) {}
+    try { if (typeof window.refreshHomeTicker === 'function') window.refreshHomeTicker(); } catch (e) {}
+    walk(document.body);
+    setTimeout(function () { if (lang !== 'uz') walk(document.body); }, 150);
+  };
   function setLang(l) {
+    if (l !== 'uz' && l !== 'ru' && l !== 'en') l = 'uz';
     lang = l;
     try { localStorage.setItem('kitobcoin_lang', l); } catch (e) {}
     document.documentElement.lang = l;
@@ -7952,6 +8508,7 @@ window.renderNotifs = function () {
     document.title = tr(titleUz);
     if (typeof window.__afterLang === 'function') window.__afterLang();
   }
+  window.setAppLang = setLang;
 
   var mo = new MutationObserver(function (muts) {
     if (lang === 'uz') {
