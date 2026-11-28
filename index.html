@@ -52,9 +52,9 @@
   --ok:#34d399;--warn:#fbbf24;--danger:#f87171;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-x:hidden;max-width:100%}
 body{
-  margin:0;color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh;
+  margin:0;color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh;min-height:100dvh;overflow-x:hidden;max-width:100%;
   background:
     radial-gradient(ellipse 80% 50% at 10% -10%,#3b2a7a55 0%,transparent 55%),
     radial-gradient(ellipse 60% 40% at 90% 10%,#0e4a6e44 0%,transparent 50%),
@@ -65,12 +65,12 @@ a{color:inherit;text-decoration:none}
 ::selection{background:#7c5cff66;color:#fff}
 
 /* Layout */
-.layout{display:flex;min-height:100vh}
+.layout{display:flex;min-height:100vh;min-height:100dvh;max-width:100%}
 .sidebar{
   width:var(--sidebar);flex-shrink:0;padding:18px 12px;
   background:linear-gradient(180deg,#0c1224f2,#0a0f1cf0);
   border-right:1px solid #ffffff0d;
-  position:sticky;top:0;height:100vh;overflow-y:auto;
+  position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;
   display:flex;flex-direction:column;gap:6px;z-index:10;
   backdrop-filter:blur(20px);
 }
@@ -277,7 +277,8 @@ input:focus,select:focus,textarea:focus{
 .book-grid{grid-template-columns:repeat(3,1fr)}
 .book-card{padding:0;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;content-visibility:auto;contain-intrinsic-size:380px}
 .book-card img{
-  width:100%;height:250px;object-fit:contain;background:#151e36;
+  width:100%;height:250px;object-fit:contain;padding:10px;box-sizing:border-box;
+  background:#0f1629;border-bottom:1px solid #ffffff0d;
   transition:transform .4s ease;
 }
 .book-ph{height:250px;display:grid;place-items:center;font-size:65px;background:linear-gradient(135deg,#29215b,#16416a)}
@@ -332,13 +333,13 @@ footer{text-align:center;color:#929ebd;padding:24px;border-top:1px solid #ffffff
 /* Auth */
 .auth-overlay{
   position:fixed;inset:0;background:#04060fdd;backdrop-filter:blur(12px);
-  z-index:20;display:grid;place-items:center;padding:18px;
+  z-index:20;display:grid;place-items:center;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;
 }
 .auth-overlay[hidden]{display:none}
 [hidden]{display:none !important}
 .auth-box{
-  position:relative;width:min(100%,420px);padding:32px;
-  border-radius:24px;text-align:center;
+  position:relative;width:min(100%,420px);padding:28px 24px;
+  border-radius:24px;text-align:center;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
   background:linear-gradient(160deg,#151e3a,#0d1428);
   border:1px solid #ffffff15;box-shadow:0 30px 90px #000a,0 0 40px #7c5cff15;
 }
@@ -395,7 +396,7 @@ footer{text-align:center;color:#929ebd;padding:24px;border-top:1px solid #ffffff
 .book-modal{width:min(100%,600px);text-align:left;max-height:92vh;overflow:auto;padding:28px}
 .book-modal h2{margin:14px 0 4px;font-size:24px;font-family:Outfit,sans-serif}
 .book-modal .bm-sub{margin:0;color:var(--muted)}
-.bm-img{width:100%;height:320px;object-fit:contain;border-radius:16px;background:#151e36;display:block}
+.bm-img{width:100%;height:320px;object-fit:contain;padding:10px;box-sizing:border-box;border-radius:16px;background:#0f1629;border:1px solid #ffffff12;display:block}
 .bm-ph{height:200px;display:grid;place-items:center;font-size:80px;border-radius:16px;background:linear-gradient(135deg,#1a1440,#0c3048)}
 .bm-rows{display:grid;gap:8px;margin:16px 0}
 .book-modal .bm-desc{
@@ -413,7 +414,9 @@ footer{text-align:center;color:#929ebd;padding:24px;border-top:1px solid #ffffff
 .cm-del{background:none;border:0;color:var(--danger);cursor:pointer;font-size:12px}
 .cm-form{display:grid;gap:10px}
 .danger{color:var(--danger)!important;border-color:#f8717155!important}
-.admin-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.admin-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.admin-row > span,.admin-row > div:first-child{min-width:0;flex:1 1 190px;word-break:break-word}
+.admin-row > div:last-child{display:flex;gap:6px;flex-wrap:wrap;max-width:100%}
 .admin-row .btn{padding:7px 12px;font-size:12px}
 
 /* Scrollbar */
@@ -429,26 +432,49 @@ footer{text-align:center;color:#929ebd;padding:24px;border-top:1px solid #ffffff
   .hero{grid-template-columns:1fr;margin-top:24px}
   .hero-art{height:240px}
   .three,.book-grid{grid-template-columns:repeat(2,1fr)}
-  .main-wrap{padding-bottom:76px}
+  .main-wrap{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
   .toast{bottom:84px}
   .mobile-nav{
     display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
     position:fixed;left:0;right:0;bottom:0;z-index:18;
-    height:62px;padding:4px 6px calc(4px + env(safe-area-inset-bottom));
+    min-height:62px;padding:4px 4px calc(4px + env(safe-area-inset-bottom));
     background:#0c1224f2;border-top:1px solid #ffffff16;backdrop-filter:blur(18px);
   }
   .mobile-nav button{
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    background:none;border:0;color:var(--muted);font:inherit;font-size:10.5px;font-weight:600;
-    border-radius:10px;padding:4px 2px;cursor:pointer;white-space:nowrap;overflow:hidden;
+    background:none;border:0;color:var(--muted);font:inherit;font-size:10px;font-weight:600;
+    border-radius:10px;padding:4px 2px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;
   }
   .mobile-nav button span.mn-ic{font-size:17px;line-height:1}
   .mobile-nav button.active{color:#fff;background:#7c5cff28}
 }
 @media(max-width:520px){
   .three,.book-grid,.stats,.cab-stats{grid-template-columns:1fr}
-  .toolbar{flex-direction:column}
-  .hero h1{font-size:38px}
+  .toolbar{flex-direction:column;gap:10px}
+  .toolbar input,.toolbar select,.toolbar button{width:100%;max-width:none!important;min-width:0}
+  .fav-filter{width:100%;height:42px}
+  .hero{margin:16px auto 24px;padding:18px 14px;gap:22px}
+  .hero h1{font-size:34px}
+  .hero-art{height:210px}
+  .hero-books{padding:14px 12px;gap:10px}
+  .section,.page,.st-wrap,.ach-wrap{padding:18px 14px 76px}
+  .page-title{margin:20px auto 18px}
+  .card,.form-card{padding:16px;border-radius:18px}
+  .wallet-card{padding:24px 16px}
+  .wallet-card strong{font-size:clamp(28px,8vw,44px);margin:8px 0}
+  .auth-box{padding:20px 16px;border-radius:20px}
+  .book-modal{padding:18px 14px;max-height:92dvh}
+  .bm-img{height:220px}
+  .bm-actions .btn{min-width:120px;flex:1 1 130px}
+  .cab-book,.cab-row{flex-wrap:wrap;gap:6px}
+  .cab-row b{text-align:left}
+  .ex-confirm-row input{max-width:none;flex:1 1 130px;min-width:0}
+  .ex-confirm-row .btn{flex:1 1 auto}
+  .lookup-row input{min-width:0;flex:1 1 100%}
+  .lookup-row .btn{flex:1 1 auto}
+  .tg-banner{padding:12px 14px;gap:10px}
+  .cert-frame{padding:24px 16px}
+  .history-item{padding:12px}
 }
 
 /* Chuqur animatsiyalar */
@@ -546,7 +572,12 @@ footer{text-align:center;color:#929ebd;padding:24px;border-top:1px solid #ffffff
 .reward-card .rw-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .reward-card .rw-pts{font-size:12px;color:var(--muted)}
 @media(max-width:700px){
-  #chatLayout{grid-template-columns:1fr !important}
+  #chatLayout{grid-template-columns:1fr !important;min-height:auto !important}
+  #chatUserList{max-height:170px !important}
+  #chatMessages{min-height:220px !important;max-height:46dvh !important}
+  #chatSendForm{padding:8px !important}
+  #chatInput{min-width:0;padding:10px 12px}
+  #chatSendForm button{padding:10px 14px !important;flex-shrink:0}
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -589,7 +620,15 @@ footer{text-align:center;color:#929ebd;padding:24px;border-top:1px solid #ffffff
 .ta-item.on{color:#c4b5fd}
 .ta-r{margin-left:auto;font-size:12px;color:var(--muted)}
 .ta-r b{color:var(--text)}
-@media(max-width:520px){.ta-pop,.ta-wrap.ta-left .ta-pop{position:fixed;right:12px;left:12px;top:64px;min-width:0}.top-mobile .brand{display:none}.top-mobile{padding:10px 12px;gap:8px}}
+@media(max-width:520px){
+  .ta-pop,.ta-wrap.ta-left .ta-pop,.bell-pop{position:fixed;right:10px;left:10px;top:60px;min-width:0;max-width:none;width:auto}
+  .top-mobile .brand{display:none}
+  .top-mobile{padding:8px 10px;gap:6px}
+  .top-actions{gap:6px}
+  .ta-icon,.ta-avatar{width:36px;height:36px}
+  .ta-lang{height:36px;padding:0 9px;font-size:12.5px}
+  .ta-login{padding:8px 12px;font-size:12.5px}
+}
 
 /* ===== Sozlamalar sahifasi ===== */
 .st-wrap{max-width:720px;margin:0 auto;padding:26px 22px 80px}
@@ -690,7 +729,7 @@ button.st-row:hover{background:#ffffff08}
 .ach-box .mx{border:0;background:none;color:var(--text);font-size:28px;cursor:pointer;line-height:1;opacity:.7}
 .ach-box canvas{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff}
 .ach-box .mb{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-@media(max-width:760px){.ach-top{grid-template-columns:1fr}.ach-grid{grid-template-columns:repeat(2,1fr)}.ach-tab{padding:9px 14px;font-size:13px}}
+@media(max-width:760px){.ach-top{grid-template-columns:1fr}.ach-grid{grid-template-columns:repeat(2,1fr)}.ach-tab{padding:8px 12px;font-size:12.5px}.ach-tabs{gap:6px}}
 
 .bell-pop{min-width:300px;max-width:340px}
 .bp-h{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 6px;font-size:13px}
@@ -749,11 +788,15 @@ html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="
 html[data-theme="light"] input::placeholder,html[data-theme="light"] textarea::placeholder{color:#6f6796}
 html[data-theme="light"] input:focus,html[data-theme="light"] select:focus,html[data-theme="light"] textarea:focus{border-color:#5b3fd6;box-shadow:0 0 0 3px #7c5cff25}
 html[data-theme="light"] .form-card label,html[data-theme="light"] .auth-form label{color:#2d2554}
-html[data-theme="light"] .book-card img,html[data-theme="light"] .bm-img{background:#efe9ff}
+html[data-theme="light"] .book-card img{background:#f5f4f8;border-bottom:1px solid var(--line);filter:drop-shadow(0 6px 14px rgba(24,18,56,.14))}
+html[data-theme="light"] .bm-img{background:#f5f4f8;border:1px solid var(--line);filter:drop-shadow(0 8px 18px rgba(24,18,56,.14))}
 html[data-theme="light"] .book-ph{background:linear-gradient(135deg,#ede9fe,#ddd6fe)}
 html[data-theme="light"] .price,html[data-theme="light"] .cm-head b{color:#5b3fd6}
 html[data-theme="light"] .telegram,html[data-theme="light"] .tg-link,html[data-theme="light"] .tg-side,html[data-theme="light"] .footer-tg{color:#0369a1}
 html[data-theme="light"] .tg-side:hover{color:#075985}
+html[data-theme="light"] .tg-banner{background:linear-gradient(135deg,#e0f2fe,#eef2ff);border-color:#38bdf866}
+html[data-theme="light"] .cm-box{border-top-color:var(--line)}
+html[data-theme="light"] .nav-more[open] summary,html[data-theme="light"] .bp-read{color:#4a2bd0}
 html[data-theme="light"] .about-card h2{color:#5b3fd6}
 html[data-theme="light"] .notice{background:#fef3c7;border-color:#d9770666;color:#78350f!important}
 html[data-theme="light"] .seo-faq details{background:#fff;border-color:#d8cff4}
@@ -820,6 +863,7 @@ html[data-theme="light"] .trust-badge{background:#05966918;color:#047857;border-
 html[data-theme="light"] .lookup-box{background:#f5f2ff}
 html[data-theme="light"] .lookup-item{background:#fff}
 .marathon-banner{padding:14px 16px;border-radius:14px;border:1px solid #7c5cff44;background:linear-gradient(135deg,#7c5cff16,#22d3ee0c);margin-bottom:16px;font-size:13.5px;line-height:1.5}
+html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3efff,#eef7ff);border-color:#7c5cff33}
 .marathon-banner strong{display:block;font-size:15px;margin-bottom:4px}
 .ex-item{display:flex;flex-direction:column;gap:8px}
 .ex-confirm-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -1029,8 +1073,9 @@ html[data-theme="light"] .lookup-item{background:#fff}
 <label>Muallif<input id="bookAuthor" type="text" placeholder="Muallif ismi" required maxlength="60"></label>
 <label>Kitob holati<select id="bookCondition" required><option value="">Tanlang</option><option>Yangi</option><option>Yaxshi</option><option>O‘qilgan, lekin soz</option></select></label>
 <label>Janr<select id="bookCategory" required><option value="">Tanlang</option><option>Badiiy adabiyot</option><option>Fantastika</option><option>Ilmiy-ommabop</option><option>Darslik</option><option>Shaxsiy rivojlanish</option><option>Boshqa</option></select></label>
-<label style="grid-auto-flow:column;justify-content:start;align-items:center;gap:10px;cursor:pointer"><input id="bookExchange" type="checkbox" checked style="width:auto;margin:0" disabled> 🔄 Faqat almashish (bepul)</label>
+<label style="grid-auto-flow:column;justify-content:start;align-items:center;gap:10px;cursor:pointer"><input id="bookExchange" type="checkbox" checked style="width:auto;margin:0" disabled> 🔄 Kitobga yoki 🪙 Coin bilan almashish</label>
 <label id="wantBookLabel">Qaysi kitobga almashtirmoqchisiz? <small>(ixtiyoriy)</small><input id="bookWant" type="text" maxlength="80" placeholder="Masalan: Mehrobdan chayon"></label>
+<label id="coinPriceLabel">Coin bilan almashish narxi <small>(ixtiyoriy, 0 = faqat kitobga)</small><input id="bookCoinPrice" type="number" min="0" max="100000" step="1" value="0" placeholder="Masalan: 20"><small id="bookCoinFeeHint">Har 20 Coindan 1 ta Coin saytga komissiya sifatida olinadi.</small></label>
 <label>Telegram username <small>(ixtiyoriy)</small><input id="telegramUser" type="text" placeholder="@username (shart emas)" maxlength="32" pattern="@?[A-Za-z0-9_]{5,32}"><small>Bo‘sh qoldirsangiz aloqa sayt chatida bo‘ladi.</small></label>
 <label>Qo‘shimcha ma’lumot<textarea id="bookDescription" rows="3" placeholder="Kitob haqida qisqacha..."></textarea></label>
 <div class="card" style="padding:14px 16px;margin-bottom:4px;border:1px solid #7c5cff44;background:linear-gradient(135deg,#7c5cff14,#22d3ee0d)">
@@ -1065,18 +1110,10 @@ html[data-theme="light"] .lookup-item{background:#fff}
 <div id="ratingTabs" class="ach-tabs" style="margin:0 0 16px">
   <button type="button" class="ach-tab on" data-rtab="overall">⭐ Umumiy</button>
   <button type="button" class="ach-tab" data-rtab="marathon">🏁 Oylik marafon</button>
-  <button type="button" class="ach-tab" data-rtab="groups">🏫 Maktab / guruhlar</button>
 </div>
 <div id="marathonBanner" class="marathon-banner" hidden>
   <strong id="marathonTitle">Oylik kitob marafoni</strong>
   <span>Oy yakunida eng ko‘p kitob almashgan Top-3 foydalanuvchiga marafon nishoni va bepul Premium kunlari beriladi (🥇 7 kun · 🥈 5 kun · 🥉 3 kun).</span>
-</div>
-<div id="schoolQuickBox" class="marathon-banner" hidden>
-  <strong>Maktab yoki guruh musobaqasi</strong>
-  <div class="lookup-row" style="margin-top:8px">
-    <input id="ratingSchoolInput" type="text" maxlength="60" placeholder="Masalan: 45-maktab yoki TATU">
-    <button type="button" class="btn primary" id="btnSaveRatingSchool">Saqlash</button>
-  </div>
 </div>
 <div class="section-head"><h2 id="ratingListTitle">Top kitobxonlar</h2></div>
 <div id="leaderboard" class="history"></div>
@@ -1130,7 +1167,7 @@ html[data-theme="light"] .lookup-item{background:#fff}
 </section>
 <section class="wallet-card" style="margin-top:16px">
   <span>Karta (Humo)</span>
-  <strong id="cardNumber" style="font-size:26px;letter-spacing:1px">9860 0201 4463 3417</strong>
+  <strong id="cardNumber" style="font-size:clamp(17px,4.8vw,26px);letter-spacing:1px;word-break:break-word">9860 0201 4463 3417</strong>
   <button class="btn secondary" type="button" id="copyCard" style="margin-top:12px">📋 Nusxalash</button>
 </section>
 <form id="donateForm" class="form-card" style="margin-top:18px">
@@ -1180,7 +1217,7 @@ html[data-theme="light"] .lookup-item{background:#fff}
 <article class="card about-card" style="margin-bottom:14px">
   <h2 style="margin-top:0">Ball va Coin</h2>
   <p>• Almashuv tasdiqlash +15 · baholash +2 · izoh +1 ball.<br>
-  • Coin (1 = 500 so‘m) faqat Premium e’lon uchun, naqdga aylanmaydi.</p>
+  • Coin (1 = 500 so‘m) Premium e’lon va kitob almashuvi uchun; Coin almashuvida har 20 Coindan 1 ta Coin platforma komissiyasi sifatida yechiladi.</p>
 </article>
 
 <article class="card about-card">
@@ -1205,12 +1242,12 @@ html[data-theme="light"] .lookup-item{background:#fff}
     <div id="chatUserList" class="history" style="flex:1;overflow-y:auto;max-height:360px"></div>
   </div>
   <div class="card" style="padding:0;display:flex;flex-direction:column;overflow:hidden">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #ffffff0c">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)">
       <div id="chatHeader" style="padding:14px 16px;font-weight:700;font-family:Outfit,sans-serif">Suhbatni tanlang</div>
       <button id="chatReportBtn" type="button" class="btn secondary danger" hidden style="margin-right:12px;padding:7px 12px;font-size:12px">⚠️ Shikoyat</button>
     </div>
     <div id="chatMessages" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:280px;max-height:340px"></div>
-    <form id="chatSendForm" style="display:flex;gap:8px;padding:12px;border-top:1px solid #ffffff0c" hidden>
+    <form id="chatSendForm" style="display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)" hidden>
       <input id="chatInput" type="text" placeholder="Xabar yozing..." maxlength="500" style="flex:1" required>
       <button class="btn primary" type="submit" style="padding:12px 16px">Yuborish</button>
     </form>
@@ -1252,8 +1289,8 @@ html[data-theme="light"] .lookup-item{background:#fff}
     <button type="button" class="ach-tab" data-admtab="exchanges">🔄 Almashuvlar</button>
     <button type="button" class="ach-tab" data-admtab="reports">⚠️ Shikoyatlar</button>
     <button type="button" class="ach-tab" data-admtab="coins" hidden>🪙 Coinlar</button>
-    <button type="button" class="ach-tab" data-admtab="users">👥 Foydalanuvchilar</button>
-    <button type="button" class="ach-tab" data-admtab="extra">⚙️ Boshqa</button>
+    <button type="button" class="ach-tab" data-admtab="users" hidden>👥 Foydalanuvchilar</button>
+    <button type="button" class="ach-tab" data-admtab="extra" hidden>🛡 Adminlar</button>
   </div>
   <div id="admPaneBooks">
     <div id="pendingBooks" class="history" style="margin-bottom:10px"></div>
@@ -1283,9 +1320,21 @@ html[data-theme="light"] .lookup-item{background:#fff}
     <div id="adminUsersList" class="history"></div>
   </div>
   <div id="admPaneExtra" hidden>
-    <form id="adminForm" class="toolbar" style="margin:0 0 12px" hidden>
-      <input id="adminNick" type="text" placeholder="Ro‘yxatdan o‘tgan nickname" maxlength="20">
-      <button class="btn primary" type="submit">Admin qo‘shish</button>
+    <form id="adminForm" style="margin:0 0 12px" hidden>
+      <div class="toolbar" style="margin:0 0 8px">
+        <input id="adminNick" type="text" placeholder="Ro‘yxatdan o‘tgan nickname" maxlength="20">
+        <button class="btn primary" type="submit">Admin qo‘shish</button>
+      </div>
+      <div id="adminNewPerms" style="display:flex;gap:10px 14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)">
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input id="permBooks" type="checkbox" checked style="width:auto;margin:0"> 📚 Kitoblarni tasdiqlash</label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input id="permExchanges" type="checkbox" checked style="width:auto;margin:0"> 🔄 Almashuvlarni tasdiqlash</label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input id="permModerate" type="checkbox" checked style="width:auto;margin:0"> ⚠️ Shikoyatlar / Ban / Mute</label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input id="permApproveCoins" type="checkbox" checked style="width:auto;margin:0"> 🪙 Coin to‘lovlarini tasdiqlash</label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input id="permViewAdmins" type="checkbox" checked style="width:auto;margin:0"> 🛡 Adminlarni ko‘rish</label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input id="permUsers" type="checkbox" style="width:auto;margin:0"> 👥 Foydalanuvchilarni ko‘rish</label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input id="permPoints" type="checkbox" style="width:auto;margin:0"> ⭐ Ballarni ko‘rish/tahrirlash</label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input id="permCoins" type="checkbox" style="width:auto;margin:0"> 🪙 Qo‘lda coin berish/balans</label>
+      </div>
     </form>
     <div id="adminList" class="history"></div>
   </div>
@@ -1372,7 +1421,6 @@ html[data-theme="light"] .lookup-item{background:#fff}
 <div class="st-label">Shaxsiy ma’lumotlar</div>
 <div class="st-card">
   <button type="button" class="st-row" data-edit="region"><span>Hudud</span><span class="v" id="stv-region">—</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-  <button type="button" class="st-row" data-edit="school"><span>Maktab</span><span class="v" id="stv-school">—</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
   <button type="button" class="st-row" data-edit="birth"><span>Tug‘ilgan sana</span><span class="v" id="stv-birth">—</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
   <button type="button" class="st-row" data-edit="gender"><span>Jins</span><span class="v" id="stv-gender">—</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
 </div>
@@ -1824,7 +1872,7 @@ function rebuildCloudBooks() {
     const merged = new Map();
     _pubBooksMap.forEach((v, k) => merged.set(k, v));
     _mineBooksMap.forEach((v, k) => merged.set(k, v));
-    if (window.isAdmin && window.isAdmin()) {
+    if (window.canAdminBooks ? window.canAdminBooks() : (window.isAdmin && window.isAdmin())) {
         _adminBooksMap.forEach((v, k) => merged.set(k, v));
     }
     cloudBooks = Array.from(merged.values())
@@ -1844,8 +1892,8 @@ window.refreshBookSync = function (force) {
     }
     const u = window.kitobCoinCurrentUser;
     const uid = u ? u.uid : '';
-    const isAdm = !!(window.isAdmin && window.isAdmin());
-    const key = uid + '|' + (isAdm ? '1' : '0');
+    const isAdmB = !!(window.canAdminBooks ? window.canAdminBooks() : (window.isAdmin && window.isAdmin()));
+    const key = uid + '|' + (isAdmB ? '1' : '0');
     if (!force && key === _syncKey) return;
     _syncKey = key;
 
@@ -1876,8 +1924,8 @@ window.refreshBookSync = function (force) {
         });
     }
 
-    // 3. Admin: tasdiqlanmagan va rad etilgan barcha kitoblar faqat adminlarga yuklanadi
-    if (isAdm) {
+    // 3. Admin: tasdiqlanmagan va rad etilgan barcha kitoblar faqat kitob adminlariga yuklanadi
+    if (isAdmB) {
         _unsubAdminBooks = cloudDb.collection('books').onSnapshot(snap => {
             window.__adminSyncError = null;
             _adminBooksMap = new Map();
@@ -1889,6 +1937,8 @@ window.refreshBookSync = function (force) {
             if (window.renderAdminQueues) { try { window.renderAdminQueues(); } catch (e) {} }
         });
     } else if (!uid) {
+        rebuildCloudBooks();
+    } else {
         rebuildCloudBooks();
     }
 };
@@ -1996,9 +2046,9 @@ function tgLink(u) {
     if (!url) return escapeHTML(u || '');
     return '<a href="' + url + '" target="_blank" rel="noopener">@' + url.split('/').pop() + '</a>';
 }
-// Kitobni o‘chirish huquqi: faqat admin
+// Kitobni o‘chirish huquqi: faqat kitob tasdiqlash huquqiga ega admin
 function canDeleteBook(book) {
-    return !!(window.kitobCoinCurrentUser && book && window.isAdmin && window.isAdmin());
+    return !!(window.kitobCoinCurrentUser && book && (window.canAdminBooks ? window.canAdminBooks() : (window.isAdmin && window.isAdmin())));
 }
 
 // Sahifalar orasida o‘tish — aslida bitta HTML ichidagi bo‘limlar
@@ -2141,9 +2191,10 @@ function renderBooks() {
                 <div style="margin:8px 0" onclick="event.stopPropagation()">${starsHTML(book.id, true)}</div>
                 ${book.telegram ? `<p class="telegram">✈ ${tgLink(book.telegram)}</p>` : `<p class="telegram">💬 Sayt chati orqali</p>`}
                 ${book.wantBook ? `<p>🔄 <b>${escapeHTML(book.wantBook)}</b></p>` : ''}
+                ${Number(book.coinPrice) > 0 ? `<p class="price">🪙 ${Number(book.coinPrice)} Coin bilan ham almashish mumkin</p>` : ''}
                 <div class="book-actions-row" onclick="event.stopPropagation()">
                   <button type="button" class="fav-btn ${(typeof isFavorite==='function'&&isFavorite(book.id))?'on':''}" data-fav-id="${book.id}" title="Sevimli" onclick="event.preventDefault();event.stopPropagation();window.toggleFavorite&&toggleFavorite('${book.id}')">${(typeof isFavorite==='function'&&isFavorite(book.id))?'❤️':'🤍'}</button>
-                  <button type="button" class="btn primary" style="flex:1" onclick="openExchange('${book.id}')">🔄 Almashish</button>
+                  <button type="button" class="btn primary" style="flex:1" onclick="openExchange('${book.id}')">${Number(book.coinPrice) > 0 ? '🔄 / 🪙 Almashish' : '🔄 Almashish'}</button>
                   <button type="button" class="btn secondary" onclick="openBook('${book.id}')">📖 Batafsil</button>
                 </div>
                 ${book.ownerUid && window.kitobCoinCurrentUser && book.ownerUid !== window.kitobCoinCurrentUser.uid
@@ -2252,6 +2303,22 @@ document.getElementById('bookExchange').addEventListener('change', e => {
     document.getElementById('wantBookLabel').hidden = !e.target.checked;
 });
 
+const _coinPriceInp = document.getElementById('bookCoinPrice');
+const _coinFeeHint = document.getElementById('bookCoinFeeHint');
+if (_coinPriceInp && _coinFeeHint) {
+    _coinPriceInp.addEventListener('input', () => {
+        const val = Math.max(0, Math.floor(Number(_coinPriceInp.value) || 0));
+        if (val > 0) {
+            const fee = Math.floor(val / 20);
+            _coinFeeHint.style.color = fee > 0 ? 'var(--ok)' : 'var(--muted)';
+            _coinFeeHint.textContent = 'Taklif qiluvchi: ' + val + ' 🪙 · Sayt komissiyasi (20:1): ' + fee + ' 🪙 · Sizga: ' + (val - fee) + ' 🪙.';
+        } else {
+            _coinFeeHint.style.color = 'var(--muted)';
+            _coinFeeHint.textContent = 'Har 20 Coindan 1 ta Coin saytga komissiya sifatida olinadi.';
+        }
+    });
+}
+
 const _premToggle = document.getElementById('bookPremiumToggle');
 if (_premToggle) {
     _premToggle.addEventListener('change', () => {
@@ -2314,6 +2381,7 @@ document.getElementById('addBookForm').addEventListener('submit', event => {
             telegram = '@' + telegram;
         }
 
+        const coinPrice = Math.min(100000, Math.max(0, Math.floor(Number((_coinPriceInp && _coinPriceInp.value) || 0))));
         const book = {
             id: 'book_' + Date.now(),
             title: document.getElementById('bookTitle').value.trim(),
@@ -2321,6 +2389,7 @@ document.getElementById('addBookForm').addEventListener('submit', event => {
             condition: document.getElementById('bookCondition').value,
             category: document.getElementById('bookCategory').value,
             price: 0,
+            coinPrice: coinPrice,
             telegram: telegram,
             description: document.getElementById('bookDescription').value.trim(),
             exchange: true,
@@ -2351,7 +2420,7 @@ document.getElementById('addBookForm').addEventListener('submit', event => {
                 }
                 const cached = Object.assign({}, book, { _docId: book.id });
                 _mineBooksMap.set(book.id, cached);
-                if (window.isAdmin && window.isAdmin()) _adminBooksMap.set(book.id, cached);
+                if (window.canAdminBooks ? window.canAdminBooks() : (window.isAdmin && window.isAdmin())) _adminBooksMap.set(book.id, cached);
                 rebuildCloudBooks();
             } catch (err) {
                 console.error(err);
@@ -2401,6 +2470,11 @@ document.getElementById('addBookForm').addEventListener('submit', event => {
         event.target.reset();
         document.getElementById('imagePreview').hidden = true;
         document.getElementById('wantBookLabel').hidden = false;
+        const _cfh = document.getElementById('bookCoinFeeHint');
+        if (_cfh) {
+            _cfh.style.color = 'var(--muted)';
+            _cfh.textContent = 'Har 20 Coindan 1 ta Coin saytga komissiya sifatida olinadi.';
+        }
         const _premHintEl = document.getElementById('addPremiumHint');
         if (_premHintEl) {
             _premHintEl.style.color = 'var(--muted)';
@@ -2659,28 +2733,107 @@ setTimeout(observeReveals, 100);
     }
   }
 
-  // ---------- Rollar: faqat EGA admin qo‘sha oladi ----------
+  // ---------- Rollar: faqat EGA admin qo‘sha oladi va barcha huquqlarni boshqaradi ----------
   const OWNER_EMAIL = ADMIN_EMAIL.toLowerCase();
   const ADMINS_KEY = "kitobcoin_admins_v4";
-  // Qo‘shimcha adminlar Firestore'dagi `admins/{uid}` da saqlanadi (qoidalar ham shunga tayanadi)
+  const DEFAULT_ADMIN_PERMS = {
+    canApproveBooks: true,
+    canApproveExchanges: true,
+    canModerate: true,
+    canApproveCoins: true,
+    canViewAdmins: true,
+    canViewUsers: false,
+    canManagePoints: false,
+    canManageCoins: false
+  };
+  const ADMIN_PERM_DEFS = [
+    ["canApproveBooks", "📚 Kitoblar", true],
+    ["canApproveExchanges", "🔄 Almashuvlar", true],
+    ["canModerate", "⚠️ Shikoyat / Ban", true],
+    ["canApproveCoins", "🪙 Coin to‘lovi", true],
+    ["canViewAdmins", "🛡 Adminlar", true],
+    ["canViewUsers", "👥 Foydalanuvchilar", false],
+    ["canManagePoints", "⭐ Ballar", false],
+    ["canManageCoins", "🪙 Qo‘lda coin", false]
+  ];
+  const normalizeAdminPerms = (d) => {
+    const src = d || {};
+    const out = {};
+    ADMIN_PERM_DEFS.forEach(([k, , def]) => {
+      out[k] = src[k] === undefined ? def : !!src[k];
+    });
+    return out;
+  };
   let cloudAdmins = [], amCloudAdmin = false, lastAdminLoad = 0;
+  let myAdminPerms = Object.assign({}, DEFAULT_ADMIN_PERMS, {
+    canApproveBooks: false,
+    canApproveExchanges: false,
+    canModerate: false,
+    canApproveCoins: false,
+    canViewAdmins: false
+  });
+  let _publishedPlatformOwner = "";
+  window.__platformOwnerUid = "";
+  window.getPlatformOwnerUid = async () => {
+    if (window.__platformOwnerUid) return window.__platformOwnerUid;
+    if (typeof cloudDb === "undefined" || !cloudDb) return "";
+    try {
+      const snap = await cloudDb.collection("config").doc("platform").get();
+      if (snap.exists && snap.data() && snap.data().ownerUid) {
+        window.__platformOwnerUid = snap.data().ownerUid;
+        return window.__platformOwnerUid;
+      }
+    } catch (e) {}
+    return "";
+  };
   const getAdmins = () => cloudAdmins;
   const hasCloud = () => (typeof cloudDb !== "undefined" && !!cloudDb);
   async function checkAdmin() {
     const u = window.kitobCoinCurrentUser;
     let v = false;
-    if (u && hasCloud() && !window.isOwner()) {
-      try { v = (await cloudDb.collection("admins").doc(u.uid).get()).exists; } catch (e) { v = false; }
+    let nextPerms = {
+      canApproveBooks: false,
+      canApproveExchanges: false,
+      canModerate: false,
+      canApproveCoins: false,
+      canViewAdmins: false,
+      canViewUsers: false,
+      canManagePoints: false,
+      canManageCoins: false
+    };
+    if (u && hasCloud() && window.isOwner()) {
+      window.__platformOwnerUid = u.uid;
+      if (u.emailVerified && _publishedPlatformOwner !== u.uid) {
+        _publishedPlatformOwner = u.uid;
+        cloudDb.collection("config").doc("platform").set({
+          ownerUid: u.uid,
+          ownerEmail: OWNER_EMAIL,
+          ownerNick: u.displayName || "Sayt egasi",
+          updatedAt: Date.now()
+        }, { merge: true }).catch(() => { _publishedPlatformOwner = ""; });
+      }
+    } else if (u && hasCloud() && !window.isOwner()) {
+      try {
+        const snap = await cloudDb.collection("admins").doc(u.uid).get();
+        v = snap.exists;
+        if (snap.exists) {
+          nextPerms = normalizeAdminPerms(snap.data());
+        }
+      } catch (e) { v = false; }
     }
-    if (v !== amCloudAdmin) {
+    const permChanged = JSON.stringify(nextPerms) !== JSON.stringify(myAdminPerms);
+    if (v !== amCloudAdmin || permChanged) {
       amCloudAdmin = v;
+      myAdminPerms = nextPerms;
       if (typeof window.refreshBookSync === "function") window.refreshBookSync();
+      if ((nextPerms.canApproveCoins || nextPerms.canManageCoins) && typeof window.syncCoins === "function") window.syncCoins(true);
+      if (nextPerms.canApproveExchanges && typeof window.syncExchanges === "function") window.syncExchanges();
       try { renderAdminPanel(); } catch (e) {}
     }
   }
   async function loadAdmins() {
-    if (!hasCloud() || !window.isOwner()) return;
-    try { cloudAdmins = (await cloudDb.collection("admins").get()).docs.map(d => d.data()); } catch (e) { console.warn("adminlar", e); }
+    if (!hasCloud() || !(window.isOwner() || window.canAdminViewAdmins() || window.canAdminUsers())) return;
+    try { cloudAdmins = (await cloudDb.collection("admins").get()).docs.map(d => Object.assign({ uid: d.id }, d.data() || {})); } catch (e) { console.warn("adminlar", e); }
   }
   setInterval(checkAdmin, 5000); setTimeout(checkAdmin, 1500);
   window.isOwner = () => {
@@ -2693,6 +2846,14 @@ setTimeout(observeReveals, 100);
     if (window.isOwner()) return true;
     return amCloudAdmin;
   };
+  window.canAdminBooks = () => !!(window.isOwner() || (window.isAdmin() && myAdminPerms.canApproveBooks));
+  window.canAdminExchanges = () => !!(window.isOwner() || (window.isAdmin() && myAdminPerms.canApproveExchanges));
+  window.canAdminModerate = () => !!(window.isOwner() || (window.isAdmin() && myAdminPerms.canModerate));
+  window.canAdminApproveCoins = () => !!(window.isOwner() || (window.isAdmin() && (myAdminPerms.canApproveCoins || myAdminPerms.canManageCoins)));
+  window.canAdminViewAdmins = () => !!(window.isOwner() || (window.isAdmin() && myAdminPerms.canViewAdmins));
+  window.canAdminUsers = () => !!(window.isOwner() || (window.isAdmin() && myAdminPerms.canViewUsers));
+  window.canAdminPoints = () => !!(window.isOwner() || (window.isAdmin() && myAdminPerms.canManagePoints));
+  window.canAdminCoins = () => !!(window.isOwner() || (window.isAdmin() && myAdminPerms.canManageCoins));
 
   const GRANTS_KEY = "kitobcoin_coin_grants_v5";
   let _admTab = "books";
@@ -2701,7 +2862,7 @@ setTimeout(observeReveals, 100);
   function renderAdminUsers() {
     const listEl = $("adminUsersList"), statsEl = $("adminUsersStats");
     if (!listEl) return;
-    if (!window.isAdmin || !window.isAdmin()) {
+    if (!window.canAdminUsers || !window.canAdminUsers()) {
       listEl.replaceChildren();
       if (statsEl) statsEl.textContent = "";
       return;
@@ -2735,6 +2896,9 @@ setTimeout(observeReveals, 100);
     }
     const me = window.kitobCoinCurrentUser;
     const owner = !!(window.isOwner && window.isOwner());
+    const admin = !!(window.isAdmin && window.isAdmin());
+    const canPts = !!(window.canAdminPoints && window.canAdminPoints());
+    const canCoins = !!(window.canAdminCoins && window.canAdminCoins());
     const admMap = new Set(getAdmins().map(a => a.uid));
     filtered.forEach(u => {
       const row = document.createElement("div");
@@ -2752,7 +2916,7 @@ setTimeout(observeReveals, 100);
         tag.style.color = "var(--accent2)";
         tag.textContent = "👑 Sayt egasi";
         titleLine.append(tag);
-      } else if (admMap.has(u.uid) || (isMe && window.isAdmin && window.isAdmin())) {
+      } else if (admMap.has(u.uid) || (isMe && admin)) {
         const tag = document.createElement("small");
         tag.style.color = "var(--ok)";
         tag.textContent = "🛡 Admin";
@@ -2760,8 +2924,9 @@ setTimeout(observeReveals, 100);
       }
       const meta = document.createElement("small");
       meta.style.color = "var(--muted)";
-      const parts = ["⭐ " + (Number(u.points) || 0) + " ball"];
-      if (owner && typeof u.coins === "number") parts.push("🪙 " + u.coins + " coin");
+      const parts = [];
+      if (canPts) parts.push("⭐ " + (Number(u.points) || 0) + " ball");
+      if (canCoins && typeof u.coins === "number") parts.push("🪙 " + u.coins + " coin");
       parts.push("📚 " + (u.booksCount || 0) + " kitob");
       if (u.updatedAt) parts.push(new Date(u.updatedAt).toLocaleDateString());
       meta.textContent = parts.join(" · ");
@@ -2771,11 +2936,11 @@ setTimeout(observeReveals, 100);
       const acts = document.createElement("div");
       acts.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0";
       const realUid = u.uid && !String(u.uid).startsWith("nick:");
-      if (realUid && owner) {
+      if (realUid && (canPts || canCoins)) {
         const editBtn = document.createElement("button");
         editBtn.type = "button"; editBtn.className = "btn primary";
         editBtn.style.cssText = "padding:6px 10px;font-size:12px";
-        editBtn.textContent = "✏️ Ball / Coin";
+        editBtn.textContent = (canPts && canCoins) ? "✏️ Ball / Coin" : canPts ? "✏️ Ball" : "✏️ Coin";
         editBtn.addEventListener("click", () => openOwnerBalanceModal(u));
         acts.append(editBtn);
       }
@@ -2787,7 +2952,7 @@ setTimeout(observeReveals, 100);
           chatBtn.addEventListener("click", () => window.startChatWith(u.uid, u.nickname));
           acts.append(chatBtn);
         }
-        if (typeof window.modAsk === "function" && typeof window.setRestriction === "function" && !admMap.has(u.uid)) {
+        if (window.canAdminModerate && window.canAdminModerate() && typeof window.modAsk === "function" && typeof window.setRestriction === "function" && !admMap.has(u.uid) && (owner || u.uid !== me.uid)) {
           const banBtn = document.createElement("button");
           banBtn.type = "button"; banBtn.className = "btn secondary danger";
           banBtn.textContent = "🚫 Ban";
@@ -2804,7 +2969,9 @@ setTimeout(observeReveals, 100);
   }
 
   function openOwnerBalanceModal(u) {
-    if (!window.isOwner || !window.isOwner() || !u || !u.uid) return;
+    const canPts = !!(window.canAdminPoints && window.canAdminPoints());
+    const canCoins = !!(window.canAdminCoins && window.canAdminCoins());
+    if ((!canPts && !canCoins) || !u || !u.uid) return;
     const me = window.kitobCoinCurrentUser;
     if (!me) return;
     const ov = document.createElement("div");
@@ -2816,10 +2983,12 @@ setTimeout(observeReveals, 100);
     closeBtn.onclick = () => ov.remove();
 
     const h2 = document.createElement("h2");
-    h2.textContent = "✏️ @" + (u.nickname || "Foydalanuvchi") + " — Ball / Coin";
+    h2.textContent = "✏️ @" + (u.nickname || "Foydalanuvchi") + " — " + ((canPts && canCoins) ? "Ball / Coin" : canPts ? "Ball" : "Coin");
     const sub = document.createElement("p");
     sub.style.cssText = "color:var(--muted);font-size:13px;margin:4px 0 12px";
-    sub.textContent = "Yangi qiymatni kiriting (faqat sayt egasi o‘zgartira oladi).";
+    sub.textContent = (canPts && canCoins)
+      ? "Yangi ball va coin qiymatini kiriting."
+      : canPts ? "Foydalanuvchi ballarini tahrirlash." : "Foydalanuvchi coinlarini tahrirlash.";
 
     const lblPts = document.createElement("label");
     lblPts.style.cssText = "display:block;font-size:13px;font-weight:600;margin-bottom:4px";
@@ -2828,7 +2997,7 @@ setTimeout(observeReveals, 100);
     inpPts.type = "number"; inpPts.min = "0"; inpPts.max = "1000000"; inpPts.step = "1";
     let basePoints = Math.max(0, Math.floor(Number(u.points) || 0));
     inpPts.value = String(basePoints);
-    inpPts.style.cssText = "width:100%;margin:0 0 12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0a1020;color:var(--text);font:inherit";
+    inpPts.style.cssText = "width:100%;margin:0 0 12px";
 
     const lblCoins = document.createElement("label");
     lblCoins.style.cssText = "display:block;font-size:13px;font-weight:600;margin-bottom:4px";
@@ -2849,28 +3018,35 @@ setTimeout(observeReveals, 100);
     cancelBtn.style.marginTop = "8px";
     cancelBtn.onclick = () => ov.remove();
 
-    box.append(closeBtn, h2, sub, lblPts, inpPts, lblCoins, inpCoins, statusLine, saveBtn, cancelBtn);
+    box.append(closeBtn, h2, sub);
+    if (canPts) box.append(lblPts, inpPts);
+    if (canCoins) box.append(lblCoins, inpCoins);
+    box.append(statusLine, saveBtn, cancelBtn);
     ov.append(box);
     document.body.append(ov);
 
     if (hasCloud()) {
       saveBtn.disabled = true;
-      statusLine.textContent = "⏳ Joriy balans yuklanmoqda...";
-      Promise.all([
-        cloudDb.collection("users").doc(u.uid).get(),
-        cloudDb.collection("coinGrants").where("uid", "==", u.uid).get()
-      ]).then(([uDoc, gSnap]) => {
-        if (uDoc.exists) {
+      statusLine.textContent = "⏳ Yuklanmoqda...";
+      const pReq = canPts ? cloudDb.collection("users").doc(u.uid).get() : Promise.resolve(null);
+      const cReq = canCoins ? cloudDb.collection("coinGrants").where("uid", "==", u.uid).get() : Promise.resolve(null);
+      Promise.all([pReq, cReq]).then(([uDoc, gSnap]) => {
+        if (canPts && uDoc && uDoc.exists) {
           basePoints = Math.max(0, Math.floor(Number((uDoc.data() || {}).points) || 0));
           inpPts.value = String(basePoints);
+          u.points = basePoints;
         }
-        let sum = 0;
-        gSnap.forEach(d => { sum += Number((d.data() || {}).coins) || 0; });
-        baseCoins = Math.max(0, Math.floor(sum));
-        inpCoins.value = String(baseCoins);
-        u.points = basePoints;
-        u.coins = baseCoins;
-        statusLine.textContent = "Joriy: ⭐ " + basePoints + " ball · 🪙 " + baseCoins + " coin";
+        if (canCoins && gSnap) {
+          let sum = 0;
+          gSnap.forEach(d => { sum += Number((d.data() || {}).coins) || 0; });
+          baseCoins = Math.max(0, Math.floor(sum));
+          inpCoins.value = String(baseCoins);
+          u.coins = baseCoins;
+        }
+        const stParts = [];
+        if (canPts) stParts.push("⭐ " + basePoints + " ball");
+        if (canCoins) stParts.push("🪙 " + baseCoins + " coin");
+        statusLine.textContent = "Joriy: " + stParts.join(" · ");
         saveBtn.disabled = false;
       }).catch(err => {
         statusLine.textContent = "⚠️ Yuklashda xato: " + (err.code || err.message);
@@ -2879,10 +3055,12 @@ setTimeout(observeReveals, 100);
     }
 
     saveBtn.onclick = async () => {
-      if (!window.isOwner || !window.isOwner()) { ov.remove(); return; }
-      const newPoints = Math.max(0, Math.floor(Number(inpPts.value)));
-      const newCoins = Math.max(0, Math.floor(Number(inpCoins.value)));
-      if (!Number.isFinite(newPoints) || !Number.isFinite(newCoins)) {
+      const allowPts = !!(window.canAdminPoints && window.canAdminPoints());
+      const allowCoins = !!(window.canAdminCoins && window.canAdminCoins());
+      if (!allowPts && !allowCoins) { ov.remove(); return; }
+      const newPoints = allowPts ? Math.max(0, Math.floor(Number(inpPts.value))) : basePoints;
+      const newCoins = allowCoins ? Math.max(0, Math.floor(Number(inpCoins.value))) : baseCoins;
+      if ((allowPts && !Number.isFinite(newPoints)) || (allowCoins && !Number.isFinite(newCoins))) {
         showToast("To‘g‘ri son kiriting.");
         return;
       }
@@ -2895,11 +3073,8 @@ setTimeout(observeReveals, 100);
       const run = window.kcWithTokenRetry || ((fn) => fn());
       const now = Date.now();
       try {
-        if (newPoints !== basePoints) {
+        if (allowPts && newPoints !== basePoints) {
           await run(() => cloudDb.collection("users").doc(u.uid).set({
-            uid: u.uid,
-            nickname: u.nickname || "Foydalanuvchi",
-            nicknameLower: String(u.nickname || "Foydalanuvchi").toLowerCase(),
             points: newPoints,
             pointsSetAt: now,
             pointsSetBy: me.uid,
@@ -2912,14 +3087,14 @@ setTimeout(observeReveals, 100);
             if (typeof setPoints === "function") setPoints(newPoints);
           }
         }
-        if (newCoins !== baseCoins) {
+        if (allowCoins && newCoins !== baseCoins) {
           const delta = newCoins - baseCoins;
           await run(() => cloudDb.collection("coinGrants").add({
             uid: u.uid,
             nick: u.nickname || "",
             coins: delta,
             type: delta > 0 ? "grant" : "adjust",
-            reason: "Sayt egasi tahrirladi (" + baseCoins + " → " + newCoins + ")",
+            reason: (window.isOwner() ? "Sayt egasi" : "Admin") + " tahrirladi (" + baseCoins + " → " + newCoins + ")",
             at: now,
             grantedBy: me.uid
           }));
@@ -2929,7 +3104,10 @@ setTimeout(observeReveals, 100);
         ov.remove();
         renderAdminUsers();
         if (typeof window.renderLeaderboard === "function") window.renderLeaderboard();
-        showToast("✅ @" + (u.nickname || "Foydalanuvchi") + " yangilandi: ⭐ " + newPoints + " ball · 🪙 " + newCoins + " coin");
+        const updParts = [];
+        if (allowPts) updParts.push("⭐ " + newPoints + " ball");
+        if (allowCoins) updParts.push("🪙 " + newCoins + " coin");
+        showToast("✅ @" + (u.nickname || "Foydalanuvchi") + " yangilandi: " + updParts.join(" · "));
       } catch (err) {
         saveBtn.disabled = false;
         saveBtn.textContent = "💾 Saqlash";
@@ -2940,7 +3118,7 @@ setTimeout(observeReveals, 100);
   }
 
   async function loadAdminUsers(force) {
-    if (!window.isAdmin || !window.isAdmin()) {
+    if (!window.canAdminUsers || !window.canAdminUsers()) {
       adminUsersCache = [];
       renderAdminUsers();
       return;
@@ -2965,17 +3143,19 @@ setTimeout(observeReveals, 100);
       if (typeof updatedAt === "number" && updatedAt > prev.updatedAt) prev.updatedAt = updatedAt;
       map.set(key, prev);
     };
+    const canPts = !!(window.canAdminPoints && window.canAdminPoints());
+    const canCoins = !!(window.canAdminCoins && window.canAdminCoins());
     if (hasCloud()) {
       try {
         const snap = await cloudDb.collection("users").get();
         snap.forEach(doc => {
           const d = doc.data() || {};
-          upsert(d.uid || doc.id, d.nickname || "Foydalanuvchi", Number(d.points) || 0, Number(d.updatedAt) || 0);
+          upsert(d.uid || doc.id, d.nickname || "Foydalanuvchi", canPts ? (Number(d.points) || 0) : 0, Number(d.updatedAt) || 0);
         });
       } catch (err) {
         console.warn("admin users", err);
       }
-      if (window.isOwner && window.isOwner()) {
+      if (canCoins) {
         try {
           const gSnap = await cloudDb.collection("coinGrants").get();
           const coinSums = {};
@@ -3019,7 +3199,20 @@ setTimeout(observeReveals, 100);
   if (_usersRefresh) _usersRefresh.addEventListener("click", () => loadAdminUsers(true));
 
   window.setAdminTab = function (tab) {
-    _admTab = tab || "books";
+    const allowed = {
+      books: !!(window.canAdminBooks && window.canAdminBooks()),
+      exchanges: !!(window.canAdminExchanges && window.canAdminExchanges()),
+      reports: !!(window.canAdminModerate && window.canAdminModerate()),
+      coins: !!((window.canAdminApproveCoins && window.canAdminApproveCoins()) || (window.canAdminCoins && window.canAdminCoins())),
+      users: !!(window.canAdminUsers && window.canAdminUsers()),
+      extra: !!(window.isOwner && window.isOwner()) || !!(window.canAdminViewAdmins && window.canAdminViewAdmins())
+    };
+    let nextTab = tab || "books";
+    if (!allowed[nextTab]) {
+      const firstOk = Object.keys(allowed).find(k => allowed[k]);
+      nextTab = firstOk || "none";
+    }
+    _admTab = nextTab;
     const panes = {
       books: $("admPaneBooks"),
       exchanges: $("admPaneEx"),
@@ -3032,7 +3225,11 @@ setTimeout(observeReveals, 100);
     document.querySelectorAll("#admTabs [data-admtab]").forEach(btn => {
       btn.classList.toggle("on", btn.dataset.admtab === _admTab);
     });
-    if (_admTab === "users" && window.isAdmin && window.isAdmin()) loadAdminUsers();
+    if (_admTab === "users" && allowed.users) loadAdminUsers();
+    if (_admTab === "extra" && allowed.extra && Date.now() - lastAdminLoad > 10000) {
+      lastAdminLoad = Date.now();
+      loadAdmins().then(renderAdminPanel);
+    }
   };
   const _admTabsEl = $("admTabs");
   if (_admTabsEl) {
@@ -3044,13 +3241,20 @@ setTimeout(observeReveals, 100);
 
   function renderAdminPanel() {
     const owner = window.isOwner(), admin = window.isAdmin();
+    const canBooks = window.canAdminBooks();
+    const canEx = window.canAdminExchanges();
+    const canMod = window.canAdminModerate();
+    const canApproveCoins = window.canAdminApproveCoins();
+    const canCoins = window.canAdminCoins();
+    const canUsers = window.canAdminUsers();
+    const canViewAdmins = window.canAdminViewAdmins();
     const u = window.kitobCoinCurrentUser;
     const vb = $("verifyEmailBanner");
     if (vb) {
       const needVerify = !!(u && owner && !u.emailVerified);
       vb.hidden = !needVerify;
     }
-    if (owner && Date.now() - lastAdminLoad > 10000) { lastAdminLoad = Date.now(); loadAdmins().then(renderAdminPanel); }
+    if ((owner || canViewAdmins || canUsers) && Date.now() - lastAdminLoad > 10000) { lastAdminLoad = Date.now(); loadAdmins().then(renderAdminPanel); }
     $("cabRole").textContent = owner ? "👑 Sayt egasi" : admin ? "🛡 Admin" : "Foydalanuvchi";
     $("adminPanel").hidden = !admin;
     if (!admin) {
@@ -3059,24 +3263,41 @@ setTimeout(observeReveals, 100);
       if (ul) ul.replaceChildren();
       return;
     }
+    const booksTab = document.querySelector('#admTabs [data-admtab="books"]');
+    if (booksTab) booksTab.hidden = !canBooks;
+    const exTab = document.querySelector('#admTabs [data-admtab="exchanges"]');
+    if (exTab) exTab.hidden = !canEx;
+    const repTab = document.querySelector('#admTabs [data-admtab="reports"]');
+    if (repTab) repTab.hidden = !canMod;
     const coinTab = document.querySelector('#admTabs [data-admtab="coins"]');
-    if (coinTab) coinTab.hidden = !owner;
-    if (!owner && _admTab === "coins") _admTab = "books";
+    if (coinTab) coinTab.hidden = !(canApproveCoins || canCoins);
+    const usersTab = document.querySelector('#admTabs [data-admtab="users"]');
+    if (usersTab) usersTab.hidden = !canUsers;
+    const extraTab = document.querySelector('#admTabs [data-admtab="extra"]');
+    if (extraTab) extraTab.hidden = !(owner || canViewAdmins);
     window.setAdminTab(_admTab);
     if (typeof window.refreshBookSync === "function") window.refreshBookSync();
     if (window.renderAdminQueues) window.renderAdminQueues();
     if (window.syncExchanges) window.syncExchanges();
     $("adminForm").hidden = !owner;
     const grantForm = $("grantCoinForm");
-    if (grantForm) grantForm.hidden = !owner;
+    if (grantForm) grantForm.hidden = !canCoins;
+    const hasAnyPerm = canBooks || canEx || canMod || canApproveCoins || canCoins || canUsers || canViewAdmins;
     $("adminNote").textContent = owner
       ? (u && !u.emailVerified ? "⚠️ Avval Gmailni tasdiqlang." : "1 bosish bilan tasdiqlang")
-      : "1 bosish bilan tasdiqlang";
-    if (window.renderPendingDonates) window.renderPendingDonates();
-    if (owner && window.syncCoins) window.syncCoins();
-    loadAdminUsers();
+      : (hasAnyPerm ? "1 bosish bilan tasdiqlang" : "Sizda hozircha admin ruxsatlari o‘chirilgan.");
+    if ((canApproveCoins || canCoins) && window.renderPendingDonates) window.renderPendingDonates();
+    if ((canApproveCoins || canCoins) && window.syncCoins) window.syncCoins();
+    if (canUsers) {
+      loadAdminUsers();
+    } else {
+      adminUsersCache = [];
+      const ul = $("adminUsersList");
+      if (ul) ul.replaceChildren();
+    }
     const list = $("adminList");
     list.replaceChildren();
+    if (!owner && !canViewAdmins) return;
     const admins = getAdmins();
     if (!admins.length) {
       const e = document.createElement("div");
@@ -3085,14 +3306,64 @@ setTimeout(observeReveals, 100);
       list.append(e);
     }
     admins.forEach(a => {
+      const perms = normalizeAdminPerms(a);
       const row = document.createElement("div");
       row.className = "history-item admin-row";
+      row.style.flexWrap = "wrap";
+      const left = document.createElement("div");
+      left.style.cssText = "display:flex;flex-direction:column;gap:6px;flex:1;min-width:200px";
       const t = document.createElement("span");
-      t.textContent = "🛡 " + (a.nick || a.uid);
-      row.append(t);
+      const isMeAdmin = !!(u && a.uid === u.uid);
+      t.textContent = "🛡 " + (a.nick || a.uid) + (isMeAdmin ? " (Siz)" : "");
+      left.append(t);
+
+      if (owner) {
+        const permsWrap = document.createElement("div");
+        permsWrap.style.cssText = "display:flex;gap:8px 12px;flex-wrap:wrap;font-size:12px;color:var(--muted)";
+        ADMIN_PERM_DEFS.forEach(([key, label]) => {
+          const lbl = document.createElement("label");
+          lbl.style.cssText = "display:inline-flex;align-items:center;gap:5px;cursor:pointer";
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.style.cssText = "width:auto;margin:0";
+          cb.checked = !!perms[key];
+          cb.addEventListener("change", async () => {
+            cb.disabled = true;
+            try {
+              const patch = { [key]: cb.checked };
+              if ((key === "canManagePoints" || key === "canManageCoins") && cb.checked && !perms.canViewUsers) {
+                patch.canViewUsers = true;
+              }
+              if (key === "canViewUsers" && !cb.checked && (perms.canManagePoints || perms.canManageCoins)) {
+                patch.canManagePoints = false;
+                patch.canManageCoins = false;
+              }
+              await cloudDb.collection("admins").doc(a.uid).set(patch, { merge: true });
+              Object.assign(a, patch);
+              renderAdminPanel();
+              showToast("✅ Ruxsat yangilandi");
+            } catch (er) {
+              cb.checked = !cb.checked;
+              showToast("❌ " + (er.code || er.message));
+            } finally {
+              cb.disabled = false;
+            }
+          });
+          lbl.append(cb, document.createTextNode(label));
+          permsWrap.append(lbl);
+        });
+        left.append(permsWrap);
+      } else {
+        const activeLabels = ADMIN_PERM_DEFS.filter(([k]) => perms[k]).map(([, lbl]) => lbl);
+        const subInfo = document.createElement("small");
+        subInfo.style.color = "var(--muted)";
+        subInfo.textContent = activeLabels.length ? activeLabels.join(" · ") : "Ruxsatlar cheklangan";
+        left.append(subInfo);
+      }
+      row.append(left);
       if (owner) {
         const b = document.createElement("button");
-        b.type = "button"; b.className = "btn secondary"; b.textContent = "Olib tashlash";
+        b.type = "button"; b.className = "btn secondary danger"; b.textContent = "Olib tashlash";
         b.addEventListener("click", async () => {
           try { await cloudDb.collection("admins").doc(a.uid).delete(); }
           catch (er) { showToast("❌ " + (er.code || er.message)); return; }
@@ -3126,7 +3397,7 @@ setTimeout(observeReveals, 100);
   const grantCoinForm = $("grantCoinForm");
   if (grantCoinForm) grantCoinForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!window.isOwner()) return;
+    if (!window.canAdminCoins || !window.canAdminCoins()) return;
     const me = window.kitobCoinCurrentUser;
     const nl = $("grantNick").value.trim().toLowerCase();
     const coins = Number($("grantCoins").value);
@@ -3190,8 +3461,16 @@ setTimeout(observeReveals, 100);
     let uid = null, nick = nl;
     try {
       const q = await cloudDb.collection("users").where("nicknameLower", "==", nl).limit(1).get();
-      if (!q.empty) { const d = q.docs[0].data(); uid = d.uid; nick = d.nickname || nl; }
+      if (!q.empty) { const d = q.docs[0].data(); uid = d.uid || q.docs[0].id; nick = d.nickname || nl; }
+      if (!uid) {
+        const nd = await cloudDb.collection("nicknames").doc(nl).get();
+        if (nd.exists && nd.data() && nd.data().uid) uid = nd.data().uid;
+      }
     } catch (x) { console.warn(x); }
+    if (!uid) {
+      const cu = (adminUsersCache || []).find(x => String(x.nickname || "").toLowerCase() === nl && !String(x.uid || "").startsWith("nick:"));
+      if (cu) { uid = cu.uid; nick = cu.nickname; }
+    }
     if (!uid) {
       const lu = getUsers().find(x => x.nicknameLower === nl);
       if (lu) { uid = lu.uid; nick = lu.nickname; }
@@ -3200,9 +3479,39 @@ setTimeout(observeReveals, 100);
     if (uid === me.uid) { showToast("Bu sizning o‘z akkauntingiz."); return; }
     if (getAdmins().some(a => a.uid === uid)) { showToast("Bu foydalanuvchi allaqachon admin."); return; }
     try {
-      await cloudDb.collection("admins").doc(uid).set({ uid, nick, nicknameLower: nl, at: Date.now(), by: me.uid });
+      const canApproveBooks = !($("permBooks") && !$("permBooks").checked);
+      const canApproveExchanges = !($("permExchanges") && !$("permExchanges").checked);
+      const canModerate = !($("permModerate") && !$("permModerate").checked);
+      const canApproveCoins = !($("permApproveCoins") && !$("permApproveCoins").checked);
+      const canViewAdmins = !($("permViewAdmins") && !$("permViewAdmins").checked);
+      const canManagePoints = !!($("permPoints") && $("permPoints").checked);
+      const canManageCoins = !!($("permCoins") && $("permCoins").checked);
+      const canViewUsers = !!($("permUsers") && $("permUsers").checked) || canManagePoints || canManageCoins;
+      await cloudDb.collection("admins").doc(uid).set({
+        uid,
+        nick,
+        nicknameLower: nl,
+        canApproveBooks,
+        canApproveExchanges,
+        canModerate,
+        canApproveCoins,
+        canViewAdmins,
+        canViewUsers,
+        canManagePoints,
+        canManageCoins,
+        at: Date.now(),
+        by: me.uid
+      });
     } catch (er) { showToast("❌ Admin qo‘shilmadi: " + (er.code || er.message)); return; }
     $("adminNick").value = "";
+    if ($("permBooks")) $("permBooks").checked = true;
+    if ($("permExchanges")) $("permExchanges").checked = true;
+    if ($("permModerate")) $("permModerate").checked = true;
+    if ($("permApproveCoins")) $("permApproveCoins").checked = true;
+    if ($("permViewAdmins")) $("permViewAdmins").checked = true;
+    if ($("permUsers")) $("permUsers").checked = false;
+    if ($("permPoints")) $("permPoints").checked = false;
+    if ($("permCoins")) $("permCoins").checked = false;
     await loadAdmins();
     renderAdminPanel();
     showToast("✅ " + nick + " admin qilindi.");
@@ -3357,7 +3666,7 @@ setTimeout(observeReveals, 100);
           acts.append(pBtn);
         }
       }
-      if (window.isAdmin && window.isAdmin()) {
+      if (window.canAdminBooks && window.canAdminBooks()) {
         const btn = document.createElement("button");
         btn.className = "btn secondary danger";
         btn.type = "button";
@@ -3368,7 +3677,7 @@ setTimeout(observeReveals, 100);
       row.append(t, acts);
       list.append(row);
     });
-    if (mine.length && !(window.isAdmin && window.isAdmin())) {
+    if (mine.length && !(window.canAdminBooks && window.canAdminBooks())) {
       const info = document.createElement("div");
       info.className = "history-item";
       info.style.cssText = "font-size:12px;color:var(--muted)";
@@ -3578,7 +3887,11 @@ setTimeout(observeReveals, 100);
 
   window.renderPendingDonates = function () {
     const pendBox = $("pendingDonates");
-    if (!pendBox || !window.isOwner || !window.isOwner()) return;
+    if (!pendBox) return;
+    if (!(window.canAdminApproveCoins && window.canAdminApproveCoins())) {
+      pendBox.replaceChildren();
+      return;
+    }
     pendBox.replaceChildren();
     const cloudList = window.__pendingCoinRequests || [];
     const localList = JSON.parse(localStorage.getItem(PENDING_DONATE_KEY) || "[]").map(p => Object.assign({}, p, { _local: true }));
@@ -3613,7 +3926,7 @@ setTimeout(observeReveals, 100);
         const run = window.kcWithTokenRetry || ((fn) => fn());
         const me = window.kitobCoinCurrentUser;
         try {
-          await run(() => cloudDb.collection("coinGrants").add({
+          await run(() => cloudDb.collection("coinGrants").doc("topup_" + p.id).set({
             uid: p.uid,
             nick: p.nick || "",
             coins: Number(p.coins) || 0,
@@ -3718,7 +4031,7 @@ setTimeout(observeReveals, 100);
         if (firstRun || addedAny) localStorage.setItem(seenKey, JSON.stringify(Array.from(seenSet).slice(-100)));
       } catch (e) {}
 
-      if (window.isOwner && window.isOwner()) {
+      if (window.canAdminApproveCoins && window.canAdminApproveCoins()) {
         try {
           const pSnap = await cloudDb.collection("coinRequests").where("status", "==", "pending").get();
           const pend = [];
@@ -3792,54 +4105,186 @@ setTimeout(observeReveals, 100);
     if (target.approved !== true) { showToast("Bu kitobni admin hali tasdiqlamagan."); return; }
     if (target.exchanged) { showToast("Bu kitob allaqachon almashilgan."); return; }
     const busy = new Set();
-    loadEx().forEach(x => { if (x.status === "pending") { busy.add(x.giveId); busy.add(x.takeId); } });
+    loadEx().forEach(x => {
+      if (x.status === "pending") {
+        if (x.giveId) busy.add(x.giveId);
+        if (x.takeId) busy.add(x.takeId);
+      }
+    });
     if (busy.has(target.id)) { showToast("Bu kitob bo‘yicha almashuv taklifi allaqachon bor."); return; }
     const mine = books.filter(b => b.ownerUid === user.uid && b.approved === true && !b.exchanged && !busy.has(b.id));
-    if (!mine.length) { showToast("Almashish uchun tasdiqlangan o‘z kitobingiz bo‘lishi kerak."); showPage("add"); return; }
+    const targetCoinPrice = Math.max(0, Math.floor(Number(target.coinPrice) || 0));
 
     closeExchange();
     overlay = document.createElement("div");
     overlay.className = "auth-overlay";
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) closeExchange(); });
     const box = document.createElement("section");
     box.className = "auth-box";
+    box.style.textAlign = "left";
     const close = document.createElement("button");
-    close.className = "auth-close"; close.textContent = "×"; close.onclick = closeExchange;
-    const h = document.createElement("h2"); h.textContent = "🔄 Kitobga almashish";
+    close.className = "auth-close"; close.type = "button"; close.textContent = "×"; close.onclick = closeExchange;
+    const h = document.createElement("h2"); h.textContent = "🔄 Kitob almashish";
     const p = document.createElement("p");
-    p.textContent = "«" + target.title + "» uchun o‘z kitobingizni tanlang. Uchrashuvda 6 xonali kod / QR orqali yoki admin orqali tasdiqlanadi.";
+    p.textContent = "«" + target.title + "» uchun kitob yoki Coin taklif qiling. Uchrashuvda 6 xonali kod / QR yoki admin orqali tasdiqlanadi.";
+
+    const tabs = document.createElement("div");
+    tabs.className = "ach-tabs";
+    tabs.style.cssText = "margin:10px 0 12px";
+    const tabBook = document.createElement("button");
+    tabBook.type = "button"; tabBook.className = "ach-tab"; tabBook.textContent = "📚 Kitob bilan";
+    const tabCoin = document.createElement("button");
+    tabCoin.type = "button"; tabCoin.className = "ach-tab"; tabCoin.textContent = "🪙 Coin bilan";
+    tabs.append(tabBook, tabCoin);
+
+    let mode = (mine.length && !(targetCoinPrice > 0 && !mine.length)) ? "book" : "coin";
+    if (!mine.length) mode = "coin";
+
+    const bookPane = document.createElement("div");
     const sel = document.createElement("select");
-    mine.forEach(b => {
-      const o = document.createElement("option");
-      o.value = b.id; o.textContent = b.title;
-      sel.append(o);
-    });
+    if (mine.length) {
+      mine.forEach(b => {
+        const o = document.createElement("option");
+        o.value = b.id; o.textContent = b.title;
+        sel.append(o);
+      });
+      bookPane.append(sel);
+    } else {
+      const noBook = document.createElement("div");
+      noBook.className = "history-item";
+      noBook.style.marginBottom = "8px";
+      noBook.textContent = "Tasdiqlangan kitobingiz yo‘q. Kitob joylashingiz yoki Coin bilan almashishingiz mumkin.";
+      const addBtn = document.createElement("button");
+      addBtn.type = "button"; addBtn.className = "btn secondary full";
+      addBtn.textContent = "➕ Kitob joylash";
+      addBtn.onclick = () => { closeExchange(); showPage("add"); };
+      bookPane.append(noBook, addBtn);
+    }
+
+    const coinPane = document.createElement("div");
+    const balLine = document.createElement("div");
+    balLine.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:13px";
+    const myBal = typeof getCoins === "function" ? getCoins() : 0;
+    balLine.innerHTML = '<span>Balansingiz: <b>' + myBal + ' 🪙</b></span>' +
+      (targetCoinPrice > 0 ? '<span style="color:var(--purple);font-weight:700">Tavsiya: ' + targetCoinPrice + ' 🪙</span>' : '');
+    const coinLbl = document.createElement("label");
+    coinLbl.style.cssText = "display:block;font-size:13px;font-weight:600;margin-bottom:6px";
+    coinLbl.textContent = "Taklif qilinadigan Coin miqdori";
+    const coinInp = document.createElement("input");
+    coinInp.type = "number"; coinInp.min = "1"; coinInp.max = "100000"; coinInp.step = "1";
+    coinInp.value = String(targetCoinPrice > 0 ? targetCoinPrice : 20);
+    coinInp.style.cssText = "width:100%;margin-bottom:8px";
+    const feeBox = document.createElement("div");
+    feeBox.className = "history-item";
+    feeBox.style.cssText = "font-size:12.5px;line-height:1.5;margin-bottom:8px";
+    const updateFeeBox = () => {
+      const amt = Math.max(0, Math.floor(Number(coinInp.value) || 0));
+      const fee = Math.floor(amt / 20);
+      const net = Math.max(0, amt - fee);
+      const curCoins = typeof getCoins === "function" ? getCoins() : 0;
+      const enough = amt >= 1 && amt <= curCoins;
+      feeBox.innerHTML =
+        '<div>Yuboriladi: <b>' + amt + ' 🪙</b></div>' +
+        '<div>Sayt komissiyasi (har 20 Coindan 1 ta): <b>' + fee + ' 🪙</b></div>' +
+        '<div>Kitob egasiga tushadi: <b style="color:var(--ok)">' + net + ' 🪙</b></div>' +
+        (!enough && amt > curCoins ? '<div style="color:#f87171;margin-top:4px">⚠️ Coin yetarli emas (' + curCoins + ' 🪙 bor).</div>' : '');
+    };
+    coinInp.addEventListener("input", updateFeeBox);
+    updateFeeBox();
+    const topupBtn = document.createElement("button");
+    topupBtn.type = "button"; topupBtn.className = "btn secondary full";
+    topupBtn.style.marginBottom = "8px";
+    topupBtn.textContent = "🪙 Coin olish";
+    topupBtn.onclick = () => { closeExchange(); showPage("donate"); };
+    coinPane.append(balLine, coinLbl, coinInp, feeBox);
+    if (myBal < (Number(coinInp.value) || 1)) coinPane.append(topupBtn);
+
     const send = document.createElement("button");
-    send.className = "btn primary full"; send.textContent = "Taklif yuborish";
+    send.type = "button";
+    send.className = "btn primary full";
+    send.style.marginTop = "10px";
+    send.textContent = "Taklif yuborish";
     const note = document.createElement("small");
-    note.textContent = "Uchrashuv — faqat gavjum jamoat joyida.";
+    note.textContent = "Uchrashuv — faqat gavjum jamoat joyida. Coin taklifi rad etilsa yoki bekor qilinsa, Coinlar to‘liq qaytariladi.";
+
+    const syncMode = () => {
+      tabBook.classList.toggle("on", mode === "book");
+      tabCoin.classList.toggle("on", mode === "coin");
+      bookPane.hidden = mode !== "book";
+      coinPane.hidden = mode !== "coin";
+      send.hidden = mode === "book" && !mine.length;
+    };
+    tabBook.onclick = () => { mode = "book"; syncMode(); };
+    tabCoin.onclick = () => { mode = "coin"; syncMode(); };
+    syncMode();
 
     send.addEventListener("click", async () => {
-      const m = mine.find(b => b.id === sel.value);
-      if (!m) { showToast("Kitob tanlang"); return; }
+      if (typeof cloudDb === "undefined" || !cloudDb) { showToast("Server ulanmagan"); return; }
       const exId = "ex_" + Date.now().toString(36);
       const code = genConfirmCode();
-      const ex = {
-        id: exId,
-        fromUid: user.uid,
-        fromNick: user.displayName,
-        toUid: target.ownerUid,
-        toNick: target.ownerNick || "—",
-        giveBook: m.title,
-        giveId: m.id,
-        takeBook: target.title,
-        takeId: target.id,
-        telegram: target.telegram || "",
-        fromTelegram: m.telegram || "",
-        at: Date.now(),
-        status: "pending",
-        done: false
-      };
-      if (typeof cloudDb === "undefined" || !cloudDb) { showToast("Server ulanmagan"); return; }
+      let ex;
+      if (mode === "coin") {
+        if (window.syncCoins) await window.syncCoins(true);
+        const coinAmount = Math.floor(Number(coinInp.value));
+        if (!Number.isInteger(coinAmount) || coinAmount < 1 || coinAmount > 100000) {
+          showToast("To‘g‘ri Coin miqdorini kiriting (1–100000)");
+          return;
+        }
+        const curCoins = typeof getCoins === "function" ? getCoins() : 0;
+        if (curCoins < coinAmount) {
+          showToast("Yetarli Coin yo‘q (" + curCoins + " 🪙 bor, kerak: " + coinAmount + " 🪙)");
+          updateFeeBox();
+          return;
+        }
+        const feeCoins = Math.floor(coinAmount / 20);
+        const sellerCoins = coinAmount - feeCoins;
+        ex = {
+          id: exId,
+          exType: "coin",
+          coinAmount,
+          feeCoins,
+          sellerCoins,
+          fromUid: user.uid,
+          fromNick: user.displayName,
+          toUid: target.ownerUid,
+          toNick: target.ownerNick || "—",
+          giveBook: "🪙 " + coinAmount + " Coin",
+          giveId: "",
+          takeBook: target.title,
+          takeId: target.id,
+          telegram: target.telegram || "",
+          fromTelegram: "",
+          at: Date.now(),
+          status: "pending",
+          done: false
+        };
+      } else {
+        const m = mine.find(b => b.id === sel.value);
+        if (!m) { showToast("Kitob tanlang"); return; }
+        ex = {
+          id: exId,
+          exType: "book",
+          coinAmount: 0,
+          feeCoins: 0,
+          sellerCoins: 0,
+          fromUid: user.uid,
+          fromNick: user.displayName,
+          toUid: target.ownerUid,
+          toNick: target.ownerNick || "—",
+          giveBook: m.title,
+          giveId: m.id,
+          takeBook: target.title,
+          takeId: target.id,
+          telegram: target.telegram || "",
+          fromTelegram: m.telegram || "",
+          at: Date.now(),
+          status: "pending",
+          done: false
+        };
+      }
+
+      send.disabled = true;
+      send.textContent = "⏳ Yuborilmoqda...";
       saveLocalExCode(user.uid, exId, code);
       try {
         await cloudDb.collection("exchanges").doc(ex.id).set(ex);
@@ -3850,35 +4295,51 @@ setTimeout(observeReveals, 100);
           code: code,
           at: Date.now()
         });
+        if (ex.exType === "coin") {
+          await cloudDb.collection("coinGrants").doc("spend_" + ex.id).set({
+            uid: user.uid,
+            nick: user.displayName || "",
+            coins: -ex.coinAmount,
+            type: "exchange_spend",
+            exId: ex.id,
+            reason: "Almashuv taklifi: «" + ex.takeBook + "»",
+            at: Date.now()
+          });
+          if (typeof setCoins === "function") setCoins(Math.max(0, getCoins() - ex.coinAmount));
+          if (window.syncCoins) await window.syncCoins(true);
+        }
         if (window.syncExchanges) window.syncExchanges();
       } catch (err) {
-        showToast("❌ Taklif serverga yozilmadi: " + (err.code || err.message));
+        send.disabled = false;
+        send.textContent = "Taklif yuborish";
+        if (err && err.code === "permission-denied" && window.isOwner && window.isOwner() && window.showRulesFixModal) window.showRulesFixModal(err);
+        else showToast("❌ Taklif serverga yozilmadi: " + (err.code || err.message));
+        return;
       }
       const list = loadEx();
       list.unshift(ex);
       saveEx(list);
-      addHistory("Taklif: «" + m.title + "» → «" + target.title + "»");
+      addHistory("Taklif: «" + ex.giveBook + "» → «" + ex.takeBook + "»");
       closeExchange();
       showToast("Taklif yuborildi. Uchrashuv kodi Kabinetda tayyor.");
       if (typeof pushNotif === "function") {
-        pushNotif("Almashish taklifi: " + m.title + " ↔ " + target.title, "exchange");
+        pushNotif("Almashish taklifi: " + ex.giveBook + " ↔ " + ex.takeBook, "exchange");
       }
       if (window.mailAdmin) {
-        window.mailAdmin("ALMASHISH — " + m.title + " → " + target.title, {
-          "Hodisa": "Almashish taklifi",
+        window.mailAdmin("ALMASHISH — " + ex.giveBook + " → " + ex.takeBook, {
+          "Hodisa": ex.exType === "coin" ? "Coin bilan almashish taklifi" : "Almashish taklifi",
           "Kim": user.displayName,
           "Email": user.email || "—",
-          "Beradi": m.title,
-          "Oladi": target.title,
+          "Taklif": ex.giveBook + (ex.exType === "coin" ? " (komissiya: " + ex.feeCoins + " 🪙)" : ""),
+          "Oladi": ex.takeBook,
           "Egasi": target.ownerNick || "—",
-          "Telegram (egasi)": target.telegram || "Sayt chati",
-          "Telegram (taklif qiluvchi)": m.telegram || "Sayt chati"
+          "Telegram (egasi)": target.telegram || "Sayt chati"
         });
       }
       if (window.renderCabinet) window.renderCabinet();
     });
 
-    box.append(close, h, p, sel, send, note);
+    box.append(close, h, p, tabs, bookPane, coinPane, send, note);
     overlay.append(box);
     document.body.append(overlay);
   };
@@ -3941,6 +4402,86 @@ setTimeout(observeReveals, 100);
     }
   };
 
+  const _settledCoinEx = new Set();
+  async function settleCoinExchange(x) {
+    if (!x || x.exType !== "coin" || typeof cloudDb === "undefined" || !cloudDb) return;
+    const coinAmount = Math.max(0, Math.floor(Number(x.coinAmount) || 0));
+    if (!coinAmount) return;
+    const feeCoins = typeof x.feeCoins === "number" ? x.feeCoins : Math.floor(coinAmount / 20);
+    const sellerCoins = typeof x.sellerCoins === "number" ? x.sellerCoins : (coinAmount - feeCoins);
+    const stamp = x.id + ":" + x.status;
+    if (_settledCoinEx.has(stamp)) return;
+
+    try {
+      if (x.status === "done") {
+        if (sellerCoins > 0 && x.toUid) {
+          try {
+            await cloudDb.collection("coinGrants").doc("earn_" + x.id).set({
+              uid: x.toUid,
+              nick: x.toNick || "",
+              coins: sellerCoins,
+              type: "exchange_earn",
+              exId: x.id,
+              reason: "Kitob almashuvi: «" + (x.takeBook || "") + "»",
+              at: x.confirmedAt || x.reviewedAt || Date.now()
+            });
+          } catch (e) {}
+        }
+        if (feeCoins > 0) {
+          const ownerUid = window.getPlatformOwnerUid ? await window.getPlatformOwnerUid() : "";
+          if (ownerUid) {
+            try {
+              await cloudDb.collection("coinGrants").doc("fee_" + x.id).set({
+                uid: ownerUid,
+                nick: "KitobCoin",
+                coins: feeCoins,
+                type: "exchange_fee",
+                exId: x.id,
+                reason: "Almashuv komissiyasi (20:1): «" + (x.takeBook || "") + "»",
+                at: x.confirmedAt || x.reviewedAt || Date.now()
+              });
+            } catch (e) {}
+          }
+        }
+        _settledCoinEx.add(stamp);
+      } else if (x.status === "rejected" || x.status === "cancelled") {
+        if (x.fromUid) {
+          try {
+            await cloudDb.collection("coinGrants").doc("refund_" + x.id).set({
+              uid: x.fromUid,
+              nick: x.fromNick || "",
+              coins: coinAmount,
+              type: "exchange_refund",
+              exId: x.id,
+              reason: "Almashuv qaytarildi: «" + (x.takeBook || "") + "»",
+              at: x.reviewedAt || Date.now()
+            });
+            _settledCoinEx.add(stamp);
+          } catch (e) {}
+        }
+      }
+    } catch (e) {}
+  }
+
+  window.cancelExchange = async function (exId) {
+    const user = window.kitobCoinCurrentUser;
+    if (!user || typeof cloudDb === "undefined" || !cloudDb) return;
+    const ex = loadEx().find(x => x.id === exId);
+    if (!ex || ex.fromUid !== user.uid || ex.status !== "pending") return;
+    try {
+      const upd = { status: "cancelled", done: false, reviewedAt: Date.now() };
+      await cloudDb.collection("exchanges").doc(exId).update(upd);
+      const updated = Object.assign({}, ex, upd);
+      await settleCoinExchange(updated);
+      if (ex.exType === "coin" && window.syncCoins) await window.syncCoins(true);
+      await window.syncExchanges();
+      showToast(ex.exType === "coin" ? "↩️ Taklif bekor qilindi va Coinlar qaytarildi" : "↩️ Almashuv taklifi bekor qilindi");
+    } catch (e) {
+      if (e && e.code === "permission-denied") showToast("❌ Bekor qilinmadi: Firebase Rules ni yangilang");
+      else showToast("❌ " + (e.code || e.message));
+    }
+  };
+
   window.confirmExchangeWithCode = async function (exId, rawCode) {
     const user = window.kitobCoinCurrentUser;
     if (!user || typeof cloudDb === "undefined" || !cloudDb) return;
@@ -3963,6 +4504,10 @@ setTimeout(observeReveals, 100);
     };
     try {
       await cloudDb.collection("exchanges").doc(exId).update(upd);
+      if (ex.exType === "coin") {
+        await settleCoinExchange(Object.assign({}, ex, upd));
+        if (window.syncCoins) await window.syncCoins(true);
+      }
       if (ex.takeId) {
         const bk = getBooks().find(z => z.id === ex.takeId);
         const docId = getBookDocId(bk, ex.takeId);
@@ -3985,6 +4530,8 @@ setTimeout(observeReveals, 100);
   const CREDIT_KEY = "kitobcoin_ex_credit_v1_";
   let adminEx = [];
   const isAdm = () => !!(window.isAdmin && window.isAdmin());
+  const isAdmBooks = () => !!(window.canAdminBooks ? window.canAdminBooks() : isAdm());
+  const isAdmEx = () => !!(window.canAdminExchanges ? window.canAdminExchanges() : isAdm());
   const mkEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
   window.syncExchanges = async function () {
@@ -3992,10 +4539,11 @@ setTimeout(observeReveals, 100);
     if (!user || typeof cloudDb === "undefined" || !cloudDb) return;
     try {
       let remote = [];
-      if (isAdm()) {
+      if (isAdmEx()) {
         remote = (await cloudDb.collection("exchanges").get()).docs.map(d => d.data());
         adminEx = remote;
       } else {
+        adminEx = [];
         const rs = await Promise.all([
           cloudDb.collection("exchanges").where("fromUid", "==", user.uid).get(),
           cloudDb.collection("exchanges").where("toUid", "==", user.uid).get()
@@ -4014,7 +4562,16 @@ setTimeout(observeReveals, 100);
       const ck = CREDIT_KEY + user.uid;
       const credited = readJSON(ck, []);
       let pts = 0;
+      let settledAnyCoin = false;
       const allBooks = getBooks();
+      for (const x of remote) {
+        if (x.exType === "coin" && (x.status === "done" || x.status === "rejected" || x.status === "cancelled")) {
+          if (x.fromUid === user.uid || x.toUid === user.uid || (window.isOwner && window.isOwner())) {
+            await settleCoinExchange(x);
+            settledAnyCoin = true;
+          }
+        }
+      }
       all.forEach(x => {
         if (x.status === "done" && (x.fromUid === user.uid || x.toUid === user.uid)) {
           if (credited.indexOf(x.id) < 0) {
@@ -4033,6 +4590,7 @@ setTimeout(observeReveals, 100);
         }
       });
       localStorage.setItem(ck, JSON.stringify(credited));
+      if (settledAnyCoin && window.syncCoins) await window.syncCoins(true);
       if (pts > 0) {
         addPoints(pts, "Almashuv");
         if (typeof window.recordMonthlyExchange === "function") window.recordMonthlyExchange();
@@ -4061,7 +4619,7 @@ setTimeout(observeReveals, 100);
       if (_mineBooksMap.has(docId) || (window.kitobCoinCurrentUser && next.ownerUid === window.kitobCoinCurrentUser.uid)) {
         _mineBooksMap.set(docId, next);
       }
-      if (isAdm()) _adminBooksMap.set(docId, next);
+      if (isAdmBooks()) _adminBooksMap.set(docId, next);
     }
     if (typeof rebuildCloudBooks === "function") rebuildCloudBooks();
   };
@@ -4090,10 +4648,17 @@ service cloud.firestore {
         && request.auth.token.email.lower() == 'karimjonovkamron407@gmail.com'
         && request.auth.token.email_verified == true;
     }
-    // Admin = sayt egasi yoki egasi \`admins\` ro'yxatiga qo'shgan foydalanuvchi
+    function isListedAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
     function isAdmin() {
-      return isOwner()
-        || (signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+      return isOwner() || isListedAdmin();
+    }
+    function adminDoc() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data;
+    }
+    function adminPerm(perm, def) {
+      return isOwner() || (isListedAdmin() && adminDoc().get(perm, def) == true);
     }
 
     // Foydalanuvchida shu maydon bo'yicha faol cheklov bormi (mute / ban)
@@ -4102,15 +4667,20 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/restrictions/$(request.auth.uid))
         && get(/databases/$(database)/documents/restrictions/$(request.auth.uid)).data.get(field, 0) > request.time.toMillis();
     }
-    // Ban bo'lmasa va shu bo'limda mute bo'lmasa true
     function canAct(field) {
       return !restrictedUntil('ban') && !restrictedUntil(field);
     }
 
-    // ---------- Yangi: adminlar ro'yxati (faqat ega boshqaradi) ----------
+    // ---------- Platforma sozlamalari (ega UID -> 20:1 komissiya uchun) ----------
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // ---------- Adminlar ro'yxati (faqat ega boshqaradi, adminlar bir-birini ko'ra oladi) ----------
     match /admins/{uid} {
-      allow get: if signedIn() && (request.auth.uid == uid || isOwner());
-      allow list: if isOwner();
+      allow get: if signedIn() && (request.auth.uid == uid || adminPerm('canViewAdmins', true) || adminPerm('canViewUsers', false));
+      allow list: if adminPerm('canViewAdmins', true) || adminPerm('canViewUsers', false);
       allow create, update, delete: if isOwner();
     }
 
@@ -4126,23 +4696,28 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if signedIn();
-      allow write: if isOwner() || (signedIn() && request.auth.uid == uid);
+      allow create: if isOwner() || (signedIn() && request.auth.uid == uid);
+      allow update: if isOwner()
+        || (signedIn() && request.auth.uid == uid)
+        || (adminPerm('canManagePoints', false)
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['points', 'pointsSetAt', 'pointsSetBy', 'updatedAt'])
+            && request.resource.data.points is int
+            && request.resource.data.points >= 0
+            && request.resource.data.points <= 1000000);
+      allow delete: if isOwner();
     }
 
-    // Kitoblar:
-    // - Katalogda faqat admin tasdiqlagan (approved == true) kitoblar hammaga ko'rinadi
-    // - Tasdiq kutayotgan (approved == false) yoki rad etilgan (approved == 'rejected') kitoblar faqat adminlar va kitob egasiga ko'rinadi
-    // - Egasi o'zi tasdiqlay olmaydi (approved == true / exchanged ni faqat admin o'zgartiradi)
-    // - Egasi faqat rad etilgan kitobni tuzatib qayta tekshiruvga (approved == false) yubora oladi
+    // ---------- Kitoblar ----------
     match /books/{id} {
       allow read: if resource.data.approved == true
-        || (signedIn() && (resource.data.ownerUid == request.auth.uid || isAdmin()));
+        || (signedIn() && (resource.data.ownerUid == request.auth.uid || adminPerm('canApproveBooks', true)));
       allow create: if signedIn()
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.approved == false
         && !restrictedUntil('ban');
       allow update: if signedIn() && (
-        isAdmin()
+        adminPerm('canApproveBooks', true)
         || (resource.data.ownerUid == request.auth.uid
             && request.resource.data.ownerUid == resource.data.ownerUid
             && (
@@ -4161,8 +4736,7 @@ service cloud.firestore {
                       || get(/databases/$(database)/documents/exchanges/$(request.resource.data.exchangedBy)).data.takeId == id))
             ))
       );
-      // Kitobni bazadan o'chirish huquqi FAQAT adminlarda
-      allow delete: if isAdmin();
+      allow delete: if adminPerm('canApproveBooks', true);
     }
 
     // ---------- Chat ----------
@@ -4182,7 +4756,6 @@ service cloud.firestore {
           && canAct('muteChat')
           && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.members;
 
-        // Faqat o'z xabarini tahrirlash / yashirish. Xabar bazadan o'chmaydi.
         allow update: if signedIn()
           && resource.data.from == request.auth.uid
           && canAct('muteChat')
@@ -4194,7 +4767,7 @@ service cloud.firestore {
       }
     }
 
-    // ---------- Yangi: izohlar ----------
+    // ---------- Izohlar ----------
     match /comments/{id} {
       allow read: if true;
       allow create: if signedIn()
@@ -4203,9 +4776,8 @@ service cloud.firestore {
         && request.resource.data.text.size() <= 500
         && request.resource.data.get('removed', false) == false
         && canAct('muteComments');
-      // Egasi faqat o'z izohini yashira oladi, admin hammasini
       allow update: if signedIn() && (
-        isAdmin()
+        adminPerm('canModerate', true)
         || (resource.data.uid == request.auth.uid
             && request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['removed', 'removedBy', 'removedAt']))
@@ -4213,19 +4785,18 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // ---------- Yangi: shikoyatlar (faqat admin o'qiydi) ----------
+    // ---------- Shikoyatlar ----------
     match /reports/{id} {
       allow create: if signedIn()
         && request.resource.data.reporterUid == request.auth.uid
         && request.resource.data.status == 'open';
-      allow read, update, delete: if isAdmin();
+      allow read, update, delete: if adminPerm('canModerate', true);
     }
 
-    // ---------- Yangi: mute / ban ----------
+    // ---------- Mute / Ban ----------
     match /restrictions/{uid} {
-      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow list: if isAdmin();
-      allow create, update, delete: if isAdmin();
+      allow get: if signedIn() && (request.auth.uid == uid || adminPerm('canModerate', true));
+      allow list, create, update, delete: if adminPerm('canModerate', true);
     }
 
     // ---------- Almashuv bir martalik kodlari ----------
@@ -4236,27 +4807,38 @@ service cloud.firestore {
         && request.resource.data.fromUid == request.auth.uid
         && request.resource.data.code is string
         && request.resource.data.code.size() == 6;
-      allow update, delete: if isAdmin();
+      allow update, delete: if adminPerm('canApproveExchanges', true);
     }
 
-    // ---------- Almashuvlar ----------
+    // ---------- Almashuvlar (kitob va Coin tizimi, 20:1 komissiya) ----------
     match /exchanges/{id} {
       allow create: if signedIn()
         && request.resource.data.fromUid == request.auth.uid
         && request.resource.data.status == 'pending'
-        && !restrictedUntil('ban');
+        && !restrictedUntil('ban')
+        && (
+          request.resource.data.get('exType', 'book') == 'book'
+          || (request.resource.data.exType == 'coin'
+              && request.resource.data.coinAmount is int
+              && request.resource.data.coinAmount >= 1
+              && request.resource.data.coinAmount <= 100000
+              && request.resource.data.feeCoins is int
+              && request.resource.data.feeCoins >= 0
+              && request.resource.data.feeCoins * 20 <= request.resource.data.coinAmount
+              && (request.resource.data.feeCoins + 1) * 20 > request.resource.data.coinAmount
+              && request.resource.data.sellerCoins == request.resource.data.coinAmount - request.resource.data.feeCoins)
+        );
       allow get: if signedIn() && (
         resource.data.fromUid == request.auth.uid
         || resource.data.toUid == request.auth.uid
-        || isAdmin()
+        || adminPerm('canApproveExchanges', true)
       );
       allow list: if signedIn() && (
-        isAdmin()
+        adminPerm('canApproveExchanges', true)
         || resource.data.fromUid == request.auth.uid
         || resource.data.toUid == request.auth.uid
       );
-      // Admin yoki ikkinchi tomon 6 xonali kod orqali tasdiqlaydi
-      allow update: if isAdmin()
+      allow update: if adminPerm('canApproveExchanges', true)
         || (signedIn()
             && resource.data.toUid == request.auth.uid
             && resource.data.status == 'pending'
@@ -4269,8 +4851,15 @@ service cloud.firestore {
             && request.resource.data.points in [0, 15]
             && request.resource.data.enteredCode is string
             && exists(/databases/$(database)/documents/exchangeTokens/$(id))
-            && request.resource.data.enteredCode == get(/databases/$(database)/documents/exchangeTokens/$(id)).data.code);
-      allow delete: if isAdmin();
+            && request.resource.data.enteredCode == get(/databases/$(database)/documents/exchangeTokens/$(id)).data.code)
+        || (signedIn()
+            && resource.data.fromUid == request.auth.uid
+            && resource.data.status == 'pending'
+            && request.resource.data.status == 'cancelled'
+            && request.resource.data.done == false
+            && request.resource.data.fromUid == resource.data.fromUid
+            && request.resource.data.toUid == resource.data.toUid);
+      allow delete: if adminPerm('canApproveExchanges', true);
     }
 
     // ---------- Qidirilayotgan kitoblar (istaklar ro'yxati) ----------
@@ -4282,11 +4871,11 @@ service cloud.firestore {
         && request.resource.data.title.size() >= 2
         && request.resource.data.title.size() <= 100
         && !restrictedUntil('ban');
-      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || adminPerm('canApproveBooks', true));
       allow update: if false;
     }
 
-    // ---------- Sertifikatlar (avval qoidasi yo'q edi) ----------
+    // ---------- Sertifikatlar ----------
     match /certificates/{num} {
       allow get: if true;
       allow list: if false;
@@ -4303,21 +4892,73 @@ service cloud.firestore {
         && request.resource.data.coins >= 1
         && request.resource.data.coins <= 100000
         && !restrictedUntil('ban');
-      allow get, list: if isOwner() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow update, delete: if isOwner();
+      allow get, list: if adminPerm('canApproveCoins', true)
+        || adminPerm('canManageCoins', false)
+        || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if adminPerm('canApproveCoins', true) || adminPerm('canManageCoins', false);
     }
 
-    // ---------- Coin balansi jurnali (tushum + sarf) ----------
+    // ---------- Coin balansi jurnali (tushum + sarf + almashuv + 20:1 komissiya) ----------
     match /coinGrants/{id} {
-      allow create: if isOwner()
+      allow create: if adminPerm('canManageCoins', false)
+        || (adminPerm('canApproveCoins', true)
+            && request.resource.data.type == 'topup'
+            && request.resource.data.requestId is string
+            && id == 'topup_' + request.resource.data.requestId
+            && exists(/databases/$(database)/documents/coinRequests/$(request.resource.data.requestId))
+            && get(/databases/$(database)/documents/coinRequests/$(request.resource.data.requestId)).data.status == 'pending'
+            && request.resource.data.uid == get(/databases/$(database)/documents/coinRequests/$(request.resource.data.requestId)).data.uid
+            && request.resource.data.coins == get(/databases/$(database)/documents/coinRequests/$(request.resource.data.requestId)).data.coins)
         || (signedIn()
             && request.resource.data.uid == request.auth.uid
             && request.resource.data.type == 'spend'
             && request.resource.data.coins is int
             && request.resource.data.coins < 0
-            && request.resource.data.coins >= -100);
-      allow get, list: if isOwner() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow update, delete: if isOwner();
+            && request.resource.data.coins >= -100)
+        || (signedIn()
+            && request.resource.data.type == 'exchange_spend'
+            && request.resource.data.exId is string
+            && id == 'spend_' + request.resource.data.exId
+            && request.resource.data.uid == request.auth.uid
+            && exists(/databases/$(database)/documents/exchanges/$(request.resource.data.exId))
+            && get(/databases/$(database)/documents/exchanges/$(request.resource.data.exId)).data.fromUid == request.auth.uid
+            && get(/databases/$(database)/documents/exchanges/$(request.resource.data.exId)).data.exType == 'coin'
+            && request.resource.data.coins == -get(/databases/$(database)/documents/exchanges/$(request.resource.data.exId)).data.coinAmount)
+        || (signedIn()
+            && request.resource.data.type == 'exchange_earn'
+            && request.resource.data.exId is string
+            && id == 'earn_' + request.resource.data.exId
+            && exists(/databases/$(database)/documents/exchanges/$(request.resource.data.exId))
+            && get(/databases/$(database)/documents/exchanges/$(request.resource.data.exId)).data.status == 'done'
+            && get(/databases/$(database)/documents/exchanges/$(request.resource.data.exId)).data.exType == 'coin'
+            && request.resource.data.uid == get(/databases/$(database)/documents/exchanges/$(request.resource.data.exId)).data.toUid
+            && request.resource.data.coins == get(/databases/$(database)/documents/exchanges/$(request.resource.data.exId)).data.sellerCoins
+            && (request.auth.uid == get(/databases/$(database)/documents/exchanges/$(request.resource.data.exId)).data.toUid
+                || request.auth.uid == get(/databases/$(database)/documents/exchanges/$(request.resource.data.exId)).data.fromUid
+                || adminPerm('canApproveExchanges', true)))
+        || (signedIn()
+            && request.resource.data.type == 'exchange_fee'
+            && request.resource.data.exId is string
+            && id == 'fee_' + request.resource.data.exId
+            && exists(/databases/$(database)/documents/exchanges/$(request.resource.data.exId))
+            && get(/databases/$(database)/documents/exchanges/$(request.resource.data.exId)).data.status == 'done'
+            && get(/databases/$(database)/documents/exchanges/$(request.resource.data.exId)).data.exType == 'coin'
+            && get(/databases/$(database)/documents/exchanges/$(request.resource.data.exId)).data.feeCoins > 0
+            && request.resource.data.coins == get(/databases/$(database)/documents/exchanges/$(request.resource.data.exId)).data.feeCoins
+            && exists(/databases/$(database)/documents/config/platform)
+            && request.resource.data.uid == get(/databases/$(database)/documents/config/platform).data.ownerUid)
+        || (signedIn()
+            && request.resource.data.type == 'exchange_refund'
+            && request.resource.data.exId is string
+            && id == 'refund_' + request.resource.data.exId
+            && exists(/databases/$(database)/documents/exchanges/$(request.resource.data.exId))
+            && get(/databases/$(database)/documents/exchanges/$(request.resource.data.exId)).data.status in ['rejected', 'cancelled']
+            && get(/databases/$(database)/documents/exchanges/$(request.resource.data.exId)).data.exType == 'coin'
+            && exists(/databases/$(database)/documents/coinGrants/$('spend_' + request.resource.data.exId))
+            && request.resource.data.uid == get(/databases/$(database)/documents/exchanges/$(request.resource.data.exId)).data.fromUid
+            && request.resource.data.coins == get(/databases/$(database)/documents/exchanges/$(request.resource.data.exId)).data.coinAmount);
+      allow get, list: if adminPerm('canManageCoins', false) || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if adminPerm('canManageCoins', false);
     }
   }
 }`;
@@ -4399,7 +5040,7 @@ service cloud.firestore {
   };
 
   window.approveBook = async function (id) {
-    if (!isAdm()) return;
+    if (!isAdmBooks()) return;
     const me = window.kitobCoinCurrentUser;
     const books = getBooks(), b = books.find(x => x.id === id);
     if (!b) return;
@@ -4432,13 +5073,13 @@ service cloud.firestore {
     if (window.notifyTelegram) {
       const contactLine = b.telegram ? "\n✈️ " + b.telegram : "\n💬 Aloqa: Sayt chati (" + (b.ownerNick || "foydalanuvchi") + ")";
       const tgRes = await window.notifyTelegram("📚 " + b.title + "\n✍️ " + b.author + "\n📦 " + b.condition + " · " + (b.category || "") + contactLine +
-        (b.wantBook ? "\n🔄 Istaydi: " + b.wantBook : "") + "\n\nkitobit-uz.vercel.app", b.image || "");
+        (b.wantBook ? "\n🔄 Istaydi: " + b.wantBook : "") + (Number(b.coinPrice) > 0 ? "\n🪙 Coin narxi: " + b.coinPrice + " Coin" : "") + "\n\nkitobit-uz.vercel.app", b.image || "");
       reportTgResult(tgRes);
     }
   };
 
   window.approveAllBooks = async function () {
-    if (!isAdm()) return;
+    if (!isAdmBooks()) return;
     const me = window.kitobCoinCurrentUser;
     const books = getBooks();
     const pend = books.filter(b => b.approved !== true && b.approved !== "rejected" && !String(b.id).startsWith("sample"));
@@ -4485,7 +5126,7 @@ service cloud.firestore {
       for (const b of pend) {
         const contactLine = b.telegram ? "\n✈️ " + b.telegram : "\n💬 Aloqa: Sayt chati (" + (b.ownerNick || "foydalanuvchi") + ")";
         const tgRes = await window.notifyTelegram("📚 " + b.title + "\n✍️ " + b.author + "\n📦 " + b.condition + " · " + (b.category || "") + contactLine +
-          (b.wantBook ? "\n🔄 Istaydi: " + b.wantBook : "") + "\n\nkitobit-uz.vercel.app", b.image || "");
+          (b.wantBook ? "\n🔄 Istaydi: " + b.wantBook : "") + (Number(b.coinPrice) > 0 ? "\n🪙 Coin narxi: " + b.coinPrice + " Coin" : "") + "\n\nkitobit-uz.vercel.app", b.image || "");
         if (tgRes && !tgRes.ok && !tgWarn) tgWarn = tgRes;
       }
       if (tgWarn) reportTgResult(tgWarn);
@@ -4494,7 +5135,7 @@ service cloud.firestore {
 
   window.approveAllExchanges = async function () {
     const user = window.kitobCoinCurrentUser;
-    if (!isAdm() || !user || typeof cloudDb === "undefined" || !cloudDb) return;
+    if (!isAdmEx() || !user || typeof cloudDb === "undefined" || !cloudDb) return;
     const pend = adminEx.filter(x => x.status === "pending");
     if (!pend.length) { showToast("Tasdiq kutayotgan almashuv yo‘q"); return; }
     const allBooks = getBooks();
@@ -4505,6 +5146,7 @@ service cloud.firestore {
         const upd = { status: "done", done: true, points: before ? 0 : 15, reviewedBy: user.uid, reviewedAt: Date.now() };
         await runWithTokenRetry(() => cloudDb.collection("exchanges").doc(x.id).update(upd));
         x.status = "done";
+        if (x.exType === "coin") await settleCoinExchange(Object.assign({}, x, upd));
         await Promise.all([x.giveId, x.takeId].filter(Boolean).map(async bid => {
           const bk = allBooks.find(z => z.id === bid);
           const docId = getBookDocId(bk, bid);
@@ -4523,11 +5165,12 @@ service cloud.firestore {
     }
     showToast("✅ " + okCount + " ta almashuv tasdiqlandi");
     if (window.renderBooks) renderBooks();
+    if (window.syncCoins) await window.syncCoins(true);
     await window.syncExchanges();
   };
 
   window.rejectBook = function (id) {
-    if (!isAdm()) return;
+    if (!isAdmBooks()) return;
     const books = getBooks(), b = books.find(x => x.id === id);
     if (!b) return;
     const docId = getBookDocId(b, id);
@@ -4610,12 +5253,12 @@ service cloud.firestore {
     const me = window.kitobCoinCurrentUser;
     const books = getBooks(), b = books.find(x => x.id === id);
     if (!b || !me) return;
-    if (mode === "admin" && !isAdm()) return;
+    if (mode === "admin" && !isAdmBooks()) return;
     if (mode === "owner" && b.ownerUid !== me.uid) return;
     const docId = getBookDocId(b, id);
 
     const ov = mkEl("div", "auth-overlay"), box = mkEl("section", "auth-box");
-    box.style.cssText = "max-width:480px;max-height:90vh;overflow:auto;text-align:left";
+    box.style.cssText = "max-width:480px;max-height:90dvh;overflow:auto;text-align:left";
     const x = mkEl("button", "auth-close", "×"); x.type = "button"; x.onclick = () => ov.remove();
     const h = mkEl("h2", "", mode === "admin" ? "✏️ Kitobni tahrirlash (Admin)" : "✏️ Kitobni tuzatish va qayta yuborish");
     const form = document.createElement("form");
@@ -4633,6 +5276,7 @@ service cloud.firestore {
     ["Badiiy adabiyot", "Fantastika", "Ilmiy-ommabop", "Darslik", "Shaxsiy rivojlanish", "Boshqa"].forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v; inCat.append(o); });
     inCat.value = b.category || "Badiiy adabiyot";
     const inWant = document.createElement("input"); inWant.maxLength = 80; inWant.value = b.wantBook || "";
+    const inCoinPrice = document.createElement("input"); inCoinPrice.type = "number"; inCoinPrice.min = "0"; inCoinPrice.max = "100000"; inCoinPrice.step = "1"; inCoinPrice.value = String(Math.max(0, Math.floor(Number(b.coinPrice) || 0)));
     const inTg = document.createElement("input"); inTg.required = false; inTg.maxLength = 40; inTg.placeholder = "@username (ixtiyoriy)"; inTg.value = b.telegram || "";
     const inDesc = document.createElement("textarea"); inDesc.rows = 3; inDesc.maxLength = 500; inDesc.value = b.description || "";
 
@@ -4642,6 +5286,7 @@ service cloud.firestore {
       mkField("Holati", inCond),
       mkField("Janr", inCat),
       mkField("Almashishga istaydi", inWant),
+      mkField("Coin narxi (0 = faqat kitobga)", inCoinPrice),
       mkField("Telegram username (ixtiyoriy)", inTg),
       mkField("Tavsif", inDesc)
     );
@@ -4649,12 +5294,14 @@ service cloud.firestore {
     const savePatch = async (andApprove) => {
       let tg = inTg.value.trim();
       if (tg && !tg.startsWith("@")) tg = "@" + tg;
+      const coinPrice = Math.min(100000, Math.max(0, Math.floor(Number(inCoinPrice.value) || 0)));
       const patch = {
         title: inTitle.value.trim(),
         author: inAuthor.value.trim(),
         condition: inCond.value,
         category: inCat.value,
         wantBook: inWant.value.trim(),
+        coinPrice: coinPrice,
         telegram: tg,
         description: inDesc.value.trim()
       };
@@ -4693,7 +5340,7 @@ service cloud.firestore {
       if (mode === "admin" && andApprove && window.notifyTelegram) {
         const contactLine = patch.telegram ? "\n✈️ " + patch.telegram : "\n💬 Aloqa: Sayt chati (" + (b.ownerNick || "foydalanuvchi") + ")";
         const tgRes = await window.notifyTelegram("📚 " + patch.title + "\n✍️ " + patch.author + "\n📦 " + patch.condition + " · " + patch.category + contactLine +
-          (patch.wantBook ? "\n🔄 Istaydi: " + patch.wantBook : "") + "\n\nkitobit-uz.vercel.app", b.image || "");
+          (patch.wantBook ? "\n🔄 Istaydi: " + patch.wantBook : "") + (patch.coinPrice > 0 ? "\n🪙 Coin narxi: " + patch.coinPrice + " Coin" : "") + "\n\nkitobit-uz.vercel.app", b.image || "");
         reportTgResult(tgRes);
       }
     };
@@ -4717,20 +5364,22 @@ service cloud.firestore {
 
   window.reviewExchange = async function (id, ok) {
     const user = window.kitobCoinCurrentUser;
-    if (!isAdm() || !user || typeof cloudDb === "undefined" || !cloudDb) return;
+    if (!isAdmEx() || !user || typeof cloudDb === "undefined" || !cloudDb) return;
     try {
       const x = adminEx.find(y => y.id === id);
       let upd;
       if (ok) {
-        // Do‘stlar o‘zaro almashib ball yig‘masligi uchun: bir juftlik faqat 1 marta ball oladi
         const before = x ? adminEx.filter(y => y.status === "done" && y.id !== id && ((y.fromUid === x.fromUid && y.toUid === x.toUid) || (y.fromUid === x.toUid && y.toUid === x.fromUid))).length : 0;
         upd = { status: "done", done: true, points: before ? 0 : 15, reviewedBy: user.uid, reviewedAt: Date.now() };
       } else {
         upd = { status: "rejected", done: false, reviewedBy: user.uid, reviewedAt: Date.now() };
       }
       await runWithTokenRetry(() => cloudDb.collection("exchanges").doc(id).update(upd));
+      if (x && x.exType === "coin") {
+        await settleCoinExchange(Object.assign({}, x, upd));
+        if (window.syncCoins) await window.syncCoins(true);
+      }
       if (ok && x) {
-        // Almashilgan kitoblar katalogdan olinadi (qayta almashib ball yig‘ib bo‘lmaydi)
         const allBooks = getBooks();
         await Promise.all([x.giveId, x.takeId].filter(Boolean).map(async bid => {
           const bk = allBooks.find(z => z.id === bid);
@@ -4742,7 +5391,7 @@ service cloud.firestore {
         }));
         if (window.renderBooks) renderBooks();
       }
-      showToast(ok ? (upd.points ? "✅ Almashuv tasdiqlandi (+15 ball)" : "✅ Almashuv tasdiqlandi (takroriy juftlik — ball berilmadi)") : "Almashuv rad etildi");
+      showToast(ok ? (upd.points ? "✅ Almashuv tasdiqlandi (+15 ball)" : "✅ Almashuv tasdiqlandi (takroriy juftlik — ball berilmadi)") : (x && x.exType === "coin" ? "↩️ Almashuv rad etildi, Coinlar qaytarildi" : "Almashuv rad etildi"));
       await window.syncExchanges();
     } catch (e) {
       if (e && e.code === "permission-denied") window.showRulesFixModal(e);
@@ -4751,20 +5400,27 @@ service cloud.firestore {
   };
 
   window.updateAdminTabCounts = function (booksCount, exCount, repCount, coinsCount, usersCount) {
+    const canB = isAdmBooks(), canE = isAdmEx();
+    const canM = !!(window.canAdminModerate && window.canAdminModerate());
+    const canAC = !!((window.canAdminApproveCoins && window.canAdminApproveCoins()) || (window.canAdminCoins && window.canAdminCoins()));
+    const canU = !!(window.canAdminUsers && window.canAdminUsers());
     const tabBooks = document.querySelector('#admTabs [data-admtab="books"]');
     const tabEx = document.querySelector('#admTabs [data-admtab="exchanges"]');
     const tabRep = document.querySelector('#admTabs [data-admtab="reports"]');
     const tabCoins = document.querySelector('#admTabs [data-admtab="coins"]');
     const tabUsers = document.querySelector('#admTabs [data-admtab="users"]');
-    if (tabBooks && typeof booksCount === "number") tabBooks.textContent = "📚 Kitoblar" + (booksCount ? " (" + booksCount + ")" : "");
-    if (tabEx && typeof exCount === "number") tabEx.textContent = "🔄 Almashuvlar" + (exCount ? " (" + exCount + ")" : "");
-    if (tabRep && typeof repCount === "number") tabRep.textContent = "⚠️ Shikoyatlar" + (repCount ? " (" + repCount + ")" : "");
-    if (tabCoins && typeof coinsCount === "number") tabCoins.textContent = "🪙 Coinlar" + (coinsCount ? " (" + coinsCount + ")" : "");
-    if (tabUsers && typeof usersCount === "number") tabUsers.textContent = "👥 Foydalanuvchilar" + (usersCount ? " (" + usersCount + ")" : "");
+    if (tabBooks && typeof booksCount === "number" && canB) tabBooks.textContent = "📚 Kitoblar" + (booksCount ? " (" + booksCount + ")" : "");
+    if (tabEx && typeof exCount === "number" && canE) tabEx.textContent = "🔄 Almashuvlar" + (exCount ? " (" + exCount + ")" : "");
+    if (tabRep && typeof repCount === "number" && canM) tabRep.textContent = "⚠️ Shikoyatlar" + (repCount ? " (" + repCount + ")" : "");
+    if (tabCoins && typeof coinsCount === "number" && canAC) tabCoins.textContent = "🪙 Coinlar" + (coinsCount ? " (" + coinsCount + ")" : "");
+    if (tabUsers && typeof usersCount === "number" && canU) tabUsers.textContent = "👥 Foydalanuvchilar" + (usersCount ? " (" + usersCount + ")" : "");
     const navCab = document.getElementById("navCabinet");
     if (navCab && isAdm()) {
-      if (typeof coinsCount === "number") navCab.dataset.cc = String(coinsCount);
-      const b = Number(navCab.dataset.bc || 0), ex = Number(navCab.dataset.ec || 0), rp = Number(navCab.dataset.rc || 0), cc = Number(navCab.dataset.cc || 0);
+      if (typeof coinsCount === "number") navCab.dataset.cc = canAC ? String(coinsCount) : "0";
+      const b = canB ? Number(navCab.dataset.bc || 0) : 0;
+      const ex = canE ? Number(navCab.dataset.ec || 0) : 0;
+      const rp = canM ? Number(navCab.dataset.rc || 0) : 0;
+      const cc = canAC ? Number(navCab.dataset.cc || 0) : 0;
       const tot = b + ex + rp + cc;
       navCab.textContent = "👤 Kabinet" + (tot > 0 ? " (" + tot + ")" : "");
     }
@@ -4772,15 +5428,16 @@ service cloud.firestore {
 
   window.renderAdminQueues = function () {
     if (!isAdm()) return;
+    const canB = isAdmBooks(), canE = isAdmEx();
     const allBooks = getBooks();
     const bq = document.getElementById("pendingBooks"), rq = document.getElementById("rejectedBooks"), eq = document.getElementById("pendingExchanges");
-    const pendBooks = allBooks.filter(b => b.approved !== true && b.approved !== "rejected" && !String(b.id).startsWith("sample"));
-    const pendEx = adminEx.filter(x => x.status === "pending");
+    const pendBooks = canB ? allBooks.filter(b => b.approved !== true && b.approved !== "rejected" && !String(b.id).startsWith("sample")) : [];
+    const pendEx = canE ? adminEx.filter(x => x.status === "pending") : [];
     const navCab = document.getElementById("navCabinet");
     if (navCab) { navCab.dataset.bc = String(pendBooks.length); navCab.dataset.ec = String(pendEx.length); }
     window.updateAdminTabCounts(pendBooks.length, pendEx.length, null);
 
-    if (bq) {
+    if (bq && canB) {
       bq.replaceChildren();
       if (window.__adminSyncError) {
         const er = window.__adminSyncError;
@@ -4806,7 +5463,7 @@ service cloud.firestore {
         const row = mkEl("div", "history-item");
         row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap";
         const top = document.createElement("div");
-        top.style.cssText = "display:flex;gap:10px;align-items:center;flex:1;min-width:210px";
+        top.style.cssText = "display:flex;gap:10px;align-items:center;flex:1;min-width:200px";
         if (b.image) {
           const im = document.createElement("img");
           im.src = b.image; im.alt = b.title || "Kitob";
@@ -4820,10 +5477,11 @@ service cloud.firestore {
         const meta = mkEl("small", "", "✈ " + (b.telegram || "—") + " · 👤 " + (b.ownerNick || "—") + " · " + (b.condition || "—"));
         info.append(ttl, meta);
         if (b.wantBook) info.append(mkEl("small", "", "🔄 " + b.wantBook));
+        if (Number(b.coinPrice) > 0) info.append(mkEl("small", "", "🪙 " + Number(b.coinPrice) + " Coin"));
         top.append(info);
 
         const acts = document.createElement("div");
-        acts.style.cssText = "display:flex;gap:6px;flex-shrink:0";
+        acts.style.cssText = "display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap";
         const ok = mkEl("button", "btn primary", "✅ Tasdiqlash"); ok.type = "button"; ok.style.cssText = "padding:8px 12px;font-size:12px"; ok.onclick = () => window.approveBook(b.id);
         const ed = mkEl("button", "btn secondary", "✏️"); ed.type = "button"; ed.title = "Tahrirlash"; ed.style.cssText = "padding:8px 10px;font-size:12px"; ed.onclick = () => window.editBookModal(b.id, "admin");
         const no = mkEl("button", "btn secondary danger", "❌"); no.type = "button"; no.title = "Rad etish"; no.style.cssText = "padding:8px 10px;font-size:12px"; no.onclick = () => window.rejectBook(b.id);
@@ -4831,8 +5489,10 @@ service cloud.firestore {
         row.append(top, acts);
         bq.append(row);
       });
+    } else if (bq) {
+      bq.replaceChildren();
     }
-    if (rq) {
+    if (rq && canB) {
       rq.replaceChildren();
       const rej = allBooks.filter(b => b.approved === "rejected");
       if (rej.length) {
@@ -4866,8 +5526,10 @@ service cloud.firestore {
         det.append(wrap);
         rq.append(det);
       }
+    } else if (rq) {
+      rq.replaceChildren();
     }
-    if (eq) {
+    if (eq && canE) {
       eq.replaceChildren();
       const head = document.createElement("div");
       head.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px";
@@ -4886,13 +5548,18 @@ service cloud.firestore {
       pendEx.forEach(x => {
         const before = adminEx.filter(y => y.status === "done" && ((y.fromUid === x.fromUid && y.toUid === x.toUid) || (y.fromUid === x.toUid && y.toUid === x.fromUid))).length;
         const row = mkEl("div", "history-item admin-row");
-        row.append(mkEl("span", "", (x.fromNick || "?") + " " + (x.fromTelegram || "") + ": «" + x.giveBook + "» ↔ " + (x.toNick || "?") + " " + (x.telegram || "") + ": «" + x.takeBook + "»" + (before ? " · takroriy (ballsiz)" : "")));
+        const coinNote = x.exType === "coin"
+          ? " [Coin: " + x.coinAmount + " 🪙 · egasiga " + (x.sellerCoins ?? (x.coinAmount - Math.floor(x.coinAmount / 20))) + " 🪙 · komissiya " + (x.feeCoins ?? Math.floor(x.coinAmount / 20)) + " 🪙]"
+          : "";
+        row.append(mkEl("span", "", (x.fromNick || "?") + " " + (x.fromTelegram || "") + ": «" + x.giveBook + "» ↔ " + (x.toNick || "?") + " " + (x.telegram || "") + ": «" + x.takeBook + "»" + coinNote + (before ? " · takroriy (ballsiz)" : "")));
         const acts = document.createElement("div");
         acts.style.cssText = "display:flex;gap:6px;flex-shrink:0";
         const ok = mkEl("button", "btn primary", before ? "✅ (ballsiz)" : "✅ +15"); ok.type = "button"; ok.onclick = () => window.reviewExchange(x.id, true);
         const no = mkEl("button", "btn secondary danger", "❌"); no.type = "button"; no.onclick = () => window.reviewExchange(x.id, false);
         acts.append(ok, no); row.append(acts); eq.append(row);
       });
+    } else if (eq) {
+      eq.replaceChildren();
     }
   };
 
@@ -4908,10 +5575,17 @@ service cloud.firestore {
       const status = ex.status === "done" || ex.done
         ? (ex.verifiedByPeer ? "✅ Kod bilan tasdiqlandi (" : "✅ Tasdiqlandi (") + ((typeof ex.points === "number" ? ex.points : 15) ? "+" + (typeof ex.points === "number" ? ex.points : 15) + " ball" : "ball berilmadi") + ")"
         : ex.status === "rejected" ? "❌ Rad etildi"
+        : ex.status === "cancelled" ? "↩️ Bekor qilindi"
         : ex.status === "pending" ? "⏳ Tasdiq kutilmoqda"
         : "⚠️ Eski taklif";
       const wrap = mkEl("div", "history-item ex-item");
-      const titleLine = mkEl("div", "", "🔄 " + ex.giveBook + " ↔ " + ex.takeBook + " · " + status);
+      let coinSuffix = "";
+      if (ex.exType === "coin") {
+        const fee = typeof ex.feeCoins === "number" ? ex.feeCoins : Math.floor((Number(ex.coinAmount) || 0) / 20);
+        const net = typeof ex.sellerCoins === "number" ? ex.sellerCoins : ((Number(ex.coinAmount) || 0) - fee);
+        coinSuffix = " (egasiga " + net + " 🪙 · komissiya " + fee + " 🪙)";
+      }
+      const titleLine = mkEl("div", "", "🔄 " + ex.giveBook + " ↔ " + ex.takeBook + coinSuffix + " · " + status);
       wrap.append(titleLine);
 
       if (ex.status === "pending" && !ex.done) {
@@ -4921,7 +5595,11 @@ service cloud.firestore {
           qrBtn.type = "button";
           qrBtn.style.cssText = "padding:7px 12px;font-size:12.5px";
           qrBtn.onclick = () => window.showExchangeQR(ex.id);
-          row.append(qrBtn);
+          const cancelBtn = mkEl("button", "btn secondary danger", "↩️ Bekor qilish");
+          cancelBtn.type = "button";
+          cancelBtn.style.cssText = "padding:7px 12px;font-size:12.5px";
+          cancelBtn.onclick = () => window.cancelExchange(ex.id);
+          row.append(qrBtn, cancelBtn);
         } else if (ex.toUid === user.uid) {
           const inp = document.createElement("input");
           inp.type = "text";
@@ -5095,6 +5773,11 @@ service cloud.firestore {
       row("Aloqa", book.telegram ? tgNode(book.telegram) : "💬 Sayt chati orqali")
     );
     if (book.wantBook) rows.append(row("Almashish uchun istaydi", book.wantBook));
+    if (Number(book.coinPrice) > 0) {
+      const cp = Math.floor(Number(book.coinPrice));
+      const fee = Math.floor(cp / 20);
+      rows.append(row("Coin narxi", cp + " 🪙 (komissiya: " + fee + " 🪙)"));
+    }
     if (book.ownerNick) {
       const trCount = (book.ownerUid && window.usersTrustMap && window.usersTrustMap[book.ownerUid]) || 0;
       const ownerText = book.ownerNick + (trCount > 0 ? " · 🛡 Ishonchli (" + trCount + ")" : "");
@@ -5104,7 +5787,7 @@ service cloud.firestore {
     const desc = mk("p", "bm-desc", book.description || "Tavsif kiritilmagan.");
 
     const actions = mk("div", "bm-actions");
-    const ex = mk("button", "btn primary", "🔄 Kitobga almashish");
+    const ex = mk("button", "btn primary", Number(book.coinPrice) > 0 ? "🔄 Kitob / 🪙 Coin bilan almashish" : "🔄 Kitobga almashish");
     ex.type = "button"; ex.onclick = () => { closeBook(); openExchange(id); };
     actions.append(ex);
     const me = window.kitobCoinCurrentUser;
@@ -5128,7 +5811,7 @@ service cloud.firestore {
 
     const useCloud = () => (typeof cloudDb !== "undefined" && !!cloudDb);
     let cache = [];
-    const isAdm = () => !!(window.isAdmin && window.isAdmin());
+    const isAdm = () => !!(window.canAdminModerate ? window.canAdminModerate() : (window.isAdmin && window.isAdmin()));
 
     async function load() {
       if (useCloud()) {
@@ -6233,10 +6916,6 @@ window.renderNotifs = function () {
         save({ regionV: sel.value, district: d.value.trim() }); closeModal(); window.renderSettings(); toast('✅ Saqlandi');
       });
     },
-    school(s) {
-      const i = input('text', s.school || '', 80, 'Maktab nomi yoki raqami');
-      openModal('Maktab', field('Maktabingiz', i), () => { save({ school: i.value.trim() }); closeModal(); window.renderSettings(); toast('✅ Saqlandi'); });
-    },
     birth(s) {
       const i = input('date', s.birth || '');
       const today = new Date().toISOString().slice(0, 10); i.max = today; i.min = '1920-01-01';
@@ -6335,7 +7014,6 @@ window.renderNotifs = function () {
     set('photo', s.avatar ? 'O‘zgartirish' : 'Qo‘shish', '');
     set('bio', s.bio, 'Kiritilmagan');
     set('region', [s.regionV, s.district].filter(Boolean).join(', '), 'Kiritilmagan');
-    set('school', s.school, 'Kiritilmagan');
     set('birth', fmtBirth(s.birth), 'Kiritilmagan');
     set('gender', s.gender, 'Tanlanmagan');
     set('lang', 'O‘zbekcha', '');
@@ -6400,7 +7078,7 @@ window.renderNotifs = function () {
     Object.keys(c).forEach(b => { if ((c[b] || []).some(x => x.uid === u)) st.comments++; });
     st.favs = (rj('kitobcoin_favs_v1_' + u, []) || []).length;
     const s = rj('kitobcoin_settings_v1_' + u, {});
-    st.profile = ['fullName', 'avatar', 'bio', 'regionV', 'school', 'birth', 'gender', 'telegram'].filter(k => s[k]).length;
+    st.profile = ['fullName', 'avatar', 'bio', 'regionV', 'birth', 'gender', 'telegram'].filter(k => s[k]).length;
     const d = rj('kitobcoin_days_v1_' + u, []);
     st.days = new Set(d).size; st.streak = longestStreak(d);
     st.tgsub = localStorage.getItem('kitobcoin_tgsub_v1_' + u) ? 1 : 0;
@@ -6417,7 +7095,7 @@ window.renderNotifs = function () {
     L('Hamjamiyat', 'comments', '💬', [[1, 'Birinchi so‘z', 'Birinchi izohingizni yozing'], [5, 'Fikr egasi', '5 ta izoh yozing'], [20, 'Munaqqid', '20 ta izoh yozing', 1], [50, 'Notiq', '50 ta izoh yozing']]),
     L('Hamjamiyat', 'favs', '❤️', [[5, 'Sevimlilar to‘plami', '5 ta kitobni sevimlilarga qo‘shing'], [20, 'Kolleksioner', '20 ta kitobni sevimlilarga qo‘shing']]),
     L('Hamjamiyat', 'tgsub', '✈️', [[1, 'Telegram oilasi', '@khwarizmibookbaza kanaliga obuna bo‘ling']]),
-    L('Hamjamiyat', 'profile', '🧑‍🎓', [[4, 'Profil boshlandi', 'Profilning 4 ta maydonini to‘ldiring'], [8, 'To‘liq profil', 'Profilning 8 ta maydonini to‘ldiring']]),
+    L('Hamjamiyat', 'profile', '🧑‍🎓', [[4, 'Profil boshlandi', 'Profilning 4 ta maydonini to‘ldiring'], [7, 'To‘liq profil', 'Profilning barcha maydonini to‘ldiring']]),
     L('Ballar', 'points', '✨', [[25, 'Uchqun', '25 ball to‘plang'], [50, 'Chaqmoq', '50 ball to‘plang'], [100, 'Mash‘al', '100 ball to‘plang'], [250, 'Yulduz', '250 ball to‘plang'], [500, 'Quyosh', '500 ball to‘plang'], [1000, 'Galaktika', '1000 ball to‘plang'], [2500, 'Koinot', '2500 ball to‘plang']]),
     L('Ballar', 'coins', '🪙', [[10, 'Coin egasi', 'Hisobingizda 10 Coin bo‘lsin']]),
     L('Sadoqat', 'streak', '🔥', [[3, 'Uch kun', '3 kun ketma-ket kiring'], [7, 'Haftalik odat', '7 kun ketma-ket kiring'], [14, 'Ikki hafta', '14 kun ketma-ket kiring'], [30, 'Oylik sadoqat', '30 kun ketma-ket kiring', 1], [100, 'Yuz kunlik', '100 kun ketma-ket kiring']]),
@@ -6722,7 +7400,7 @@ window.renderNotifs = function () {
   const $ = (id) => document.getElementById(id);
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const db = () => (typeof cloudDb !== "undefined" ? cloudDb : null);
-  const isAdm = () => !!(window.isAdmin && window.isAdmin());
+  const isAdm = () => !!(window.canAdminModerate ? window.canAdminModerate() : (window.isAdmin && window.isAdmin()));
   const toast = (t) => { if (typeof showToast === "function") showToast(t); else alert(t); };
   const live = (t) => !!t && t > Date.now();
   const fmtUntil = (t) => t >= PERM ? "doimiy" : new Date(t).toLocaleString();
@@ -6765,7 +7443,7 @@ window.renderNotifs = function () {
       });
       sel.value = String(864e5);
       const why = document.createElement("input"); why.type = "text"; why.maxLength = 120; why.placeholder = "Sabab (foydalanuvchiga ko‘rinadi)";
-      why.style.cssText = sel.style.cssText = "width:100%;margin:8px 0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0a1020;color:var(--text);font:inherit";
+      why.style.cssText = sel.style.cssText = "width:100%;margin:8px 0";
       const ok = mk("button", "btn primary full", "Tasdiqlash"); ok.type = "button";
       const cancel = mk("button", "btn secondary full", "Bekor qilish"); cancel.type = "button"; cancel.style.marginTop = "8px";
       const done = (v) => { ov.remove(); resolve(v); };
@@ -6905,8 +7583,12 @@ window.renderNotifs = function () {
   }
 
   function drawMod() {
-    if (!isAdm()) return;
     const rq = $("pendingReports"), aq = $("activeRestrictions");
+    if (!isAdm()) {
+      if (rq) rq.replaceChildren();
+      if (aq) aq.replaceChildren();
+      return;
+    }
     const open = reports.filter(r => r.status === "open");
     const navCab = document.getElementById("navCabinet");
     if (navCab) navCab.dataset.rc = String(open.length);
@@ -7291,20 +7973,12 @@ window.renderNotifs = function () {
   var saved = 'uz'; try { saved = localStorage.getItem('kitobcoin_lang') || 'uz'; } catch (e) {}
   if (saved !== 'uz') setLang(saved);
 
-  /* ---------- BULUTLI REYTING + MARAFON + MAKTAB/GURUH ---------- */
+  /* ---------- BULUTLI REYTING + MARAFON ---------- */
   window.usersTrustMap = window.usersTrustMap || {};
   var activeRatingTab = 'overall';
   var curMonthKey = function () {
     var d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-  };
-  var getMySchoolSetting = function () {
-    var u = window.kitobCoinCurrentUser;
-    if (!u) return '';
-    try {
-      var s = JSON.parse(localStorage.getItem('kitobcoin_settings_v1_' + u.uid) || '{}');
-      return String(s.school || '').trim();
-    } catch (e) { return ''; }
   };
   var getMyMonthlyStats = function () {
     var u = window.kitobCoinCurrentUser;
@@ -7331,25 +8005,26 @@ window.renderNotifs = function () {
   window.renderLeaderboard = function () {
     if (origLB && activeRatingTab === 'overall') origLB();
     var db = (typeof cloudDb !== 'undefined') ? cloudDb : null, me = window.kitobCoinCurrentUser, list = $('leaderboard');
-    var mBanner = $('marathonBanner'), sBox = $('schoolQuickBox'), titleEl = $('ratingListTitle');
+    var mBanner = $('marathonBanner'), titleEl = $('ratingListTitle');
     if (mBanner) mBanner.hidden = activeRatingTab !== 'marathon';
-    if (sBox) sBox.hidden = activeRatingTab !== 'groups';
     if (titleEl) {
-      titleEl.textContent = activeRatingTab === 'marathon' ? ('Oylik marafon (' + curMonthKey() + ')')
-        : activeRatingTab === 'groups' ? 'Maktab va guruhlar reytingi'
-        : 'Top kitobxonlar';
+      titleEl.textContent = activeRatingTab === 'marathon' ? ('Oylik marafon (' + curMonthKey() + ')') : 'Barcha kitobxonlar';
     }
-    var schoolInp = $('ratingSchoolInput');
-    if (schoolInp && !schoolInp.value) schoolInp.value = getMySchoolSetting();
     if (!db || !me || !list) return;
 
-    db.collection('users').orderBy('points', 'desc').limit(100).get().then(function (snap) {
+    db.collection('users').get().then(function (snap) {
       var rows = [];
       snap.forEach(function (d) {
         var x = d.data();
         if (!x) return;
+        if (!x.uid) x.uid = d.id;
         if (x.uid && Number(x.trustExchanges) > 0) window.usersTrustMap[x.uid] = Number(x.trustExchanges);
         rows.push(x);
+      });
+      rows.sort(function (a, b) {
+        var dp = (Number(b.points) || 0) - (Number(a.points) || 0);
+        if (dp !== 0) return dp;
+        return String(a.nickname || '').localeCompare(String(b.nickname || ''));
       });
 
       var medals = ['🥇', '🥈', '🥉'];
@@ -7363,14 +8038,16 @@ window.renderNotifs = function () {
         }).sort(function (a, b) {
           var ea = Number(a.monthlyExchanges) || 0, eb = Number(b.monthlyExchanges) || 0;
           if (eb !== ea) return eb - ea;
-          return (Number(b.points) || 0) - (Number(a.points) || 0);
+          var dp = (Number(b.points) || 0) - (Number(a.points) || 0);
+          if (dp !== 0) return dp;
+          return String(a.nickname || '').localeCompare(String(b.nickname || ''));
         });
         if (!mRows.length) {
           list.innerHTML = '<div class="history-item">Bu oy hali marafon natijalari yo‘q.</div>';
           if (rk) rk.textContent = 'Marafonda: —';
           return;
         }
-        mRows.slice(0, 20).forEach(function (u, i) {
+        mRows.forEach(function (u, i) {
           var row = document.createElement('div');
           row.className = 'history-item';
           row.style.cssText = 'display:flex;justify-content:space-between;gap:12px' + (u.uid === me.uid ? ';border-color:#7c5cff;background:#7c5cff1f' : '');
@@ -7386,56 +8063,23 @@ window.renderNotifs = function () {
         return;
       }
 
-      if (activeRatingTab === 'groups') {
-        var gMap = {};
-        rows.forEach(function (u) {
-          var sc = String(u.school || '').trim();
-          if (!sc) return;
-          var k = sc.toLowerCase();
-          if (!gMap[k]) gMap[k] = { name: sc, members: 0, points: 0, exchanges: 0 };
-          gMap[k].members += 1;
-          gMap[k].points += Number(u.points) || 0;
-          gMap[k].exchanges += Number(u.trustExchanges) || 0;
-        });
-        var gRows = Object.values(gMap).sort(function (a, b) {
-          if (b.points !== a.points) return b.points - a.points;
-          return b.exchanges - a.exchanges;
-        });
-        if (!gRows.length) {
-          list.innerHTML = '<div class="history-item">Hali maktab yoki guruh qo‘shilmagan. Yuqorida kiriting.</div>';
-          if (rk) rk.textContent = 'Guruhlar: —';
-          return;
-        }
-        var mySc = getMySchoolSetting().toLowerCase();
-        gRows.slice(0, 20).forEach(function (g, i) {
-          var row = document.createElement('div');
-          row.className = 'history-item';
-          row.style.cssText = 'display:flex;justify-content:space-between;gap:12px' + (mySc && g.name.toLowerCase() === mySc ? ';border-color:#7c5cff;background:#7c5cff1f' : '');
-          var a = document.createElement('span');
-          a.textContent = (medals[i] || (i + 1) + '.') + ' ' + g.name + ' (' + g.members + ' a’zo)';
-          var b = document.createElement('b');
-          b.textContent = '⭐ ' + g.points + (g.exchanges ? ' · 🔄 ' + g.exchanges : '');
-          row.append(a, b); list.append(row);
-        });
-        var gidx = mySc ? gRows.findIndex(function (g) { return g.name.toLowerCase() === mySc; }) : -1;
-        if (rk) rk.textContent = 'Guruhingiz: ' + (gidx >= 0 ? (gidx + 1) + '-o‘rin' : '—');
+      if (!rows.length) {
+        list.innerHTML = '<div class="history-item">Hozircha foydalanuvchilar yo‘q.</div>';
+        if (rk) rk.textContent = 'Reytingda: —';
         return;
       }
-
-      var oRows = rows.filter(function (x) { return Number(x.points) > 0; }).slice(0, 20);
-      if (!oRows.length) return;
-      oRows.forEach(function (u, i) {
+      rows.forEach(function (u, i) {
         var row = document.createElement('div');
         row.className = 'history-item';
         row.style.cssText = 'display:flex;justify-content:space-between;gap:12px' + (u.uid === me.uid ? ';border-color:#7c5cff;background:#7c5cff1f' : '');
         var a = document.createElement('span');
         a.textContent = (medals[i] || (i + 1) + '.') + ' ' + (u.nickname || '?') + (Number(u.trustExchanges) > 0 ? ' 🛡' : '');
         var b = document.createElement('b');
-        b.textContent = '⭐ ' + u.points;
+        b.textContent = '⭐ ' + (Number(u.points) || 0);
         row.append(a, b); list.append(row);
       });
-      var idx = oRows.findIndex(function (u) { return u.uid === me.uid; });
-      if (rk) rk.textContent = 'Reytingda: ' + (idx >= 0 ? (idx + 1) + '-o‘rin' : '—');
+      var idx = rows.findIndex(function (u) { return u.uid === me.uid; });
+      if (rk) rk.textContent = 'Reytingda: ' + (idx >= 0 ? (idx + 1) + '-o‘rin / ' + rows.length : '—');
     }).catch(function () {});
   };
 
@@ -7447,23 +8091,8 @@ window.renderNotifs = function () {
     rt.querySelectorAll('.ach-tab').forEach(function (x) { x.classList.toggle('on', x === b); });
     window.renderLeaderboard();
   });
-  var saveSchoolBtn = $('btnSaveRatingSchool');
-  if (saveSchoolBtn) saveSchoolBtn.addEventListener('click', function () {
-    var u = window.kitobCoinCurrentUser;
-    if (!u) { if (window.openAuth) openAuth(); return; }
-    var val = String(($('ratingSchoolInput') && $('ratingSchoolInput').value) || '').trim().slice(0, 60);
-    try {
-      var k = 'kitobcoin_settings_v1_' + u.uid;
-      var s = JSON.parse(localStorage.getItem(k) || '{}') || {};
-      s.school = val;
-      localStorage.setItem(k, JSON.stringify(s));
-    } catch (e) {}
-    pushPoints(true);
-    if (typeof showToast === 'function') showToast(val ? '✅ Saqlandi: ' + val : 'Guruh olib tashlandi');
-    setTimeout(window.renderLeaderboard, 250);
-  });
 
-  // Ballarni bulutga yozish (reyting, marafon, ishonch, maktab) va boshqa qurilmadan tiklash
+  // Ballarni bulutga yozish (reyting, marafon, ishonch) va boshqa qurilmadan tiklash
   var origSync = window.syncLeaderboard, state = {}, lastSyncSig = '', ptsUnsub = null, watchedPtsUid = null;
   function watchMyPoints() {
     var u = window.kitobCoinCurrentUser, db = (typeof cloudDb !== 'undefined') ? cloudDb : null;
@@ -7493,7 +8122,7 @@ window.renderNotifs = function () {
         if (typeof window.renderLeaderboard === 'function') window.renderLeaderboard();
         if (typeof window.renderCabinet === 'function' && $('cabinet') && $('cabinet').classList.contains('active')) window.renderCabinet();
         if (!firstSnap && d.pointsSetBy !== uid) {
-          if (typeof window.pushNotif === 'function') window.pushNotif('⭐ Sayt egasi ballaringizni yangiladi: ' + cp + ' ball', 'info');
+          if (typeof window.pushNotif === 'function') window.pushNotif('⭐ Admin ballaringizni yangiladi: ' + cp + ' ball', 'info');
           if (typeof showToast === 'function') showToast('⭐ Ballaringiz yangilandi: ' + cp);
         }
       } else if (firstSnap && cp > getPoints()) {
@@ -7511,9 +8140,8 @@ window.renderNotifs = function () {
     if (!u || !db || state[u.uid] !== 'done') return;
     var p = getPoints();
     var trustEx = (typeof window.getMyVerifiedExchangeCount === 'function') ? window.getMyVerifiedExchangeCount() : 0;
-    var sc = getMySchoolSetting();
     var ms = getMyMonthlyStats();
-    var sig = p + '|' + trustEx + '|' + sc + '|' + ms.monthKey + '|' + ms.monthlyExchanges;
+    var sig = p + '|' + trustEx + '|' + ms.monthKey + '|' + ms.monthlyExchanges;
     if (!force && sig === lastSyncSig) return;
     lastSyncSig = sig;
     var nick = u.displayName || 'Foydalanuvchi';
@@ -7523,7 +8151,6 @@ window.renderNotifs = function () {
       nicknameLower: String(nick).toLowerCase(),
       points: p,
       trustExchanges: trustEx,
-      school: sc,
       monthKey: ms.monthKey,
       monthlyExchanges: Number(ms.monthlyExchanges) || 0,
       updatedAt: Date.now()
