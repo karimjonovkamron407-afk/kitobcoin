@@ -808,7 +808,26 @@ html[data-theme="light"] .brand,html[data-theme="light"] h1,html[data-theme="lig
 html[data-theme="light"] .brand span,html[data-theme="light"] .hero h1 span,html[data-theme="light"] .page-title h1 span{background:linear-gradient(110deg,#5b3fd6,#7c3aed);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 html[data-theme="light"] .sidebar .brand::before{background:linear-gradient(135deg,#6d4aff,#a855f7)}
 html[data-theme="light"] .primary{box-shadow:0 8px 28px #7c5cff55}
-
+.trust-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:#34d39922;color:#34d399;border:1px solid #34d39944;vertical-align:middle;margin-left:6px}
+html[data-theme="light"] .trust-badge{background:#05966918;color:#047857;border-color:#05966944}
+.lookup-box{padding:14px;border-radius:14px;border:1px solid var(--line);background:#ffffff06;margin-bottom:6px}
+.lookup-row{display:flex;gap:8px;flex-wrap:wrap}
+.lookup-row input{flex:1;min-width:170px}
+.lookup-results{display:grid;gap:6px;margin-top:10px}
+.lookup-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#ffffff08;cursor:pointer;text-align:left;color:var(--text);font:inherit;font-size:13px}
+.lookup-item:hover{border-color:#7c5cff77;background:#7c5cff14}
+.lookup-item small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+html[data-theme="light"] .lookup-box{background:#f5f2ff}
+html[data-theme="light"] .lookup-item{background:#fff}
+.marathon-banner{padding:14px 16px;border-radius:14px;border:1px solid #7c5cff44;background:linear-gradient(135deg,#7c5cff16,#22d3ee0c);margin-bottom:16px;font-size:13.5px;line-height:1.5}
+.marathon-banner strong{display:block;font-size:15px;margin-bottom:4px}
+.ex-item{display:flex;flex-direction:column;gap:8px}
+.ex-confirm-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ex-confirm-row input{max-width:150px;padding:8px 10px;font-size:13px;letter-spacing:2px;font-weight:700;text-align:center}
+.qr-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0}
+.qr-wrap canvas{background:#fff;padding:10px;border-radius:12px}
+.qr-code-num{font-family:Outfit,monospace;font-size:28px;font-weight:900;letter-spacing:5px;color:var(--purple)}
+.scan-video{width:100%;max-height:280px;border-radius:12px;background:#000;object-fit:cover}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -890,8 +909,8 @@ html[data-theme="light"] .primary{box-shadow:0 8px 28px #7c5cff55}
 <section class="hero">
 <div>
 <span class="tag">KITOB ALMASHISH</span>
-<h1>Kitoblar bilan<br><span>bilim ulashamiz</span></h1>
-<p>O‘zbekiston bo‘ylab o‘qib bo‘lgan kitoblaringizni bepul almashing, yangi asarlar kashf eting va faollik uchun rasmiy sertifikat hamda ballar to‘plang.</p>
+<h1>Kitob almashish<br><span>platformasi</span></h1>
+<p>O‘qilgan kitoblarni bepul almashing, katalogdan kerakli asarlarni toping.</p>
 <div class="actions">
 <button class="btn primary" data-go="books">Kitoblar →</button>
 <button class="btn secondary" data-go="add">＋ Joylash</button>
@@ -906,16 +925,16 @@ html[data-theme="light"] .primary{box-shadow:0 8px 28px #7c5cff55}
 <section class="section" id="homeHowSection" style="padding-top:10px;padding-bottom:36px">
 <div class="section-head reveal"><h2>Qanday ishlaydi?</h2></div>
 <div class="cards three stagger" id="homeSteps">
-<article class="card"><div class="icon">📸</div><h3>1. Joylang</h3><p>Rasm, nom va holatni kiriting (Telegram ixtiyoriy). Admin tekshiruvidan so‘ng kitob katalogga chiqadi.</p></article>
-<article class="card"><div class="icon">🔄</div><h3>2. Almashish</h3><p>Katalogdan kerakli kitobni tanlang, chat yoki Telegramda kelishing. Admin almashuvni tasdiqlaydi.</p></article>
-<article class="card"><div class="icon">⭐</div><h3>3. Baholang</h3><p>Har almashuvda +15 ball, yulduz va izohlar yig‘ing, darajalar hamda QR-kodli sertifikat oling.</p></article>
+<article class="card"><div class="icon">📸</div><h3>1. Joylang</h3><p>Kitob ma’lumoti va rasmini kiriting. Admin tasdiqlagach katalogga chiqadi.</p></article>
+<article class="card"><div class="icon">🔄</div><h3>2. Almashing</h3><p>Chat yoki Telegramda kelishib, uchrashuvda QR/kod bilan tasdiqlang.</p></article>
+<article class="card"><div class="icon">⭐</div><h3>3. Ball yig‘ing</h3><p>Almashuv va baholar uchun ball to‘plang, reytingda ko‘tariling.</p></article>
 </div>
 </section>
 
 <section class="stats stagger" id="homeStats">
-<article onclick="showPage('books')" style="cursor:pointer"><strong id="totalBooks">0</strong><span id="totalBooksLabel">Katalogdagi faol kitoblar</span></article>
-<article onclick="if(!window.kitobCoinCurrentUser)openAuth();else showPage('rewards')" style="cursor:pointer"><strong id="homePoints">+15 ball</strong><span id="homePointsLabel">Har almashuvda · kirish bepul</span></article>
-<article onclick="if(!window.kitobCoinCurrentUser)openAuth();else showPage('rating')" style="cursor:pointer"><strong id="homeRank">8 daraja</strong><span id="homeRankLabel">Sertifikat va reytingga qo‘shiling</span></article>
+<article onclick="showPage('books')" style="cursor:pointer"><strong id="totalBooks">0</strong><span id="totalBooksLabel">Katalogdagi kitoblar</span></article>
+<article onclick="if(!window.kitobCoinCurrentUser)openAuth();else showPage('rewards')" style="cursor:pointer"><strong id="homePoints">+15 ball</strong><span id="homePointsLabel">Har tasdiqlangan almashuv</span></article>
+<article onclick="if(!window.kitobCoinCurrentUser)openAuth();else showPage('rating')" style="cursor:pointer"><strong id="homeRank">8 daraja</strong><span id="homeRankLabel">Daraja va reyting</span></article>
 </section>
 
 <section class="section" style="padding-top:0">
@@ -923,39 +942,24 @@ html[data-theme="light"] .primary{box-shadow:0 8px 28px #7c5cff55}
   <div class="tg-ico">✈️</div>
   <div>
     <strong>Khwarizmi Book Baza</strong>
-    <span>Telegram kanal · yangi kitoblar, e’lonlar va jamiyat — @khwarizmibookbaza</span>
+    <span>Telegram kanal · @khwarizmibookbaza</span>
   </div>
 </a>
 
-<div class="cards three reveal" style="margin-top:26px">
-  <article class="card about-card">
-    <h2 style="margin-top:0">📚 Bepul kitob almashish</h2>
-    <p>KitobCoin — O‘zbekistondagi kitobxonlarni bog‘lovchi bepul hamjamiyat. Badiiy adabiyot, fantastika, ilmiy-ommabop, darslik va shaxsiy rivojlanish kitoblarini ortiqcha xarajatsiz yangilarga almashtiring.</p>
-  </article>
-  <article class="card about-card">
-    <h2 style="margin-top:0">🛡 Admin tekshiruvi nega kerak?</h2>
-    <p>Har bir yangi kitob va har bir almashuv taklifi adminlar tomonidan tekshiriladi. Bu spam e’lonlar, soxta profillar va sun’iy ball yig‘ishning oldini olib, halol va xavfsiz muhitni ta’minlaydi.</p>
-  </article>
-  <article class="card about-card">
-    <h2 style="margin-top:0">💬 Telegram’siz ham qulay</h2>
-    <p>Telegram username kiritish majburiy emas. Platformadagi shaxsiy 1-ga-1 chat orqali kitob egasi bilan bevosita yozishishingiz va jamoat joyida uchrashuv belgilashingiz mumkin.</p>
-  </article>
-</div>
-
-<div class="reveal" style="margin-top:30px">
+<div class="reveal" style="margin-top:26px">
   <div class="section-head"><h2 style="font-size:22px">Ko‘p beriladigan savollar</h2></div>
   <div class="seo-faq">
     <details>
-      <summary>Kitob joylash va almashish haqiqatan ham bepulmi?</summary>
-      <p>Ha, KitobCoin’da kitob joylash va kitobni kitobga almashish to‘liq bepul. Ixtiyoriy Coin faqat e’lonni katalog yuqorisida 7 kun ko‘rsatish (Premium) uchun ishlatiladi.</p>
+      <summary>Kitob joylash va almashish bepulmi?</summary>
+      <p>Ha, kitob joylash va almashish bepul. Coin faqat e’lonni 7 kun katalog yuqorisida ko‘rsatish uchun ishlatiladi.</p>
     </details>
     <details>
-      <summary>Admin tasdiqlashi qancha vaqt oladi?</summary>
-      <p>Yangi kitob joylangach, admin rasm sifati va ma’lumotlar to‘g‘riligini tekshirib tasdiqlaydi va kitob darhol katalog hamda @khwarizmibookbaza Telegram kanalida ko‘rinadi.</p>
+      <summary>Admin tekshiruvi nima uchun kerak?</summary>
+      <p>Spam va soxta e’lonlarni filtrlab, tasdiqlangan kitoblarni katalog va Telegram kanalga chiqarish uchun.</p>
     </details>
     <details>
-      <summary>Nega kitobni faqat adminlar o‘chira oladi?</summary>
-      <p>Almashuv tarixi, halollik va katalog barqarorligini saqlash uchun kitoblarni bazadan o‘chirish huquqi faqat adminlarga berilgan. Agar xatolik bo‘lsa, rad etilgan kitobni tuzatishingiz yoki adminga yozishingiz mumkin.</p>
+      <summary>Almashuv qanday tasdiqlanadi?</summary>
+      <p>Uchrashuvda taklif yuborgan foydalanuvchining 6 xonali kodi yoki QR kodi kiritiladi yoxud admin tasdiqlaydi.</p>
     </details>
   </div>
 </div>
@@ -966,7 +970,12 @@ html[data-theme="light"] .primary{box-shadow:0 8px 28px #7c5cff55}
 <!-- KITOBLAR -->
 <section id="books" class="view">
 <main class="page">
-<div class="page-title"><span class="tag">KITOBLAR KATALOGI</span><h1>O‘zingizga kerakli <span>kitobni toping</span></h1><p>Kitoblarni qidiring va bepul almashing. Ball yig‘ish uchun faol bo‘ling!</p></div>
+<div class="page-title"><span class="tag">KATALOG</span><h1>Kitoblar <span>katalogi</span></h1></div>
+<div id="booksViewTabs" class="ach-tabs" style="margin:0 0 16px">
+  <button type="button" class="ach-tab on" data-booktab="catalog">📚 Katalog</button>
+  <button type="button" class="ach-tab" data-booktab="wishlist">🔎 Qidirilayotganlar</button>
+</div>
+<div id="catalogPane">
 <div class="toolbar">
 <input id="searchBooks" placeholder="🔎 Kitob nomi yoki muallifini qidiring...">
 <select id="filterCategory"><option value="">Barcha janrlar</option><option>Badiiy adabiyot</option><option>Fantastika</option><option>Ilmiy-ommabop</option><option>Darslik</option><option>Shaxsiy rivojlanish</option><option>Boshqa</option></select>
@@ -982,7 +991,20 @@ html[data-theme="light"] .primary{box-shadow:0 8px 28px #7c5cff55}
 <div id="bookGrid" class="cards book-grid stagger"></div>
 <div id="emptyBooks" class="empty-illus" hidden>
   <svg width="140" height="110" viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><g opacity=".85"><rect x="40" y="30" width="55" height="80" rx="5" fill="#4ade80" transform="rotate(-8 67 70)"/><rect x="75" y="25" width="55" height="85" rx="5" fill="#f87171"/><rect x="110" y="32" width="52" height="78" rx="5" fill="#38bdf8" transform="rotate(10 136 71)"/></g></svg>
-  <p>Mos kitob yo‘q. Qidiruvni o‘zgartiring yoki joylang.</p>
+  <p>Mos kitob topilmadi.</p>
+</div>
+</div>
+<div id="wishlistPane" hidden>
+  <form id="wishlistForm" class="form-card" style="margin-bottom:18px;padding:16px">
+    <strong style="font-size:15px">Istaklar ro‘yxatiga qo‘shish</strong>
+    <small style="color:var(--muted)">Kerakli kitob saytga qo‘shilsa, avtomatik bildirishnoma olasiz.</small>
+    <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:4px" class="lookup-row">
+      <input id="wishTitle" type="text" placeholder="Kitob nomi (masalan: Sariq devni minib)" maxlength="80" required>
+      <input id="wishAuthor" type="text" placeholder="Muallif (ixtiyoriy)" maxlength="60">
+      <button class="btn primary" type="submit">Qo‘shish</button>
+    </div>
+  </form>
+  <div id="wishlistList" class="history"></div>
 </div>
 </main>
 </section>
@@ -990,8 +1012,17 @@ html[data-theme="light"] .primary{box-shadow:0 8px 28px #7c5cff55}
 <!-- KITOB JOYLASH -->
 <section id="add" class="view">
 <main class="page narrow">
-<div class="page-title"><span class="tag">YANGI KITOB</span><h1>Kitobingizni <span>joylang</span></h1><p>Telegram username ixtiyoriy — Telegramingiz bo‘lmasa sayt ichidagi chatdan bog‘lanishadi. Har bir kitob avval admin tekshiruvidan o‘tadi va tasdiqlangach katalogda ko‘rinadi.</p></div>
+<div class="page-title"><span class="tag">YANGI KITOB</span><h1>Kitob <span>joylash</span></h1><p>Ma’lumotlarni kiriting. Admin tasdiqlagach katalogga chiqadi.</p></div>
 <form id="addBookForm" class="form-card">
+<div class="lookup-box" id="bookLookupBox">
+  <strong style="display:block;font-size:13.5px;margin-bottom:6px">Tezkor to‘ldirish (ISBN yoki nom)</strong>
+  <div class="lookup-row">
+    <input id="lookupQuery" type="text" placeholder="ISBN (masalan: 9780143127741) yoki kitob nomi" maxlength="80">
+    <button type="button" class="btn secondary" id="btnLookupSearch" style="padding:10px 14px">🔍 Topish</button>
+    <button type="button" class="btn secondary" id="btnLookupScan" style="padding:10px 14px">📷 Shtrix-kod</button>
+  </div>
+  <div id="lookupResults" class="lookup-results" hidden></div>
+</div>
 <label>Kitob rasmi<input id="bookImage" type="file" accept="image/png,image/jpeg,image/webp" required></label>
 <img id="imagePreview" class="preview" alt="Kitob rasmi ko‘rinishi" hidden>
 <label>Kitob nomi<input id="bookTitle" type="text" placeholder="Masalan: O‘tkan kunlar" required maxlength="70"></label>
@@ -1000,19 +1031,19 @@ html[data-theme="light"] .primary{box-shadow:0 8px 28px #7c5cff55}
 <label>Janr<select id="bookCategory" required><option value="">Tanlang</option><option>Badiiy adabiyot</option><option>Fantastika</option><option>Ilmiy-ommabop</option><option>Darslik</option><option>Shaxsiy rivojlanish</option><option>Boshqa</option></select></label>
 <label style="grid-auto-flow:column;justify-content:start;align-items:center;gap:10px;cursor:pointer"><input id="bookExchange" type="checkbox" checked style="width:auto;margin:0" disabled> 🔄 Faqat almashish (bepul)</label>
 <label id="wantBookLabel">Qaysi kitobga almashtirmoqchisiz? <small>(ixtiyoriy)</small><input id="bookWant" type="text" maxlength="80" placeholder="Masalan: Mehrobdan chayon"></label>
-<label>Telegram username <small>(ixtiyoriy)</small><input id="telegramUser" type="text" placeholder="@username (shart emas)" maxlength="32" pattern="@?[A-Za-z0-9_]{5,32}"><small>Masalan: @kitobxon_01. Telegram ishlatmasangiz bo‘sh qoldiring — aloqa sayt chatida bo‘ladi. Telefon raqamingizni yozmang.</small></label>
+<label>Telegram username <small>(ixtiyoriy)</small><input id="telegramUser" type="text" placeholder="@username (shart emas)" maxlength="32" pattern="@?[A-Za-z0-9_]{5,32}"><small>Bo‘sh qoldirsangiz aloqa sayt chatida bo‘ladi.</small></label>
 <label>Qo‘shimcha ma’lumot<textarea id="bookDescription" rows="3" placeholder="Kitob haqida qisqacha..."></textarea></label>
 <div class="card" style="padding:14px 16px;margin-bottom:4px;border:1px solid #7c5cff44;background:linear-gradient(135deg,#7c5cff14,#22d3ee0d)">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-    <strong style="font-size:14px">🪙 KitobCoin — Premium e’lon</strong>
+    <strong style="font-size:14px">🪙 Premium e’lon</strong>
     <span style="font-size:13px;color:var(--muted)">Balans: <b id="addCoinBal">0</b> 🪙</span>
   </div>
   <label style="grid-auto-flow:column;justify-content:start;align-items:center;gap:10px;cursor:pointer;margin:0">
     <input id="bookPremiumToggle" type="checkbox" style="width:auto;margin:0">
-    <span>⭐ Joylash bilan Premium qilish (5 Coin / 7 kun — katalog yuqorisida)</span>
+    <span>⭐ 7 kun katalog yuqorisida (5 Coin)</span>
   </label>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px">
-    <small id="addPremiumHint" style="color:var(--muted)">Ixtiyoriy. Tasdiqlangach 7 kun tepada turadi.</small>
+    <small id="addPremiumHint" style="color:var(--muted)">Ixtiyoriy.</small>
     <button type="button" class="btn secondary" data-go="donate" style="padding:6px 12px;font-size:12px">🪙 Coin olish</button>
   </div>
 </div>
@@ -1025,23 +1056,38 @@ html[data-theme="light"] .primary{box-shadow:0 8px 28px #7c5cff55}
 <!-- REYTING -->
 <section id="rating" class="view">
 <main class="page">
-<div class="page-title"><span class="tag">REYTING JADVALI</span><h1>Eng faol <span>kitobxonlar</span></h1><p>Ball yig‘ib reytingda ko‘tariling. Har bir faollik ball beradi.</p></div>
-<section class="wallet-card" style="max-width:420px;margin:0 auto 28px">
+<div class="page-title"><span class="tag">REYTING</span><h1><span>Reyting</span></h1></div>
+<section class="wallet-card" style="max-width:420px;margin:0 auto 24px">
   <span>Sizning ballaringiz</span>
   <strong>⭐ <b id="ratingMyPoints">0</b></strong>
   <small id="ratingMyRank">Reytingda: —</small>
 </section>
-<div class="section-head"><h2>Top kitobxonlar</h2></div>
+<div id="ratingTabs" class="ach-tabs" style="margin:0 0 16px">
+  <button type="button" class="ach-tab on" data-rtab="overall">⭐ Umumiy</button>
+  <button type="button" class="ach-tab" data-rtab="marathon">🏁 Oylik marafon</button>
+  <button type="button" class="ach-tab" data-rtab="groups">🏫 Maktab / guruhlar</button>
+</div>
+<div id="marathonBanner" class="marathon-banner" hidden>
+  <strong id="marathonTitle">Oylik kitob marafoni</strong>
+  <span>Oy yakunida eng ko‘p kitob almashgan Top-3 foydalanuvchiga marafon nishoni va bepul Premium kunlari beriladi (🥇 7 kun · 🥈 5 kun · 🥉 3 kun).</span>
+</div>
+<div id="schoolQuickBox" class="marathon-banner" hidden>
+  <strong>Maktab yoki guruh musobaqasi</strong>
+  <div class="lookup-row" style="margin-top:8px">
+    <input id="ratingSchoolInput" type="text" maxlength="60" placeholder="Masalan: 45-maktab yoki TATU">
+    <button type="button" class="btn primary" id="btnSaveRatingSchool">Saqlash</button>
+  </div>
+</div>
+<div class="section-head"><h2 id="ratingListTitle">Top kitobxonlar</h2></div>
 <div id="leaderboard" class="history"></div>
 <article class="card" style="margin-top:24px">
-  <h3 style="margin-top:0">Ball qanday yig‘iladi?</h3>
+  <h3 style="margin-top:0">Ballar tizimi</h3>
   <div class="cab-rows">
-    <div class="cab-row"><span>Almashuv tasdiqlash (ikkala tomon)</span><b>+15 ball</b></div>
+    <div class="cab-row"><span>Almashuv tasdiqlash</span><b>+15 ball</b></div>
     <div class="cab-row"><span>Kitobni baholash (1–5 ⭐)</span><b>+2 ball</b></div>
-    <div class="cab-row"><span>Izoh (1 kitobga 1 ta)</span><b>+1 ball</b></div>
-    <div class="cab-row"><span>Yutuq ochish (kichik bonus)</span><b>+1…8 ball</b></div>
+    <div class="cab-row"><span>Izoh qoldirish</span><b>+1 ball</b></div>
+    <div class="cab-row"><span>Yutuqlar bonusi</span><b>+1…8 ball</b></div>
   </div>
-  <p style="margin:12px 0 0;font-size:13px;color:var(--muted)">Almashish taklifi uchun ball berilmaydi.</p>
 </article>
 </main>
 </section>
@@ -1049,7 +1095,7 @@ html[data-theme="light"] .primary{box-shadow:0 8px 28px #7c5cff55}
 <!-- MUKOFOTLAR VA SERTIFIKATLAR -->
 <section id="rewards" class="view">
 <main class="page narrow">
-<div class="page-title"><span class="tag">MUKOFOTLAR</span><h1>Ballaringiz uchun <span>mukofotlar</span></h1><p>Yetarli ball yig‘sangiz sertifikat va unvon olasiz.</p></div>
+<div class="page-title"><span class="tag">MUKOFOTLAR</span><h1><span>Mukofotlar</span></h1></div>
 <section class="wallet-card">
   <span>Joriy ball</span>
   <strong>⭐ <b id="rewardPoints">0</b></strong>
@@ -1111,34 +1157,30 @@ html[data-theme="light"] .primary{box-shadow:0 8px 28px #7c5cff55}
 <!-- QOIDALAR -->
 <section id="rules" class="view">
 <main class="page narrow">
-<div class="page-title"><span class="tag">QOIDALAR</span><h1><span>Qoidalar va ishonch</span></h1></div>
+<div class="page-title"><span class="tag">QOIDALAR</span><h1><span>Qoidalar</span></h1></div>
 
 <article class="card about-card" style="margin-bottom:14px">
   <h2 style="margin-top:0">Almashish</h2>
-  <p>• Faqat bepul kitob ↔ kitob almashuvi. Pul oldi-berdisi taqiqlanadi.<br>
-  • Kelishuv — sayt ichidagi xavfsiz chat yoki Telegram orqali.<br>
-  • Uchrashuv va kitob holati tomonlarning o‘zaro halol kelishuvi asosida amalga oshiriladi.</p>
+  <p>• Faqat bepul kitob almashuvi (pul oldi-berdisi taqiqlanadi).<br>
+  • Uchrashuv joyi va vaqti chat yoki Telegram orqali kelishiladi.</p>
 </article>
 
 <article class="card about-card" style="margin-bottom:14px">
-  <h2 style="margin-top:0">Admin tekshiruvi va moderatsiya</h2>
-  <p>• Yangi joylangan har bir kitob avval adminlar tomonidan tekshirilib, keyin katalogga chiqariladi.<br>
-  • Har bir almashuv taklifi ham admin orqali tasdiqlanadi — bu ikkala tomonga +15 ballni halol hisoblash uchun zarur.<br>
-  • Katalog va almashuv tarixi buzilmasligi uchun kitoblarni bazadan o‘chirish faqat adminlar tomonidan amalga oshiriladi.</p>
+  <h2 style="margin-top:0">Tekshiruv</h2>
+  <p>• Yangi kitoblar admin tasdiqlaganidan keyin katalogga chiqadi.<br>
+  • Almashuv QR/kod orqali uchrashuvda yoki admin tomonidan tasdiqlanadi.</p>
 </article>
 
 <article class="card about-card" style="margin-bottom:14px">
   <h2 style="margin-top:0">Xavfsizlik</h2>
-  <p>• Uchrashuv — faqat gavjum jamoat joyida.<br>
-  • Shaxsiy telefon raqami yoki uy manzilini bermang.<br>
-  • Qoidabuzarlik yoki firibgarlik bo‘yicha shikoyatlarni adminlar darhol ko‘rib chiqadi.</p>
+  <p>• Uchrashuvni gavjum jamoat joyida belgilang.<br>
+  • Telefon raqam va uy manzilini chatda yozmang.</p>
 </article>
 
 <article class="card about-card" style="margin-bottom:14px">
   <h2 style="margin-top:0">Ball va Coin</h2>
-  <p>• Ball: admin almashuvni tasdiqlasa +15 · baholash +2 · izoh +1.<br>
-  • Coin: 1 = 500 so‘m, premium e’lon uchun.<br>
-  • Naqdga aylanmaydi.</p>
+  <p>• Almashuv tasdiqlash +15 · baholash +2 · izoh +1 ball.<br>
+  • Coin (1 = 500 so‘m) faqat Premium e’lon uchun, naqdga aylanmaydi.</p>
 </article>
 
 <article class="card about-card">
@@ -1192,7 +1234,7 @@ html[data-theme="light"] .primary{box-shadow:0 8px 28px #7c5cff55}
 <!-- SHAXSIY KABINET -->
 <section id="cabinet" class="view">
 <main class="page narrow">
-<div class="page-title"><span class="tag">SHAXSIY KABINET</span><h1>Xush kelibsiz, <span id="cabNickTitle">do‘st</span>!</h1><p>Akkauntingiz ma’lumotlari va faoliyatingiz shu yerda.</p></div>
+<div class="page-title"><span class="tag">KABINET</span><h1><span id="cabNickTitle">Kabinet</span></h1></div>
 <div id="verifyEmailBanner" class="notice" hidden style="margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
   <span id="verifyEmailText">⚠️ Admin boshqaruvi ishlashi uchun Gmail pochtangizni tasdiqlang.</span>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1257,6 +1299,7 @@ html[data-theme="light"] .primary{box-shadow:0 8px 28px #7c5cff55}
     <div class="cab-row"><span>Jins</span><b id="cabGender">—</b></div>
     <div class="cab-row"><span>Yosh</span><b id="cabAge">—</b></div>
     <div class="cab-row"><span>Rol</span><b id="cabRole">Foydalanuvchi</b></div>
+    <div class="cab-row"><span>Ishonch</span><b id="cabTrust">Yangi</b></div>
     <div class="cab-row"><span>Ro‘yxat kodi</span><b id="cabCode">—</b></div>
     <div class="cab-row"><span>Ro‘yxatdan o‘tgan sana</span><b id="cabJoined">—</b></div>
   </div>
@@ -1366,8 +1409,8 @@ html[data-theme="light"] .primary{box-shadow:0 8px 28px #7c5cff55}
     <h2>KitobCoin akkaunti</h2>
     <p id="authDescription">Davom etish uchun quyidagilardan birini tanlang.</p>
     <div id="authChoice" class="auth-choice">
-      <button class="btn primary full" onclick="showAuthMode('register')">Sign up — Ro‘yxatdan o‘tish</button>
-      <button class="btn secondary full" onclick="showAuthMode('login')">Log in — Tizimga kirish</button>
+      <button class="btn primary full" onclick="showAuthMode('register')">Ro‘yxatdan o‘tish</button>
+      <button class="btn secondary full" onclick="showAuthMode('login')">Kirish</button>
     </div>
     <button id="authBack" class="auth-back" onclick="showAuthMode('choice')" hidden>← Orqaga</button>
     <form id="registerForm" class="auth-form" hidden>
@@ -1428,7 +1471,6 @@ html[data-theme="light"] .primary{box-shadow:0 8px 28px #7c5cff55}
       <p id="userEmail" class="telegram"></p>
       <button class="btn secondary full" onclick="googleSignOut()">Akkauntdan chiqish</button>
     </div>
-    <small>Akkaunt xavfsiz Firebase serverida saqlanadi. Parolni unutsangiz — emailga tiklash havolasi yuboriladi.</small>
   </section>
 </div>
 
@@ -1792,6 +1834,7 @@ function rebuildCloudBooks() {
     if (typeof renderBooks === 'function') renderBooks();
     if (typeof updateTotalBooks === 'function') updateTotalBooks();
     if (window.renderCabinet) { try { window.renderCabinet(); } catch (e) {} }
+    if (typeof window.checkWishlistMatches === 'function') { try { window.checkWishlistMatches(); } catch (e) {} }
 }
 
 window.refreshBookSync = function (force) {
@@ -2093,10 +2136,10 @@ function renderBooks() {
             }
             <div class="book-info">
                 <h3>${escapeHTML(book.title)}${isPremium(book) ? '<span class="premium-badge">⭐ Premium</span>' : ''}${book.approved === false ? '<span class="premium-badge" style="background:#fbbf24;color:#1a1200">⏳ Tasdiq kutilmoqda</span>' : ''}</h3>
-                <p>${escapeHTML(book.author)}</p>
+                <p>${escapeHTML(book.author)}${book.ownerUid && window.usersTrustMap && window.usersTrustMap[book.ownerUid] ? '<span class="trust-badge">🛡 Ishonchli (' + window.usersTrustMap[book.ownerUid] + ')</span>' : ''}</p>
                 <p>${escapeHTML(book.condition)} · ${escapeHTML(book.category || 'Boshqa')}</p>
                 <div style="margin:8px 0" onclick="event.stopPropagation()">${starsHTML(book.id, true)}</div>
-                ${book.telegram ? `<p class="telegram">✈ ${tgLink(book.telegram)}</p>` : `<p class="telegram">💬 Aloqa: sayt chati orqali</p>`}
+                ${book.telegram ? `<p class="telegram">✈ ${tgLink(book.telegram)}</p>` : `<p class="telegram">💬 Sayt chati orqali</p>`}
                 ${book.wantBook ? `<p>🔄 <b>${escapeHTML(book.wantBook)}</b></p>` : ''}
                 <div class="book-actions-row" onclick="event.stopPropagation()">
                   <button type="button" class="fav-btn ${(typeof isFavorite==='function'&&isFavorite(book.id))?'on':''}" data-fav-id="${book.id}" title="Sevimli" onclick="event.preventDefault();event.stopPropagation();window.toggleFavorite&&toggleFavorite('${book.id}')">${(typeof isFavorite==='function'&&isFavorite(book.id))?'❤️':'🤍'}</button>
@@ -3250,6 +3293,10 @@ setTimeout(observeReveals, 100);
     $("cabAge").textContent = p.age ? p.age + " yosh" : "—";
     $("cabCode").textContent = p.code || "—";
     $("cabJoined").textContent = p.createdAt ? new Date(p.createdAt).toLocaleDateString() : "—";
+    if ($("cabTrust")) {
+      const exDone = (typeof window.getMyVerifiedExchangeCount === "function") ? window.getMyVerifiedExchangeCount() : 0;
+      $("cabTrust").textContent = exDone > 0 ? ("🛡 Ishonchli (" + exDone + " ta almashuv)") : "Yangi";
+    }
     renderAdminPanel();
 
     const mine = getBooks().filter(b => b.ownerUid === user.uid);
@@ -3707,10 +3754,29 @@ setTimeout(observeReveals, 100);
 
   window.confirmPendingDonate = function () { if (window.syncCoins) window.syncCoins(true); };
 
-  // ---------- Kitob almashish: ikkala tomon tasdiqlasa ball ----------
+  // ---------- Kitob almashish: QR / 6 xonali kod yoki admin tasdig'i ----------
   const EX_KEY = "kitobcoin_exchanges_v1";
+  const EX_CODES_KEY = "kitobcoin_ex_codes_v1_";
   function loadEx() { try { return JSON.parse(localStorage.getItem(EX_KEY)) || []; } catch (e) { return []; } }
   function saveEx(list) { localStorage.setItem(EX_KEY, JSON.stringify(list.slice(0, 100))); }
+  function saveLocalExCode(uid, exId, code) {
+    try {
+      const m = JSON.parse(localStorage.getItem(EX_CODES_KEY + uid) || "{}") || {};
+      m[exId] = code;
+      localStorage.setItem(EX_CODES_KEY + uid, JSON.stringify(m));
+    } catch (e) {}
+  }
+  function getLocalExCode(uid, exId) {
+    try {
+      const m = JSON.parse(localStorage.getItem(EX_CODES_KEY + uid) || "{}") || {};
+      return m[exId] || "";
+    } catch (e) { return ""; }
+  }
+  function genConfirmCode() {
+    const a = new Uint32Array(1);
+    crypto.getRandomValues(a);
+    return String(100000 + (a[0] % 900000));
+  }
 
   let overlay = null;
   window.closeExchange = () => { if (overlay) { overlay.remove(); overlay = null; } };
@@ -3718,7 +3784,7 @@ setTimeout(observeReveals, 100);
   window.openExchange = (targetId) => {
     if (window.checkAllowed && !window.checkAllowed("exchange")) return;
     const user = window.kitobCoinCurrentUser;
-    if (!user) { openAuth(); showToast("Almashish uchun avval akkauntingizga kiring."); return; }
+    if (!user) { openAuth(); showToast("Almashish uchun avval kiring."); return; }
     const books = getBooks();
     const target = books.find(b => b.id === targetId);
     if (!target) return;
@@ -3727,9 +3793,9 @@ setTimeout(observeReveals, 100);
     if (target.exchanged) { showToast("Bu kitob allaqachon almashilgan."); return; }
     const busy = new Set();
     loadEx().forEach(x => { if (x.status === "pending") { busy.add(x.giveId); busy.add(x.takeId); } });
-    if (busy.has(target.id)) { showToast("Bu kitob uchun almashuv taklifi admin ko‘rib chiqishida."); return; }
+    if (busy.has(target.id)) { showToast("Bu kitob bo‘yicha almashuv taklifi allaqachon bor."); return; }
     const mine = books.filter(b => b.ownerUid === user.uid && b.approved === true && !b.exchanged && !busy.has(b.id));
-    if (!mine.length) { showToast("Almashish uchun admin tasdiqlagan va band bo‘lmagan o‘z kitobingiz bo‘lishi kerak."); showPage("add"); return; }
+    if (!mine.length) { showToast("Almashish uchun tasdiqlangan o‘z kitobingiz bo‘lishi kerak."); showPage("add"); return; }
 
     closeExchange();
     overlay = document.createElement("div");
@@ -3740,7 +3806,7 @@ setTimeout(observeReveals, 100);
     close.className = "auth-close"; close.textContent = "×"; close.onclick = closeExchange;
     const h = document.createElement("h2"); h.textContent = "🔄 Kitobga almashish";
     const p = document.createElement("p");
-    p.textContent = "«" + target.title + "» uchun o‘z kitobingizni tanlang. Har bir almashuv admin orqali tasdiqlanadi — tomonlar sayt chatida yoki Telegramda kelishib olishgach ball beriladi.";
+    p.textContent = "«" + target.title + "» uchun o‘z kitobingizni tanlang. Uchrashuvda 6 xonali kod / QR orqali yoki admin orqali tasdiqlanadi.";
     const sel = document.createElement("select");
     mine.forEach(b => {
       const o = document.createElement("option");
@@ -3750,13 +3816,15 @@ setTimeout(observeReveals, 100);
     const send = document.createElement("button");
     send.className = "btn primary full"; send.textContent = "Taklif yuborish";
     const note = document.createElement("small");
-    note.textContent = "⚠️ Aloqa sayt chati yoki Telegram orqali. Uchrashuv — faqat gavjum jamoat joyida.";
+    note.textContent = "Uchrashuv — faqat gavjum jamoat joyida.";
 
-    send.addEventListener("click", () => {
+    send.addEventListener("click", async () => {
       const m = mine.find(b => b.id === sel.value);
       if (!m) { showToast("Kitob tanlang"); return; }
+      const exId = "ex_" + Date.now().toString(36);
+      const code = genConfirmCode();
       const ex = {
-        id: "ex_" + Date.now().toString(36),
+        id: exId,
         fromUid: user.uid,
         fromNick: user.displayName,
         toUid: target.ownerUid,
@@ -3771,21 +3839,33 @@ setTimeout(observeReveals, 100);
         status: "pending",
         done: false
       };
-      if (typeof cloudDb === "undefined" || !cloudDb) { showToast("Server ulanmagan — hozir almashuv yuborib bo‘lmaydi"); return; }
-      cloudDb.collection("exchanges").doc(ex.id).set(ex).then(() => { if (window.syncExchanges) window.syncExchanges(); })
-        .catch(err => showToast("❌ Taklif serverga yozilmadi: " + (err.code || err.message)));
+      if (typeof cloudDb === "undefined" || !cloudDb) { showToast("Server ulanmagan"); return; }
+      saveLocalExCode(user.uid, exId, code);
+      try {
+        await cloudDb.collection("exchanges").doc(ex.id).set(ex);
+        await cloudDb.collection("exchangeTokens").doc(ex.id).set({
+          exId: ex.id,
+          fromUid: user.uid,
+          toUid: target.ownerUid,
+          code: code,
+          at: Date.now()
+        });
+        if (window.syncExchanges) window.syncExchanges();
+      } catch (err) {
+        showToast("❌ Taklif serverga yozilmadi: " + (err.code || err.message));
+      }
       const list = loadEx();
       list.unshift(ex);
       saveEx(list);
       addHistory("Taklif: «" + m.title + "» → «" + target.title + "»");
       closeExchange();
-      showToast("Taklif adminga yuborildi. Admin tasdiqlagach ball beriladi");
+      showToast("Taklif yuborildi. Uchrashuv kodi Kabinetda tayyor.");
       if (typeof pushNotif === "function") {
         pushNotif("Almashish taklifi: " + m.title + " ↔ " + target.title, "exchange");
       }
       if (window.mailAdmin) {
         window.mailAdmin("ALMASHISH — " + m.title + " → " + target.title, {
-          "Hodisa": "Almashish taklifi (tasdiq kutilmoqda)",
+          "Hodisa": "Almashish taklifi",
           "Kim": user.displayName,
           "Email": user.email || "—",
           "Beradi": m.title,
@@ -3803,7 +3883,104 @@ setTimeout(observeReveals, 100);
     document.body.append(overlay);
   };
 
-  window.confirmExchange = function () { showToast("Almashuvni admin tasdiqlaydi"); };
+  window.getMyVerifiedExchangeCount = function () {
+    const user = window.kitobCoinCurrentUser;
+    if (!user) return 0;
+    return loadEx().filter(x => (x.status === "done" || x.done) && (x.fromUid === user.uid || x.toUid === user.uid)).length;
+  };
+
+  window.showExchangeQR = async function (exId) {
+    const user = window.kitobCoinCurrentUser;
+    if (!user) return;
+    let code = getLocalExCode(user.uid, exId);
+    if (!code && typeof cloudDb !== "undefined" && cloudDb) {
+      try {
+        const doc = await cloudDb.collection("exchangeTokens").doc(exId).get();
+        if (doc.exists && doc.data().code) {
+          code = String(doc.data().code);
+          saveLocalExCode(user.uid, exId, code);
+        }
+      } catch (e) {}
+    }
+    if (!code) { showToast("Tasdiqlash kodi topilmadi"); return; }
+
+    const ov = mkEl("div", "auth-overlay");
+    ov.addEventListener("click", (e) => { if (e.target === ov) ov.remove(); });
+    const box = mkEl("section", "auth-box");
+    const x = mkEl("button", "auth-close", "×"); x.type = "button"; x.onclick = () => ov.remove();
+    const h = mkEl("h2", "", "Almashuv kodi");
+    const desc = mkEl("p", "", "Uchrashuvda kitob egasi ushbu QR kodni skaner qilsin yoki 6 xonali kodni kiritsin:");
+    const wrap = mkEl("div", "qr-wrap");
+    const cv = document.createElement("canvas");
+    const numEl = mkEl("div", "qr-code-num", code);
+    wrap.append(cv, numEl);
+    box.append(x, h, desc, wrap);
+    ov.append(box);
+    document.body.append(ov);
+
+    const drawQr = () => {
+      if (!window.qrcode) return;
+      try {
+        const qr = window.qrcode(0, "M");
+        qr.addData("KCX:" + exId + ":" + code);
+        qr.make();
+        const n = qr.getModuleCount(), sz = 180, cs = sz / n;
+        cv.width = sz; cv.height = sz;
+        const g = cv.getContext("2d");
+        g.fillStyle = "#fff"; g.fillRect(0, 0, sz, sz);
+        g.fillStyle = "#111";
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) g.fillRect(c * cs, r * cs, Math.ceil(cs), Math.ceil(cs));
+      } catch (e) {}
+    };
+    if (window.qrcode) drawQr();
+    else {
+      const s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+      s.onload = drawQr;
+      document.head.appendChild(s);
+    }
+  };
+
+  window.confirmExchangeWithCode = async function (exId, rawCode) {
+    const user = window.kitobCoinCurrentUser;
+    if (!user || typeof cloudDb === "undefined" || !cloudDb) return;
+    const code = String(rawCode || "").trim();
+    if (!/^\d{6}$/.test(code)) { showToast("6 xonali kodni kiriting"); return; }
+    const ex = loadEx().find(x => x.id === exId);
+    if (!ex || ex.toUid !== user.uid || ex.status !== "pending") {
+      showToast("Faqat sizga yuborilgan faol taklifni tasdiqlaysiz");
+      return;
+    }
+    const before = loadEx().filter(y => (y.status === "done" || y.done) && y.id !== exId && ((y.fromUid === ex.fromUid && y.toUid === ex.toUid) || (y.fromUid === ex.toUid && y.toUid === ex.fromUid))).length;
+    const pts = before ? 0 : 15;
+    const upd = {
+      status: "done",
+      done: true,
+      verifiedByPeer: true,
+      enteredCode: code,
+      points: pts,
+      confirmedAt: Date.now()
+    };
+    try {
+      await cloudDb.collection("exchanges").doc(exId).update(upd);
+      if (ex.takeId) {
+        const bk = getBooks().find(z => z.id === ex.takeId);
+        const docId = getBookDocId(bk, ex.takeId);
+        try {
+          await cloudDb.collection("books").doc(docId).update({ exchanged: true, exchangedBy: exId });
+          if (bk) syncCachedBook(docId, Object.assign({}, bk, { exchanged: true, exchangedBy: exId }));
+        } catch (e) {}
+      }
+      showToast(pts ? "✅ Almashuv tasdiqlandi (+15 ball)" : "✅ Almashuv tasdiqlandi");
+      await window.syncExchanges();
+      if (window.renderBooks) renderBooks();
+    } catch (e) {
+      if (e && e.code === "permission-denied") showToast("❌ Kod noto‘g‘ri yoki qoidalar yangilanmagan");
+      else showToast("❌ Xatolik: " + (e.code || e.message));
+    }
+  };
+
+  window.confirmExchange = function () { showToast("Almashuvni kod/QR yoki admin tasdiqlaydi"); };
 
   const CREDIT_KEY = "kitobcoin_ex_credit_v1_";
   let adminEx = [];
@@ -3834,20 +4011,32 @@ setTimeout(observeReveals, 100);
       });
       const all = Array.from(byId.values()).sort((x, y) => (y.at || 0) - (x.at || 0));
       saveEx(all);
-      // Ball: admin tasdiqlagan har bir almashuv uchun bir marta
       const ck = CREDIT_KEY + user.uid;
       const credited = readJSON(ck, []);
       let pts = 0;
+      const allBooks = getBooks();
       all.forEach(x => {
-        if (x.status === "done" && (x.fromUid === user.uid || x.toUid === user.uid) && credited.indexOf(x.id) < 0) {
-          credited.push(x.id);
-          pts += (typeof x.points === "number") ? x.points : 15;
+        if (x.status === "done" && (x.fromUid === user.uid || x.toUid === user.uid)) {
+          if (credited.indexOf(x.id) < 0) {
+            credited.push(x.id);
+            pts += (typeof x.points === "number") ? x.points : 15;
+          }
+          // Agar ikkinchi tomon kodi bilan tasdiqlangan bo'lsa, berilgan kitob ham katalogdan yopiladi
+          const myBookId = x.fromUid === user.uid ? x.giveId : x.takeId;
+          const bk = myBookId ? allBooks.find(z => z.id === myBookId) : null;
+          if (bk && !bk.exchanged && !String(bk.id).startsWith("sample")) {
+            const docId = getBookDocId(bk, myBookId);
+            cloudDb.collection("books").doc(docId).update({ exchanged: true, exchangedBy: x.id })
+              .then(() => { syncCachedBook(docId, Object.assign({}, bk, { exchanged: true, exchangedBy: x.id })); })
+              .catch(() => {});
+          }
         }
       });
       localStorage.setItem(ck, JSON.stringify(credited));
       if (pts > 0) {
-        addPoints(pts, "Almashuv (admin tasdiqladi)");
-        if (typeof pushNotif === "function") pushNotif("✅ Admin almashuvni tasdiqladi: +" + pts + " ball", "ok");
+        addPoints(pts, "Almashuv");
+        if (typeof window.recordMonthlyExchange === "function") window.recordMonthlyExchange();
+        if (typeof pushNotif === "function") pushNotif("✅ Almashuv tasdiqlandi: +" + pts + " ball", "ok");
       }
       if (window.renderMyExchanges) window.renderMyExchanges();
       if (window.renderAdminQueues) window.renderAdminQueues();
@@ -3956,11 +4145,20 @@ service cloud.firestore {
         isAdmin()
         || (resource.data.ownerUid == request.auth.uid
             && request.resource.data.ownerUid == resource.data.ownerUid
-            && request.resource.data.get('exchanged', null) == resource.data.get('exchanged', null)
             && (
-              request.resource.data.get('approved', null) == resource.data.get('approved', null)
-              || (resource.data.get('approved', null) == 'rejected'
-                  && request.resource.data.approved == false)
+              (request.resource.data.get('exchanged', null) == resource.data.get('exchanged', null)
+                && (
+                  request.resource.data.get('approved', null) == resource.data.get('approved', null)
+                  || (resource.data.get('approved', null) == 'rejected'
+                      && request.resource.data.approved == false)
+                ))
+              || (request.resource.data.get('approved', null) == resource.data.get('approved', null)
+                  && request.resource.data.exchanged == true
+                  && request.resource.data.exchangedBy is string
+                  && exists(/databases/$(database)/documents/exchanges/$(request.resource.data.exchangedBy))
+                  && get(/databases/$(database)/documents/exchanges/$(request.resource.data.exchangedBy)).data.status == 'done'
+                  && (get(/databases/$(database)/documents/exchanges/$(request.resource.data.exchangedBy)).data.giveId == id
+                      || get(/databases/$(database)/documents/exchanges/$(request.resource.data.exchangedBy)).data.takeId == id))
             ))
       );
       // Kitobni bazadan o'chirish huquqi FAQAT adminlarda
@@ -4030,7 +4228,18 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
-    // ---------- Almashuvlar (avval qoidasi yo'q edi) ----------
+    // ---------- Almashuv bir martalik kodlari ----------
+    match /exchangeTokens/{id} {
+      allow get: if signedIn() && resource.data.fromUid == request.auth.uid;
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.code is string
+        && request.resource.data.code.size() == 6;
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- Almashuvlar ----------
     match /exchanges/{id} {
       allow create: if signedIn()
         && request.resource.data.fromUid == request.auth.uid
@@ -4046,8 +4255,35 @@ service cloud.firestore {
         || resource.data.fromUid == request.auth.uid
         || resource.data.toUid == request.auth.uid
       );
-      // Tasdiqlash / rad etish va ball berish faqat admin
-      allow update, delete: if isAdmin();
+      // Admin yoki ikkinchi tomon 6 xonali kod orqali tasdiqlaydi
+      allow update: if isAdmin()
+        || (signedIn()
+            && resource.data.toUid == request.auth.uid
+            && resource.data.status == 'pending'
+            && request.resource.data.status == 'done'
+            && request.resource.data.done == true
+            && request.resource.data.fromUid == resource.data.fromUid
+            && request.resource.data.toUid == resource.data.toUid
+            && request.resource.data.giveId == resource.data.giveId
+            && request.resource.data.takeId == resource.data.takeId
+            && request.resource.data.points in [0, 15]
+            && request.resource.data.enteredCode is string
+            && exists(/databases/$(database)/documents/exchangeTokens/$(id))
+            && request.resource.data.enteredCode == get(/databases/$(database)/documents/exchangeTokens/$(id)).data.code);
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Qidirilayotgan kitoblar (istaklar ro'yxati) ----------
+    match /wishlists/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 2
+        && request.resource.data.title.size() <= 100
+        && !restrictedUntil('ban');
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update: if false;
     }
 
     // ---------- Sertifikatlar (avval qoidasi yo'q edi) ----------
@@ -4669,11 +4905,57 @@ service cloud.firestore {
     box.replaceChildren();
     if (!mine.length) { box.append(mkEl("div", "history-item", "Almashuv yo‘q")); return; }
     mine.forEach(ex => {
-      const status = ex.status === "done" || ex.done ? "✅ Admin tasdiqladi (" + ((typeof ex.points === "number" ? ex.points : 15) ? "+" + (typeof ex.points === "number" ? ex.points : 15) + " ball" : "ball berilmadi") + ")"
-        : ex.status === "rejected" ? "❌ Admin rad etdi"
-        : ex.status === "pending" ? "⏳ Admin tasdig‘ini kutmoqda"
-        : "⚠️ Eski taklif (admin ko‘rmaydi) — qayta yuboring";
-      box.append(mkEl("div", "history-item", "🔄 " + ex.giveBook + " ↔ " + ex.takeBook + " · " + status));
+      const status = ex.status === "done" || ex.done
+        ? (ex.verifiedByPeer ? "✅ Kod bilan tasdiqlandi (" : "✅ Tasdiqlandi (") + ((typeof ex.points === "number" ? ex.points : 15) ? "+" + (typeof ex.points === "number" ? ex.points : 15) + " ball" : "ball berilmadi") + ")"
+        : ex.status === "rejected" ? "❌ Rad etildi"
+        : ex.status === "pending" ? "⏳ Tasdiq kutilmoqda"
+        : "⚠️ Eski taklif";
+      const wrap = mkEl("div", "history-item ex-item");
+      const titleLine = mkEl("div", "", "🔄 " + ex.giveBook + " ↔ " + ex.takeBook + " · " + status);
+      wrap.append(titleLine);
+
+      if (ex.status === "pending" && !ex.done) {
+        const row = mkEl("div", "ex-confirm-row");
+        if (ex.fromUid === user.uid) {
+          const qrBtn = mkEl("button", "btn secondary", "📱 QR / Kodni ko‘rsatish");
+          qrBtn.type = "button";
+          qrBtn.style.cssText = "padding:7px 12px;font-size:12.5px";
+          qrBtn.onclick = () => window.showExchangeQR(ex.id);
+          row.append(qrBtn);
+        } else if (ex.toUid === user.uid) {
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.maxLength = 6;
+          inp.inputMode = "numeric";
+          inp.placeholder = "6 xonali kod";
+          const okBtn = mkEl("button", "btn primary", "✅ Tasdiqlash");
+          okBtn.type = "button";
+          okBtn.style.cssText = "padding:7px 12px;font-size:12.5px";
+          okBtn.onclick = () => window.confirmExchangeWithCode(ex.id, inp.value);
+          const scanBtn = mkEl("button", "btn secondary", "📷 QR");
+          scanBtn.type = "button";
+          scanBtn.style.cssText = "padding:7px 12px;font-size:12.5px";
+          scanBtn.onclick = () => {
+            if (typeof window.openBarcodeScanner === "function") {
+              window.openBarcodeScanner("qr", (val) => {
+                const m = /KCX:([^:]+):(\d{6})/.exec(String(val || ""));
+                if (m && m[1] === ex.id) {
+                  inp.value = m[2];
+                  window.confirmExchangeWithCode(ex.id, m[2]);
+                } else if (/^\d{6}$/.test(String(val || "").trim())) {
+                  inp.value = String(val).trim();
+                  window.confirmExchangeWithCode(ex.id, inp.value);
+                } else {
+                  showToast("Ushbu almashuvga mos QR topilmadi");
+                }
+              });
+            }
+          };
+          row.append(inp, okBtn, scanBtn);
+        }
+        wrap.append(row);
+      }
+      box.append(wrap);
     });
   };
 
@@ -4813,7 +5095,11 @@ service cloud.firestore {
       row("Aloqa", book.telegram ? tgNode(book.telegram) : "💬 Sayt chati orqali")
     );
     if (book.wantBook) rows.append(row("Almashish uchun istaydi", book.wantBook));
-    if (book.ownerNick) rows.append(row("Joylagan foydalanuvchi", book.ownerNick));
+    if (book.ownerNick) {
+      const trCount = (book.ownerUid && window.usersTrustMap && window.usersTrustMap[book.ownerUid]) || 0;
+      const ownerText = book.ownerNick + (trCount > 0 ? " · 🛡 Ishonchli (" + trCount + ")" : "");
+      rows.append(row("Joylagan foydalanuvchi", ownerText));
+    }
 
     const desc = mk("p", "bm-desc", book.description || "Tavsif kiritilmagan.");
 
@@ -4857,7 +5143,7 @@ service cloud.firestore {
       list.replaceChildren();
       const items = cache.filter(c => adm || !c.removed).sort((a, b) => new Date(a.at) - new Date(b.at));
       if (!items.length) {
-        list.append(mk("div", "history-item", "Hozircha izoh yo‘q. Birinchi bo‘lib yozing!"));
+        list.append(mk("div", "history-item", "Hozircha izoh yo‘q."));
         return;
       }
       items.forEach(c => {
@@ -5790,19 +6076,6 @@ window.renderNotifs = function () {
     } catch (e) {}
     return p;
   };
-
-  // Xavfsizlik eslatmasi almashishda
-  const _openEx = window.openExchange;
-  if (_openEx) {
-    window.openExchange = function (id) {
-      const r = _openEx(id);
-      // openExchange o‘zi modal ochadi; qo‘shimcha eslatma toast
-      setTimeout(() => {
-        showToast("⚠️ Uchrashuv — faqat jamoat joyida");
-      }, 400);
-      return r;
-    };
-  }
 
   // Init badge
   setTimeout(function(){ updateNotifBadge(); if (typeof refreshHomeTicker==="function") refreshHomeTicker(); }, 400);
@@ -7018,40 +7291,187 @@ window.renderNotifs = function () {
   var saved = 'uz'; try { saved = localStorage.getItem('kitobcoin_lang') || 'uz'; } catch (e) {}
   if (saved !== 'uz') setLang(saved);
 
-  /* ---------- BULUTLI REYTING ---------- */
+  /* ---------- BULUTLI REYTING + MARAFON + MAKTAB/GURUH ---------- */
+  window.usersTrustMap = window.usersTrustMap || {};
+  var activeRatingTab = 'overall';
+  var curMonthKey = function () {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  };
+  var getMySchoolSetting = function () {
+    var u = window.kitobCoinCurrentUser;
+    if (!u) return '';
+    try {
+      var s = JSON.parse(localStorage.getItem('kitobcoin_settings_v1_' + u.uid) || '{}');
+      return String(s.school || '').trim();
+    } catch (e) { return ''; }
+  };
+  var getMyMonthlyStats = function () {
+    var u = window.kitobCoinCurrentUser;
+    var mk = curMonthKey();
+    if (!u) return { monthKey: mk, monthlyExchanges: 0 };
+    try {
+      var raw = JSON.parse(localStorage.getItem('kitobcoin_monthly_v1_' + u.uid) || '{}');
+      if (raw.monthKey === mk) return raw;
+    } catch (e) {}
+    return { monthKey: mk, monthlyExchanges: 0 };
+  };
+  window.recordMonthlyExchange = function () {
+    var u = window.kitobCoinCurrentUser;
+    if (!u) return;
+    var mk = curMonthKey();
+    var st = getMyMonthlyStats();
+    st.monthKey = mk;
+    st.monthlyExchanges = (Number(st.monthlyExchanges) || 0) + 1;
+    try { localStorage.setItem('kitobcoin_monthly_v1_' + u.uid, JSON.stringify(st)); } catch (e) {}
+    pushPoints(true);
+  };
+
   var origLB = window.renderLeaderboard;
   window.renderLeaderboard = function () {
-    if (origLB) origLB();
+    if (origLB && activeRatingTab === 'overall') origLB();
     var db = (typeof cloudDb !== 'undefined') ? cloudDb : null, me = window.kitobCoinCurrentUser, list = $('leaderboard');
+    var mBanner = $('marathonBanner'), sBox = $('schoolQuickBox'), titleEl = $('ratingListTitle');
+    if (mBanner) mBanner.hidden = activeRatingTab !== 'marathon';
+    if (sBox) sBox.hidden = activeRatingTab !== 'groups';
+    if (titleEl) {
+      titleEl.textContent = activeRatingTab === 'marathon' ? ('Oylik marafon (' + curMonthKey() + ')')
+        : activeRatingTab === 'groups' ? 'Maktab va guruhlar reytingi'
+        : 'Top kitobxonlar';
+    }
+    var schoolInp = $('ratingSchoolInput');
+    if (schoolInp && !schoolInp.value) schoolInp.value = getMySchoolSetting();
     if (!db || !me || !list) return;
-    db.collection('users').orderBy('points', 'desc').limit(20).get().then(function (snap) {
+
+    db.collection('users').orderBy('points', 'desc').limit(100).get().then(function (snap) {
       var rows = [];
-      snap.forEach(function (d) { var x = d.data(); if (x && Number(x.points) > 0) rows.push(x); });
-      if (!rows.length) return;
+      snap.forEach(function (d) {
+        var x = d.data();
+        if (!x) return;
+        if (x.uid && Number(x.trustExchanges) > 0) window.usersTrustMap[x.uid] = Number(x.trustExchanges);
+        rows.push(x);
+      });
+
       var medals = ['🥇', '🥈', '🥉'];
+      var rk = $('ratingMyRank');
       list.replaceChildren();
-      rows.forEach(function (u, i) {
+
+      if (activeRatingTab === 'marathon') {
+        var mk = curMonthKey();
+        var mRows = rows.filter(function (x) {
+          return x.monthKey === mk && (Number(x.monthlyExchanges) > 0 || Number(x.points) > 0);
+        }).sort(function (a, b) {
+          var ea = Number(a.monthlyExchanges) || 0, eb = Number(b.monthlyExchanges) || 0;
+          if (eb !== ea) return eb - ea;
+          return (Number(b.points) || 0) - (Number(a.points) || 0);
+        });
+        if (!mRows.length) {
+          list.innerHTML = '<div class="history-item">Bu oy hali marafon natijalari yo‘q.</div>';
+          if (rk) rk.textContent = 'Marafonda: —';
+          return;
+        }
+        mRows.slice(0, 20).forEach(function (u, i) {
+          var row = document.createElement('div');
+          row.className = 'history-item';
+          row.style.cssText = 'display:flex;justify-content:space-between;gap:12px' + (u.uid === me.uid ? ';border-color:#7c5cff;background:#7c5cff1f' : '');
+          var a = document.createElement('span');
+          var prize = i === 0 ? ' · 🏆 +7 kun' : i === 1 ? ' · +5 kun' : i === 2 ? ' · +3 kun' : '';
+          a.textContent = (medals[i] || (i + 1) + '.') + ' ' + (u.nickname || '?') + prize;
+          var b = document.createElement('b');
+          b.textContent = '🔄 ' + (Number(u.monthlyExchanges) || 0) + ' almashuv · ⭐ ' + (u.points || 0);
+          row.append(a, b); list.append(row);
+        });
+        var midx = mRows.findIndex(function (u) { return u.uid === me.uid; });
+        if (rk) rk.textContent = 'Marafonda: ' + (midx >= 0 ? (midx + 1) + '-o‘rin' : '—');
+        return;
+      }
+
+      if (activeRatingTab === 'groups') {
+        var gMap = {};
+        rows.forEach(function (u) {
+          var sc = String(u.school || '').trim();
+          if (!sc) return;
+          var k = sc.toLowerCase();
+          if (!gMap[k]) gMap[k] = { name: sc, members: 0, points: 0, exchanges: 0 };
+          gMap[k].members += 1;
+          gMap[k].points += Number(u.points) || 0;
+          gMap[k].exchanges += Number(u.trustExchanges) || 0;
+        });
+        var gRows = Object.values(gMap).sort(function (a, b) {
+          if (b.points !== a.points) return b.points - a.points;
+          return b.exchanges - a.exchanges;
+        });
+        if (!gRows.length) {
+          list.innerHTML = '<div class="history-item">Hali maktab yoki guruh qo‘shilmagan. Yuqorida kiriting.</div>';
+          if (rk) rk.textContent = 'Guruhlar: —';
+          return;
+        }
+        var mySc = getMySchoolSetting().toLowerCase();
+        gRows.slice(0, 20).forEach(function (g, i) {
+          var row = document.createElement('div');
+          row.className = 'history-item';
+          row.style.cssText = 'display:flex;justify-content:space-between;gap:12px' + (mySc && g.name.toLowerCase() === mySc ? ';border-color:#7c5cff;background:#7c5cff1f' : '');
+          var a = document.createElement('span');
+          a.textContent = (medals[i] || (i + 1) + '.') + ' ' + g.name + ' (' + g.members + ' a’zo)';
+          var b = document.createElement('b');
+          b.textContent = '⭐ ' + g.points + (g.exchanges ? ' · 🔄 ' + g.exchanges : '');
+          row.append(a, b); list.append(row);
+        });
+        var gidx = mySc ? gRows.findIndex(function (g) { return g.name.toLowerCase() === mySc; }) : -1;
+        if (rk) rk.textContent = 'Guruhingiz: ' + (gidx >= 0 ? (gidx + 1) + '-o‘rin' : '—');
+        return;
+      }
+
+      var oRows = rows.filter(function (x) { return Number(x.points) > 0; }).slice(0, 20);
+      if (!oRows.length) return;
+      oRows.forEach(function (u, i) {
         var row = document.createElement('div');
         row.className = 'history-item';
         row.style.cssText = 'display:flex;justify-content:space-between;gap:12px' + (u.uid === me.uid ? ';border-color:#7c5cff;background:#7c5cff1f' : '');
-        var a = document.createElement('span'); a.textContent = (medals[i] || (i + 1) + '.') + ' ' + (u.nickname || '?');
-        var b = document.createElement('b'); b.textContent = '⭐ ' + u.points;
+        var a = document.createElement('span');
+        a.textContent = (medals[i] || (i + 1) + '.') + ' ' + (u.nickname || '?') + (Number(u.trustExchanges) > 0 ? ' 🛡' : '');
+        var b = document.createElement('b');
+        b.textContent = '⭐ ' + u.points;
         row.append(a, b); list.append(row);
       });
-      var idx = rows.findIndex(function (u) { return u.uid === me.uid; });
-      var rk = $('ratingMyRank'); if (rk) rk.textContent = 'Reytingda: ' + (idx >= 0 ? (idx + 1) + '-o‘rin' : '—');
+      var idx = oRows.findIndex(function (u) { return u.uid === me.uid; });
+      if (rk) rk.textContent = 'Reytingda: ' + (idx >= 0 ? (idx + 1) + '-o‘rin' : '—');
     }).catch(function () {});
   };
 
-  // Ballarni bulutga yozish (reyting uchun) va boshqa qurilmada / sayt egasi tahriridan tiklash
-  var origSync = window.syncLeaderboard, state = {}, lastPts = -1, ptsUnsub = null, watchedPtsUid = null;
+  var rt = $('ratingTabs');
+  if (rt) rt.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rtab]');
+    if (!b) return;
+    activeRatingTab = b.dataset.rtab;
+    rt.querySelectorAll('.ach-tab').forEach(function (x) { x.classList.toggle('on', x === b); });
+    window.renderLeaderboard();
+  });
+  var saveSchoolBtn = $('btnSaveRatingSchool');
+  if (saveSchoolBtn) saveSchoolBtn.addEventListener('click', function () {
+    var u = window.kitobCoinCurrentUser;
+    if (!u) { if (window.openAuth) openAuth(); return; }
+    var val = String(($('ratingSchoolInput') && $('ratingSchoolInput').value) || '').trim().slice(0, 60);
+    try {
+      var k = 'kitobcoin_settings_v1_' + u.uid;
+      var s = JSON.parse(localStorage.getItem(k) || '{}') || {};
+      s.school = val;
+      localStorage.setItem(k, JSON.stringify(s));
+    } catch (e) {}
+    pushPoints(true);
+    if (typeof showToast === 'function') showToast(val ? '✅ Saqlandi: ' + val : 'Guruh olib tashlandi');
+    setTimeout(window.renderLeaderboard, 250);
+  });
+
+  // Ballarni bulutga yozish (reyting, marafon, ishonch, maktab) va boshqa qurilmadan tiklash
+  var origSync = window.syncLeaderboard, state = {}, lastSyncSig = '', ptsUnsub = null, watchedPtsUid = null;
   function watchMyPoints() {
     var u = window.kitobCoinCurrentUser, db = (typeof cloudDb !== 'undefined') ? cloudDb : null;
     var uid = u ? u.uid : null;
     if (uid === watchedPtsUid) return;
     if (ptsUnsub) { try { ptsUnsub(); } catch (e) {} ptsUnsub = null; }
     watchedPtsUid = uid;
-    lastPts = -1;
+    lastSyncSig = '';
     if (!uid || !db) return;
     state[uid] = 'pending';
     var firstSnap = true;
@@ -7068,7 +7488,7 @@ window.renderNotifs = function () {
           localStorage.setItem(overrideKey, String(setAt));
           localStorage.setItem(POINTS_KEY, String(cp));
         } catch (e) {}
-        lastPts = cp;
+        lastSyncSig = '';
         if (typeof updatePoints === 'function') updatePoints();
         if (typeof window.renderLeaderboard === 'function') window.renderLeaderboard();
         if (typeof window.renderCabinet === 'function' && $('cabinet') && $('cabinet').classList.contains('active')) window.renderCabinet();
@@ -7078,24 +7498,332 @@ window.renderNotifs = function () {
         }
       } else if (firstSnap && cp > getPoints()) {
         try { localStorage.setItem(POINTS_KEY, String(cp)); } catch (e) {}
-        lastPts = cp;
+        lastSyncSig = '';
         if (typeof updatePoints === 'function') updatePoints();
       }
       firstSnap = false;
       pushPoints();
     }, function () { state[uid] = 'done'; });
   }
-  function pushPoints() {
+  function pushPoints(force) {
     watchMyPoints();
     var u = window.kitobCoinCurrentUser, db = (typeof cloudDb !== 'undefined') ? cloudDb : null;
     if (!u || !db || state[u.uid] !== 'done') return;
-    var p = getPoints(); if (p === lastPts) return; lastPts = p;
+    var p = getPoints();
+    var trustEx = (typeof window.getMyVerifiedExchangeCount === 'function') ? window.getMyVerifiedExchangeCount() : 0;
+    var sc = getMySchoolSetting();
+    var ms = getMyMonthlyStats();
+    var sig = p + '|' + trustEx + '|' + sc + '|' + ms.monthKey + '|' + ms.monthlyExchanges;
+    if (!force && sig === lastSyncSig) return;
+    lastSyncSig = sig;
     var nick = u.displayName || 'Foydalanuvchi';
-    db.collection('users').doc(u.uid).set({ uid: u.uid, nickname: nick, nicknameLower: String(nick).toLowerCase(), points: p, updatedAt: Date.now() }, { merge: true }).catch(function () {});
+    var payload = {
+      uid: u.uid,
+      nickname: nick,
+      nicknameLower: String(nick).toLowerCase(),
+      points: p,
+      trustExchanges: trustEx,
+      school: sc,
+      monthKey: ms.monthKey,
+      monthlyExchanges: Number(ms.monthlyExchanges) || 0,
+      updatedAt: Date.now()
+    };
+    window.usersTrustMap[u.uid] = trustEx;
+    db.collection('users').doc(u.uid).set(payload, { merge: true }).catch(function () {});
   }
   window.syncLeaderboard = function () { if (origSync) origSync.apply(this, arguments); pushPoints(); };
-  setInterval(pushPoints, 30000);
-  setTimeout(pushPoints, 1800);
+  setInterval(function () { pushPoints(false); }, 30000);
+  setTimeout(function () { pushPoints(false); }, 1800);
+
+  /* ---------- QIDIRILAYOTGAN KITOBLAR (ISTAKLAR RO'YXATI) ---------- */
+  var WISH_KEY = 'kitobcoin_wishlists_v1';
+  var wishCache = [];
+  try { wishCache = JSON.parse(localStorage.getItem(WISH_KEY)) || []; } catch (e) {}
+  var normBook = function (s) {
+    return String(s || '').toLowerCase().replace(/[‘’'`".,!?:-]/g, '').replace(/\s+/g, ' ').trim();
+  };
+  var renderWishlist = function () {
+    var listEl = $('wishlistList');
+    if (!listEl) return;
+    var me = window.kitobCoinCurrentUser;
+    listEl.replaceChildren();
+    if (!wishCache.length) {
+      var em = document.createElement('div');
+      em.className = 'history-item';
+      em.textContent = 'Hozircha qidirilayotgan kitob yo‘q.';
+      listEl.append(em);
+      return;
+    }
+    wishCache.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); }).forEach(function (w) {
+      var row = document.createElement('div');
+      row.className = 'history-item';
+      row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap';
+      var left = document.createElement('div');
+      var t = document.createElement('b');
+      t.textContent = '🔎 ' + w.title + (w.author ? ' — ' + w.author : '');
+      var sub = document.createElement('small');
+      sub.style.cssText = 'display:block;color:var(--muted);margin-top:3px';
+      sub.textContent = (w.nick || 'Foydalanuvchi') + ' qidirmoqda';
+      left.append(t, sub);
+      var acts = document.createElement('div');
+      acts.style.cssText = 'display:flex;gap:8px';
+      if (me && w.uid === me.uid) {
+        var del = document.createElement('button');
+        del.type = 'button'; del.className = 'btn secondary danger';
+        del.style.cssText = 'padding:6px 12px;font-size:12px';
+        del.textContent = 'O‘chirish';
+        del.onclick = function () {
+          wishCache = wishCache.filter(function (x) { return x.id !== w.id; });
+          try { localStorage.setItem(WISH_KEY, JSON.stringify(wishCache)); } catch (e) {}
+          if (typeof cloudDb !== 'undefined' && cloudDb) cloudDb.collection('wishlists').doc(w.id).delete().catch(function () {});
+          renderWishlist();
+        };
+        acts.append(del);
+      } else if (w.uid && typeof window.startChatWith === 'function') {
+        var cb = document.createElement('button');
+        cb.type = 'button'; cb.className = 'btn secondary';
+        cb.style.cssText = 'padding:6px 12px;font-size:12px';
+        cb.textContent = '💬 Taklif qilish';
+        cb.onclick = function () { window.startChatWith(w.uid, w.nick || ''); };
+        acts.append(cb);
+      }
+      row.append(left, acts);
+      listEl.append(row);
+    });
+  };
+
+  window.checkWishlistMatches = function () {
+    var me = window.kitobCoinCurrentUser;
+    if (!me || typeof visibleBooks !== 'function') return;
+    var mine = wishCache.filter(function (w) { return w.uid === me.uid; });
+    if (!mine.length) return;
+    var books = visibleBooks().filter(function (b) { return b.ownerUid !== me.uid; });
+    var nKey = 'kitobcoin_wish_notified_' + me.uid;
+    var seen = {};
+    try { seen = JSON.parse(localStorage.getItem(nKey) || '{}') || {}; } catch (e) {}
+    var changed = false;
+    mine.forEach(function (w) {
+      var wt = normBook(w.title);
+      if (wt.length < 2) return;
+      books.forEach(function (b) {
+        var bt = normBook(b.title);
+        var pair = w.id + '_' + b.id;
+        if (!seen[pair] && (bt.indexOf(wt) >= 0 || wt.indexOf(bt) >= 0)) {
+          seen[pair] = Date.now();
+          changed = true;
+          if (typeof window.pushNotif === 'function') window.pushNotif('🔎 Qidirayotgan kitobingiz chiqdi: «' + b.title + '»', 'book');
+          if (typeof showToast === 'function') showToast('🔎 Istaklar ro‘yxatingizdagi kitob topildi: ' + b.title);
+        }
+      });
+    });
+    if (changed) { try { localStorage.setItem(nKey, JSON.stringify(seen)); } catch (e) {} }
+  };
+
+  function syncWishlists() {
+    if (typeof cloudDb !== 'undefined' && cloudDb) {
+      cloudDb.collection('wishlists').orderBy('at', 'desc').limit(100).onSnapshot(function (snap) {
+        wishCache = snap.docs.map(function (d) { return d.data(); });
+        try { localStorage.setItem(WISH_KEY, JSON.stringify(wishCache)); } catch (e) {}
+        renderWishlist();
+        window.checkWishlistMatches();
+      }, function () { renderWishlist(); });
+    } else renderWishlist();
+  }
+  syncWishlists();
+
+  var bTabs = $('booksViewTabs');
+  if (bTabs) bTabs.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-booktab]');
+    if (!b) return;
+    var tab = b.dataset.booktab;
+    bTabs.querySelectorAll('.ach-tab').forEach(function (x) { x.classList.toggle('on', x === b); });
+    if ($('catalogPane')) $('catalogPane').hidden = tab !== 'catalog';
+    if ($('wishlistPane')) $('wishlistPane').hidden = tab !== 'wishlist';
+    if (tab === 'wishlist') renderWishlist();
+  });
+
+  var wForm = $('wishlistForm');
+  if (wForm) wForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var me = window.kitobCoinCurrentUser;
+    if (!me) { if (window.openAuth) openAuth(); return; }
+    var title = String(($('wishTitle') && $('wishTitle').value) || '').trim();
+    var author = String(($('wishAuthor') && $('wishAuthor').value) || '').trim();
+    if (title.length < 2) return;
+    var item = {
+      id: 'w_' + Date.now().toString(36),
+      uid: me.uid,
+      nick: me.displayName || 'Foydalanuvchi',
+      title: title,
+      author: author,
+      at: Date.now()
+    };
+    if (typeof cloudDb !== 'undefined' && cloudDb) {
+      try { await cloudDb.collection('wishlists').doc(item.id).set(item); }
+      catch (err) { if (typeof showToast === 'function') showToast('❌ Saqlanmadi: ' + (err.code || err.message)); return; }
+    } else {
+      wishCache.unshift(item);
+      try { localStorage.setItem(WISH_KEY, JSON.stringify(wishCache)); } catch (er) {}
+    }
+    wForm.reset();
+    renderWishlist();
+    window.checkWishlistMatches();
+    if (typeof showToast === 'function') showToast('✅ Istaklar ro‘yxatiga qo‘shildi');
+  });
+
+  /* ---------- ISBN / NOM ORQALI TEZKOR TO'LDIRISH + SHTRIX-KOD / QR SKANER ---------- */
+  function mapBookCategory(subjects) {
+    var s = Array.isArray(subjects) ? subjects.join(' ').toLowerCase() : String(subjects || '').toLowerCase();
+    if (/sci-fi|science fiction|fantasy|fantastik/.test(s)) return 'Fantastika';
+    if (/textbook|education|mathematics|physics|chemistry|darslik|study/.test(s)) return 'Darslik';
+    if (/self-help|psychology|business|productivity|motivation|habit/.test(s)) return 'Shaxsiy rivojlanish';
+    if (/science|history|biography|popular science/.test(s)) return 'Ilmiy-ommabop';
+    if (/fiction|novel|literature|poetry|drama|roman/.test(s)) return 'Badiiy adabiyot';
+    return 'Boshqa';
+  }
+  function fillBookForm(item) {
+    if ($('bookTitle') && item.title) $('bookTitle').value = item.title.slice(0, 70);
+    if ($('bookAuthor') && item.author) $('bookAuthor').value = item.author.slice(0, 60);
+    if ($('bookCategory') && item.category) $('bookCategory').value = item.category;
+    if ($('bookDescription') && item.desc && !$('bookDescription').value) $('bookDescription').value = item.desc.slice(0, 260);
+    var resEl = $('lookupResults');
+    if (resEl) resEl.hidden = true;
+    if (typeof showToast === 'function') showToast('✅ Kitob ma’lumotlari to‘ldirildi');
+  }
+  async function lookupBook(raw) {
+    var q = String(raw || '').trim();
+    if (q.length < 2) { if (typeof showToast === 'function') showToast('ISBN yoki kitob nomini kiriting'); return; }
+    var resEl = $('lookupResults');
+    if (resEl) { resEl.hidden = false; resEl.innerHTML = '<small style="color:var(--muted)">Qidirilmoqda...</small>'; }
+    var cleanIsbn = q.replace(/[-\s]/g, '');
+    var items = [];
+    try {
+      var gbUrl = /^\d{10,13}$/.test(cleanIsbn)
+        ? ('https://www.googleapis.com/books/v1/volumes?q=isbn:' + encodeURIComponent(cleanIsbn))
+        : ('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(q) + '&maxResults=5');
+      var r1 = await fetch(gbUrl);
+      if (r1.ok) {
+        var d1 = await r1.json();
+        (d1.items || []).forEach(function (it) {
+          var v = it.volumeInfo || {};
+          if (!v.title) return;
+          items.push({
+            title: v.title,
+            author: (v.authors || []).join(', '),
+            category: mapBookCategory(v.categories),
+            desc: v.description || ''
+          });
+        });
+      }
+    } catch (e) {}
+    if (!items.length) {
+      try {
+        var olUrl = /^\d{10,13}$/.test(cleanIsbn)
+          ? ('https://openlibrary.org/search.json?isbn=' + encodeURIComponent(cleanIsbn) + '&limit=5')
+          : ('https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&limit=5');
+        var r2 = await fetch(olUrl);
+        if (r2.ok) {
+          var d2 = await r2.json();
+          (d2.docs || []).forEach(function (v) {
+            if (!v.title) return;
+            items.push({
+              title: v.title,
+              author: (v.author_name || []).join(', '),
+              category: mapBookCategory(v.subject),
+              desc: ''
+            });
+          });
+        }
+      } catch (e) {}
+    }
+    if (!resEl) return;
+    if (!items.length) {
+      resEl.innerHTML = '<small style="color:var(--muted)">Topilmadi. Ma’lumotni qo‘lda kiriting.</small>';
+      return;
+    }
+    if (/^\d{10,13}$/.test(cleanIsbn) && items.length === 1) {
+      fillBookForm(items[0]);
+      return;
+    }
+    resEl.replaceChildren();
+    items.slice(0, 4).forEach(function (it) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lookup-item';
+      var left = document.createElement('div');
+      var b = document.createElement('b'); b.textContent = it.title;
+      var sm = document.createElement('small'); sm.textContent = (it.author || 'Muallif ko‘rsatilmagan') + ' · ' + it.category;
+      left.append(b, sm);
+      var tag = document.createElement('span'); tag.textContent = 'Tanlash';
+      btn.append(left, tag);
+      btn.onclick = function () { fillBookForm(it); };
+      resEl.append(btn);
+    });
+  }
+
+  window.openBarcodeScanner = async function (mode, onDetected) {
+    if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (typeof showToast === 'function') showToast('Brauzer kamera skanerini qo‘llamaydi — kodni qo‘lda kiriting');
+      return;
+    }
+    var formats = mode === 'qr' ? ['qr_code'] : ['ean_13', 'ean_8', 'upc_a', 'code_128'];
+    var stream = null, rafId = 0, closed = false;
+    var ov = document.createElement('div'); ov.className = 'auth-overlay';
+    var box = document.createElement('section'); box.className = 'auth-box';
+    var closeBtn = document.createElement('button'); closeBtn.type = 'button'; closeBtn.className = 'auth-close'; closeBtn.textContent = '×';
+    var h = document.createElement('h2'); h.textContent = mode === 'qr' ? 'QR kodni skanerlang' : 'Shtrix-kodni tuting';
+    var vid = document.createElement('video'); vid.className = 'scan-video'; vid.setAttribute('playsinline', ''); vid.muted = true;
+    var cleanup = function () {
+      closed = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+      ov.remove();
+    };
+    closeBtn.onclick = cleanup;
+    ov.addEventListener('click', function (e) { if (e.target === ov) cleanup(); });
+    box.append(closeBtn, h, vid);
+    ov.append(box);
+    document.body.append(ov);
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      vid.srcObject = stream;
+      await vid.play();
+      var det = new window.BarcodeDetector({ formats: formats });
+      var tick = async function () {
+        if (closed) return;
+        try {
+          var codes = await det.detect(vid);
+          if (codes && codes.length && codes[0].rawValue) {
+            var val = codes[0].rawValue;
+            cleanup();
+            onDetected(val);
+            return;
+          }
+        } catch (e) {}
+        rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+    } catch (e) {
+      cleanup();
+      if (typeof showToast === 'function') showToast('Kameraga ruxsat berilmadi');
+    }
+  };
+
+  var lBtn = $('btnLookupSearch');
+  if (lBtn) lBtn.addEventListener('click', function () {
+    lookupBook($('lookupQuery') && $('lookupQuery').value);
+  });
+  var lInp = $('lookupQuery');
+  if (lInp) lInp.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); lookupBook(lInp.value); }
+  });
+  var lScan = $('btnLookupScan');
+  if (lScan) lScan.addEventListener('click', function () {
+    window.openBarcodeScanner('isbn', function (val) {
+      if ($('lookupQuery')) $('lookupQuery').value = val;
+      lookupBook(val);
+    });
+  });
 })();
 </script>
 
