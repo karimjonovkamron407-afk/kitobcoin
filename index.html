@@ -52,9 +52,9 @@
   --ok:#34d399;--warn:#fbbf24;--danger:#f87171;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;overflow-x:hidden;max-width:100%}
+html{scroll-behavior:smooth;overflow-x:clip;max-width:100%}
 body{
-  margin:0;color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh;min-height:100dvh;overflow-x:hidden;max-width:100%;
+  margin:0;color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh;min-height:100dvh;overflow-x:clip;max-width:100%;
   background:
     radial-gradient(ellipse 80% 50% at 10% -10%,#3b2a7a55 0%,transparent 55%),
     radial-gradient(ellipse 60% 40% at 90% 10%,#0e4a6e44 0%,transparent 50%),
@@ -938,6 +938,19 @@ html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3e
 .kc-quiz-done-badge{display:inline-flex;align-items:center;padding:5px 10px;border-radius:10px;font-size:12px;font-weight:700;color:var(--ok);background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35)}
 .kc-spin{animation:kcSpin 1s linear infinite}
 @keyframes kcSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@media(min-width:901px){
+  .sidebar{
+    position:fixed;left:0;top:0;bottom:0;
+    width:var(--sidebar);height:100vh;height:100dvh;
+    overflow-y:auto;overscroll-behavior:contain;
+    scrollbar-width:none;
+  }
+  .sidebar::-webkit-scrollbar{width:0}
+  .sidebar:hover{scrollbar-width:thin}
+  .sidebar:hover::-webkit-scrollbar{width:5px}
+  .sidebar:hover::-webkit-scrollbar-thumb{background:#7c5cff66;border-radius:6px}
+  .main-wrap{margin-left:var(--sidebar);width:calc(100% - var(--sidebar))}
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -9947,9 +9960,36 @@ window.renderNotifs = function () {
     return helpers ? helpers.normalizeOwnerLocation(raw) : raw;
   }
 
+  function matchUzRegion(rawRegion) {
+    var r = String(rawRegion || '').trim().toLowerCase();
+    if (!r) return '';
+    var list = (window.__kcHelpers && window.__kcHelpers.UZ_REGIONS) || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].toLowerCase() === r) return list[i];
+    }
+    if (r.includes('tashkent city') || r === 'tashkent' || r === 'toshkent' || r.includes('тошкент ш')) return 'Toshkent shahri';
+    if (r.includes('tashkent') || r.includes('toshkent')) return 'Toshkent viloyati';
+    if (r.includes('samarkand') || r.includes('samarqand')) return 'Samarqand viloyati';
+    if (r.includes('fergana') || r.includes('farg')) return 'Farg‘ona viloyati';
+    if (r.includes('andijan') || r.includes('andijon')) return 'Andijon viloyati';
+    if (r.includes('namangan')) return 'Namangan viloyati';
+    if (r.includes('bukhara') || r.includes('buxoro')) return 'Buxoro viloyati';
+    if (r.includes('khorezm') || r.includes('xorazm')) return 'Xorazm viloyati';
+    if (r.includes('kashkadarya') || r.includes('qashqadaryo')) return 'Qashqadaryo viloyati';
+    if (r.includes('surkhandarya') || r.includes('surxondaryo')) return 'Surxondaryo viloyati';
+    if (r.includes('navoi')) return 'Navoiy viloyati';
+    if (r.includes('jizzakh') || r.includes('jizzax')) return 'Jizzax viloyati';
+    if (r.includes('sirdary') || r.includes('syrdarya')) return 'Sirdaryo viloyati';
+    if (r.includes('karakalpak') || r.includes('qoraqalpo')) return 'Qoraqalpog‘iston Respublikasi';
+    return rawRegion;
+  }
+
   function fillInputs(prefix, loc) {
     if (!loc) return;
-    if ($(prefix + 'Region') && loc.region) $(prefix + 'Region').value = loc.region;
+    if ($(prefix + 'Region') && loc.region) {
+      var matched = matchUzRegion(loc.region);
+      if (matched) $(prefix + 'Region').value = matched;
+    }
     if ($(prefix + 'District') && loc.district) $(prefix + 'District').value = loc.district;
     if ($(prefix + 'City') && loc.city) $(prefix + 'City').value = loc.city;
     if ($(prefix + 'Mahalla') && loc.mahalla) $(prefix + 'Mahalla').value = (window.__kcHelpers ? window.__kcHelpers.cleanMahalla(loc.mahalla) : loc.mahalla);
@@ -9964,9 +10004,10 @@ window.renderNotifs = function () {
     var st = $(statusId);
     if (!navigator.geolocation) {
       if (st) st.textContent = '⚠️ Brauzeringizda GPS aniqlash mavjud emas.';
+      if (typeof showToast === 'function') showToast('⚠️ Brauzeringizda GPS aniqlash mavjud emas.');
       return;
     }
-    if (st) st.textContent = '⏳ GPS orqali manzil aniqlanmoqda...';
+    if (st) { st.style.color = 'var(--cyan)'; st.textContent = '⏳ GPS orqali manzil aniqlanmoqda...'; }
     navigator.geolocation.getCurrentPosition(async function (pos) {
       var lat = pos.coords.latitude, lng = pos.coords.longitude;
       if ($(prefix + 'Lat')) $(prefix + 'Lat').value = String(lat);
@@ -9975,23 +10016,34 @@ window.renderNotifs = function () {
         if (window.__kcHelpers && window.__kcHelpers.reverseGeocodeCoords) {
           var rev = await window.__kcHelpers.reverseGeocodeCoords(lat, lng);
           fillInputs(prefix, rev);
-          if (st) st.textContent = '✅ GPS aniqlandi: ' + (rev.formattedAddress || (lat.toFixed(4) + ', ' + lng.toFixed(4)));
+          if (st) { st.style.color = 'var(--ok)'; st.textContent = '✅ GPS aniqlandi: ' + (rev.formattedAddress || (lat.toFixed(4) + ', ' + lng.toFixed(4))); }
+          if (typeof showToast === 'function') showToast('✅ GPS manzil to‘ldirildi');
           return;
         }
       } catch (e) {}
-      if (st) st.textContent = '✅ GPS nuqta saqlandi (' + lat.toFixed(4) + ', ' + lng.toFixed(4) + ').';
-    }, function () {
-      if (st) st.textContent = '⚠️ GPS ruxsati berilmadi — maydonlarni qo‘lda kiriting.';
+      if (st) { st.style.color = 'var(--ok)'; st.textContent = '✅ GPS koordinata olindi (' + lat.toFixed(4) + ', ' + lng.toFixed(4) + '). Viloyat/tuman maydonlarini ham tekshiring.'; }
+      if (typeof showToast === 'function') showToast('✅ GPS koordinata saqlandi');
+    }, function (err) {
+      var msg = (err && err.code === 1)
+        ? '⚠️ GPS ruxsati berilmadi — «Xaritadan topish» tugmasi orqali belgilang.'
+        : '⚠️ GPS aniqlanmadi — «Xaritadan topish» tugmasidan foydalaning.';
+      if (st) { st.style.color = 'var(--warn)'; st.textContent = msg; }
+      if (typeof showToast === 'function') showToast(msg);
     }, { enableHighAccuracy: true, timeout: 10000 });
   }
 
-  async function resolveGeocode(prefix, statusId) {
+  async function resolveGeocode(prefix, statusId, force) {
     var loc = cleanLocFromInputs(prefix);
     var st = $(statusId);
-    if (!loc) return null;
-    if (typeof loc.lat === 'number' && typeof loc.lng === 'number') return loc;
+    if (!loc) {
+      if (force) {
+        if (st) { st.style.color = 'var(--warn)'; st.textContent = '⚠️ Avval viloyat, tuman yoki ko‘chani kiriting (yoki xaritadan tanlang).'; }
+      }
+      return null;
+    }
+    if (!force && typeof loc.lat === 'number' && typeof loc.lng === 'number') return loc;
     if (!window.__kcHelpers || !window.__kcHelpers.geocodeAddress) return loc;
-    if (st) st.textContent = '⏳ Xaritadan koordinata aniqlanmoqda...';
+    if (st) { st.style.color = 'var(--cyan)'; st.textContent = '⏳ Xaritadan koordinata aniqlanmoqda...'; }
     try {
       var geo = await window.__kcHelpers.geocodeAddress({
         region: loc.region, district: loc.district, city: loc.city,
@@ -10002,16 +10054,37 @@ window.renderNotifs = function () {
       loc.formattedAddress = geo.formattedAddress || '';
       loc.placeId = geo.placeId || '';
       fillInputs(prefix, loc);
-      if (st) st.textContent = '✅ Xarita nuqtasi topildi: ' + (loc.formattedAddress || (geo.lat.toFixed(4) + ', ' + geo.lng.toFixed(4)));
+      if (st) { st.style.color = 'var(--ok)'; st.textContent = '✅ Xarita nuqtasi topildi: ' + (loc.formattedAddress || (geo.lat.toFixed(4) + ', ' + geo.lng.toFixed(4))); }
+      if (force && typeof showToast === 'function') showToast('✅ Xarita nuqtasi topildi');
     } catch (err) {
-      if (st) st.textContent = 'ℹ️ Matn manzili saqlandi (xarita nuqtasi topilmadi).';
+      var errTxt = (err && err.message) ? err.message : 'Xarita nuqtasi topilmadi.';
+      if (st) { st.style.color = 'var(--muted)'; st.textContent = 'ℹ️ ' + errTxt + ' (Matn manzili saqlanadi)'; }
+      if (force && typeof showToast === 'function') showToast('ℹ️ ' + errTxt);
     }
     return loc;
   }
 
   if ($('btnRegLocGps')) $('btnRegLocGps').addEventListener('click', function () { runGpsFill('regLoc', 'regLocStatus'); });
   if ($('btnAddLocGps')) $('btnAddLocGps').addEventListener('click', function () { runGpsFill('bookLoc', 'addLocStatus'); });
-  if ($('btnAddLocGeocode')) $('btnAddLocGeocode').addEventListener('click', function () { resolveGeocode('bookLoc', 'addLocStatus'); });
+  if ($('btnAddLocGeocode')) $('btnAddLocGeocode').addEventListener('click', function () {
+    if (typeof window.openMapPicker === 'function') {
+      var cur = cleanLocFromInputs('bookLoc');
+      window.openMapPicker({
+        initialLoc: cur,
+        onSelect: function (picked) {
+          fillInputs('bookLoc', picked);
+          var st = $('addLocStatus');
+          if (st) {
+            st.style.color = 'var(--ok)';
+            st.textContent = '✅ Xaritadan tanlandi: ' + (picked.formattedAddress || (picked.lat.toFixed(4) + ', ' + picked.lng.toFixed(4)));
+          }
+          if (typeof showToast === 'function') showToast('✅ Joylashuv xaritadan belgilandi');
+        }
+      });
+    } else {
+      resolveGeocode('bookLoc', 'addLocStatus', true);
+    }
+  });
 
   window.prefillAddBookLocation = function () {
     var cur = cleanLocFromInputs('bookLoc');
@@ -10099,6 +10172,7 @@ window.renderNotifs = function () {
   }
 })();
 </script>
+<div id="mapPickerRoot"></div>
 <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
