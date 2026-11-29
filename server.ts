@@ -1,0 +1,452 @@
+import express from 'express';
+import type { Request, Response } from 'express';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
+import { GoogleGenAI, Type } from '@google/genai';
+
+dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const SOLUTION_ID = 'gmp_mcp_codeassist_v1_aistudio';
+const PORT = Number(process.env.PORT || 3000);
+
+function getMapsApiKey(): string {
+  return (
+    process.env.VITE_GOOGLE_MAPS_API_KEY ||
+    process.env.GOOGLE_MAPS_API_KEY ||
+    ''
+  ).trim();
+}
+
+function getGeminiClient(): GoogleGenAI | null {
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') return null;
+  return new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build',
+      },
+    },
+  });
+}
+
+interface AddressComponent {
+  longText?: string;
+  shortText?: string;
+  types?: string[];
+}
+
+interface GeocodeResult {
+  placeId?: string;
+  formattedAddress?: string;
+  location?: {
+    latitude?: number;
+    longitude?: number;
+  };
+  addressComponents?: AddressComponent[];
+}
+
+function extractUzParts(components: AddressComponent[] = []) {
+  let region = '';
+  let district = '';
+  let city = '';
+  let mahalla = '';
+  let street = '';
+
+  for (const c of components) {
+    const types = c.types || [];
+    const name = c.longText || c.shortText || '';
+    if (!name) continue;
+    if (types.includes('administrative_area_level_1') && !region) {
+      region = name;
+    } else if (types.includes('administrative_area_level_2') && !district) {
+      district = name;
+    } else if (types.includes('locality') && !city) {
+      city = name;
+    } else if (
+      (types.includes('sublocality') ||
+        types.includes('sublocality_level_1') ||
+        types.includes('neighborhood')) &&
+      !mahalla
+    ) {
+      mahalla = name;
+    } else if (types.includes('route') && !street) {
+      street = name;
+    }
+  }
+
+  return { region, district, city, mahalla, street };
+}
+
+function buildFallbackQuiz(
+  title: string,
+  author: string,
+  category: string,
+  description: string,
+  questionCount: number
+) {
+  const cleanDesc = (description || '').trim();
+  const basePool = [
+    {
+      question: `«${title}» kitobining muallifi kim?`,
+      options: [author || 'Noma’lum muallif', 'Alisher Navoiy', 'Erkin Vohidov', 'Chingiz Aytmatov'],
+      correctIndex: 0,
+      explanation: `Kitob muallifi: ${author || 'ko‘rsatilmagan'}.`,
+    },
+    {
+      question: `«${title}» asari qaysi toifa (janr)ga kiradi?`,
+      options: [category || 'Badiiy adabiyot', 'Fizika qo‘llanmasi', 'Huquq kodeksi', 'Kulinariya'],
+      correctIndex: 0,
+      explanation: `Ushbu kitob «${category || 'Badiiy adabiyot'}» toifasiga mansub.`,
+    },
+    {
+      question: `«${title}» asarini o‘qishda asosiy g‘oya nimaga qaratilgan?`,
+      options: [
+        cleanDesc
+          ? cleanDesc.slice(0, 90) + (cleanDesc.length > 90 ? '…' : '')
+          : 'Insoniy qadriyatlar, bilim va hayotiy tajribani boyitish',
+        'Faqat matematik formulalarni yodlash',
+        'Avtomobil ta’mirlash qoidalari',
+        'Sport musobaqalari jadvali',
+      ],
+      correctIndex: 0,
+      explanation: `Asarning asosiy mazmuni: ${cleanDesc || 'kitobning bosh mavzusi bilan bog‘liq'}.`,
+    },
+  ];
+
+  const questions = [];
+  for (let i = 0; i < questionCount; i++) {
+    const tpl = basePool[i % basePool.length];
+    const suffix = i >= basePool.length ? ` (${i + 1}-savol)` : '';
+    // Deduplicate options if needed
+    const seen = new Set<string>();
+    const opts = tpl.options.map((opt, idx) => {
+      let val = opt.trim() || `Variant ${idx + 1}`;
+      if (seen.has(val.toLowerCase())) {
+        val = `${val} (${idx + 1})`;
+      }
+      seen.add(val.toLowerCase());
+      return val;
+    });
+    questions.push({
+      id: `q_${i + 1}`,
+      question: `${tpl.question}${suffix}`,
+      options: opts,
+      correctIndex: tpl.correctIndex,
+      explanation: tpl.explanation,
+    });
+  }
+  return questions;
+}
+
+async function startServer() {
+  const app = express();
+  app.use(express.json({ limit: '1mb' }));
+
+  // Client maps configuration endpoint (never exposes GEMINI_API_KEY)
+  app.get('/api/maps/config', (_req: Request, res: Response) => {
+    res.json({ apiKey: getMapsApiKey() });
+  });
+
+  // Forward Geocoding via Google Maps Geocoding API v4 (server-side proxy to prevent CORS)
+  app.post('/api/maps/geocode', async (req: Request, res: Response) => {
+    const apiKey = getMapsApiKey();
+    if (!apiKey) {
+      return res.status(503).json({ error: 'Google Maps API kaliti sozlanmagan.' });
+    }
+
+    const body = (req.body || {}) as Record<string, unknown>;
+    const rawAddress = typeof body.address === 'string' ? body.address.trim() : '';
+    const region = typeof body.region === 'string' ? body.region.trim() : '';
+    const district = typeof body.district === 'string' ? body.district.trim() : '';
+    const city = typeof body.city === 'string' ? body.city.trim() : '';
+    const mahalla = typeof body.mahalla === 'string' ? body.mahalla.trim() : '';
+    const street = typeof body.street === 'string' ? body.street.trim() : '';
+    const school = typeof body.school === 'string' ? body.school.trim() : '';
+
+    const parts = rawAddress
+      ? [rawAddress]
+      : [school, street, mahalla, city, district, region].filter(Boolean);
+
+    if (!parts.length) {
+      return res.status(400).json({ error: 'Manzil maydonlari bo‘sh.' });
+    }
+
+    const queryText = parts.join(', ') + (parts.join(', ').toLowerCase().includes('zbekiston') ? '' : ', O\'zbekiston');
+    const url = `https://geocode.googleapis.com/v4/geocode/address/${encodeURIComponent(queryText)}?regionCode=uz&languageCode=uz`;
+
+    try {
+      const response = await fetch(url, {
+        headers: {
+          'X-Goog-Api-Key': apiKey,
+          'X-Goog-Maps-Solution-ID': SOLUTION_ID,
+          'X-Goog-FieldMask': 'results.placeId,results.location,results.formattedAddress',
+        },
+      });
+
+      const payload = (await response.json()) as {
+        results?: GeocodeResult[];
+        error?: { status?: string; message?: string; code?: number };
+      };
+
+      if (!response.ok) {
+        const statusStr = payload?.error?.status || '';
+        const isQuota = response.status === 429 || statusStr === 'RESOURCE_EXHAUSTED';
+        return res.status(response.status).json({
+          error: payload?.error?.message || 'Manzilni aniqlab bo‘lmadi.',
+          quotaExceeded: isQuota,
+          status: statusStr,
+        });
+      }
+
+      const first = payload.results?.[0];
+      if (!first || !first.location || typeof first.location.latitude !== 'number' || typeof first.location.longitude !== 'number') {
+        return res.status(404).json({ error: 'Ko‘rsatilgan manzil xaritadan topilmadi.' });
+      }
+
+      return res.json({
+        lat: first.location.latitude,
+        lng: first.location.longitude,
+        formattedAddress: first.formattedAddress || queryText,
+        placeId: first.placeId || '',
+      });
+    } catch (err) {
+      console.error('Geocode xatosi:', err);
+      return res.status(500).json({ error: 'Xarita xizmatiga ulanishda xatolik.' });
+    }
+  });
+
+  // Reverse Geocoding via Google Maps Geocoding API v4
+  app.post('/api/maps/reverse-geocode', async (req: Request, res: Response) => {
+    const apiKey = getMapsApiKey();
+    if (!apiKey) {
+      return res.status(503).json({ error: 'Google Maps API kaliti sozlanmagan.' });
+    }
+
+    const body = (req.body || {}) as { lat?: unknown; lng?: unknown };
+    const lat = Number(body.lat);
+    const lng = Number(body.lng);
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+      return res.status(400).json({ error: 'Koordinatalar noto‘g‘ri.' });
+    }
+
+    const url = `https://geocode.googleapis.com/v4/geocode/location?location.latitude=${encodeURIComponent(String(lat))}&location.longitude=${encodeURIComponent(String(lng))}&languageCode=uz`;
+
+    try {
+      const response = await fetch(url, {
+        headers: {
+          'X-Goog-Api-Key': apiKey,
+          'X-Goog-Maps-Solution-ID': SOLUTION_ID,
+          'X-Goog-FieldMask': 'results.placeId,results.location,results.formattedAddress,results.addressComponents',
+        },
+      });
+
+      const payload = (await response.json()) as {
+        results?: GeocodeResult[];
+        error?: { status?: string; message?: string };
+      };
+
+      if (!response.ok) {
+        const statusStr = payload?.error?.status || '';
+        const isQuota = response.status === 429 || statusStr === 'RESOURCE_EXHAUSTED';
+        return res.status(response.status).json({
+          error: payload?.error?.message || 'Joylashuv aniqlanmadi.',
+          quotaExceeded: isQuota,
+          status: statusStr,
+        });
+      }
+
+      const first = payload.results?.[0];
+      if (!first) {
+        return res.status(404).json({ error: 'Ushbu nuqta bo‘yicha manzil topilmadi.' });
+      }
+
+      const parts = extractUzParts(first.addressComponents || []);
+      return res.json({
+        lat,
+        lng,
+        formattedAddress: first.formattedAddress || '',
+        placeId: first.placeId || '',
+        ...parts,
+      });
+    } catch (err) {
+      console.error('Reverse geocode xatosi:', err);
+      return res.status(500).json({ error: 'Manzilni teskari aniqlashda xatolik.' });
+    }
+  });
+
+  // Automatic Quiz Generator: 1 question per 20 pages, 2 points per correct answer
+  app.post('/api/quiz', async (req: Request, res: Response) => {
+    const body = (req.body || {}) as {
+      title?: unknown;
+      author?: unknown;
+      category?: unknown;
+      description?: unknown;
+      pageCount?: unknown;
+    };
+
+    const title = typeof body.title === 'string' ? body.title.trim() : '';
+    const author = typeof body.author === 'string' ? body.author.trim() : '';
+    const category = typeof body.category === 'string' ? body.category.trim() : '';
+    const description = typeof body.description === 'string' ? body.description.trim() : '';
+    const rawPages = Number(body.pageCount);
+
+    if (!title) {
+      return res.status(400).json({ error: 'Kitob nomi ko‘rsatilmagan.' });
+    }
+
+    const pageCount = Number.isFinite(rawPages) && rawPages >= 1 ? Math.min(3000, Math.round(rawPages)) : 100;
+    const questionCount = Math.max(1, Math.min(50, Math.floor(pageCount / 20)));
+
+    const ai = getGeminiClient();
+    if (!ai) {
+      return res.json({
+        pageCount,
+        questionCount,
+        pointsPerCorrect: 2,
+        questions: buildFallbackQuiz(title, author, category, description, questionCount),
+      });
+    }
+
+    const prompt = [
+      `Sen o‘zbek tilidagi adabiyot va kitobxonlik bo‘yicha test tuzuvchi mutaxassissan.`,
+      `Quyidagi kitobni o‘qib tugatgan kitobxon bilimini tekshirish uchun aynan ${questionCount} ta mantiqiy, aniq va mazmunli test savolini O‘ZBEK TILIDA tuz:`,
+      `- Kitob nomi: "${title}"`,
+      `- Muallif: "${author || 'Noma’lum'}"`,
+      `- Toifa / janr: "${category || 'Badiiy adabiyot'}"`,
+      `- Sahifalar soni: ${pageCount} bet (har 20 bet uchun 1 ta savol = ${questionCount} ta savol)`,
+      description ? `- Qisqacha tavsif: "${description}"` : '',
+      ``,
+      `Talablar:`,
+      `1. Savollar soni ANIQ ${questionCount} ta bo‘lsin.`,
+      `2. Agar asar mashhur o‘zbek yoki jahon adabiyoti asari bo‘lsa (masalan, "O‘tkan kunlar", "Sariq devni minib", "Ikki eshik orasi" va h.k.), asar qahramonlari, syujet voqealari, g‘oyasi va muhim detallari haqida savollar tuz.`,
+      `3. Agar kitob kamroq tanilgan bo‘lsa, uning nomi, muallifi, janri va berilgan tavsifi mazmuni asosida savollar tuz — lekin hech qachon faktlarni uydirma.`,
+      `4. Har bir savolning 4 ta varianti bo‘lsin, faqat 1 tasi to‘g‘ri (correctIndex: 0..3).`,
+      `5. Har bir savol uchun qisqa va foydali "explanation" (izoh) yoz.`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    try {
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents: prompt,
+        config: {
+          temperature: 0.4,
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              questions: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    question: { type: Type.STRING },
+                    options: {
+                      type: Type.ARRAY,
+                      items: { type: Type.STRING },
+                    },
+                    correctIndex: { type: Type.INTEGER },
+                    explanation: { type: Type.STRING },
+                  },
+                  required: ['question', 'options', 'correctIndex', 'explanation'],
+                },
+              },
+            },
+            required: ['questions'],
+          },
+        },
+      });
+
+      const rawText = response.text || '';
+      const parsed = JSON.parse(rawText) as {
+        questions?: Array<{
+          question?: string;
+          options?: string[];
+          correctIndex?: number;
+          explanation?: string;
+        }>;
+      };
+
+      const valid = (parsed.questions || [])
+        .filter(
+          (q) =>
+            q &&
+            typeof q.question === 'string' &&
+            Array.isArray(q.options) &&
+            q.options.length >= 2
+        )
+        .slice(0, questionCount)
+        .map((q, idx) => {
+          const opts = (q.options || []).slice(0, 4).map((o) => String(o));
+          while (opts.length < 4) opts.push(`Variant ${opts.length + 1}`);
+          const cIdx =
+            typeof q.correctIndex === 'number' &&
+            q.correctIndex >= 0 &&
+            q.correctIndex < opts.length
+              ? Math.floor(q.correctIndex)
+              : 0;
+          return {
+            id: `q_${idx + 1}`,
+            question: String(q.question).trim(),
+            options: opts,
+            correctIndex: cIdx,
+            explanation: String(q.explanation || 'Asar mazmuniga ko‘ra to‘g‘ri javob.').trim(),
+          };
+        });
+
+      const finalQuestions =
+        valid.length >= questionCount
+          ? valid
+          : [
+              ...valid,
+              ...buildFallbackQuiz(title, author, category, description, questionCount - valid.length),
+            ];
+
+      return res.json({
+        pageCount,
+        questionCount,
+        pointsPerCorrect: 2,
+        questions: finalQuestions.slice(0, questionCount),
+      });
+    } catch (err) {
+      console.error('Quiz generation error:', err);
+      return res.json({
+        pageCount,
+        questionCount,
+        pointsPerCorrect: 2,
+        questions: buildFallbackQuiz(title, author, category, description, questionCount),
+      });
+    }
+  });
+
+  if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distDir = path.resolve(__dirname, 'dist');
+    app.use(express.static(distDir));
+    app.get('*', (_req: Request, res: Response) => {
+      res.sendFile(path.join(distDir, 'index.html'));
+    });
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`KitobCoin server running on http://0.0.0.0:${PORT}`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
+});
