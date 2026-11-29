@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { NearbyMapPane } from './NearbyMapPane';
 import { BookQuizModal, getQuizDoneMap } from './BookQuizModal';
+import { MapPickerModal, type MapPickerOptions } from './MapPickerModal';
 import { QuotaBanner } from './QuotaBanner';
 import {
   UZ_REGIONS,
@@ -16,6 +17,7 @@ import {
 declare global {
   interface Window {
     gm_authFailure?: () => void;
+    openMapPicker?: (opts: MapPickerOptions) => void;
     __kcHelpers?: {
       UZ_REGIONS: string[];
       cleanMahalla: typeof cleanMahalla;
@@ -79,6 +81,15 @@ if (quizMount) {
   createRoot(quizMount).render(
     <StrictMode>
       <BookQuizModal />
+    </StrictMode>
+  );
+}
+
+const pickerMount = document.getElementById('mapPickerRoot');
+if (pickerMount) {
+  createRoot(pickerMount).render(
+    <StrictMode>
+      <MapPickerModal />
     </StrictMode>
   );
 }

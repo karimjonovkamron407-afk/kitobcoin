@@ -15,8 +15,10 @@ export const QuotaBanner: React.FC = () => {
     <div
       role="status"
       style={{
-        position: 'sticky',
+        position: 'fixed',
         top: 0,
+        left: 0,
+        right: 0,
         zIndex: 9999,
         background: '#fffbeb',
         borderBottom: '1px solid #fde68a',
