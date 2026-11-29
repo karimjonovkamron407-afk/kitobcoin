@@ -1,0 +1,84 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { NearbyMapPane } from './NearbyMapPane';
+import { BookQuizModal, getQuizDoneMap } from './BookQuizModal';
+import { QuotaBanner } from './QuotaBanner';
+import {
+  UZ_REGIONS,
+  cleanMahalla,
+  formatLocationLine,
+  geocodeAddress,
+  hasRealLocation,
+  normalizeOwnerLocation,
+  reverseGeocodeCoords,
+} from './locationUtils';
+
+declare global {
+  interface Window {
+    gm_authFailure?: () => void;
+    __kcHelpers?: {
+      UZ_REGIONS: string[];
+      cleanMahalla: typeof cleanMahalla;
+      formatLocationLine: typeof formatLocationLine;
+      hasRealLocation: typeof hasRealLocation;
+      normalizeOwnerLocation: typeof normalizeOwnerLocation;
+      geocodeAddress: typeof geocodeAddress;
+      reverseGeocodeCoords: typeof reverseGeocodeCoords;
+      getQuizDoneMap: typeof getQuizDoneMap;
+    };
+  }
+}
+
+window.gm_authFailure = () => {
+  window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+};
+
+const origConsoleError = console.error.bind(console);
+console.error = (...args: unknown[]) => {
+  const joined = args.map((a) => String(a ?? '')).join(' ');
+  if (
+    joined.includes('OverQuotaMapError') ||
+    joined.includes('QuotaExceededError')
+  ) {
+    window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+  }
+  origConsoleError(...args);
+};
+
+window.__kcHelpers = {
+  UZ_REGIONS,
+  cleanMahalla,
+  formatLocationLine,
+  hasRealLocation,
+  normalizeOwnerLocation,
+  geocodeAddress,
+  reverseGeocodeCoords,
+  getQuizDoneMap,
+};
+
+const quotaMount = document.getElementById('quotaBannerMount');
+if (quotaMount) {
+  createRoot(quotaMount).render(
+    <StrictMode>
+      <QuotaBanner />
+    </StrictMode>
+  );
+}
+
+const nearbyMount = document.getElementById('nearbyMapRoot');
+if (nearbyMount) {
+  createRoot(nearbyMount).render(
+    <StrictMode>
+      <NearbyMapPane />
+    </StrictMode>
+  );
+}
+
+const quizMount = document.getElementById('quizModalRoot');
+if (quizMount) {
+  createRoot(quizMount).render(
+    <StrictMode>
+      <BookQuizModal />
+    </StrictMode>
+  );
+}
