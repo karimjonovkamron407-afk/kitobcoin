@@ -1,0 +1,315 @@
+import React, { useEffect, useState } from 'react';
+import {
+  APIProvider,
+  Map as GoogleMap,
+  AdvancedMarker,
+  Pin,
+  useMap,
+} from '@vis.gl/react-google-maps';
+import { MapPin, Navigation, Search, X } from 'lucide-react';
+import {
+  type OwnerLocation,
+  fetchMapsApiKey,
+  geocodeAddress,
+  reverseGeocodeCoords,
+} from './locationUtils';
+
+export interface MapPickerOptions {
+  initialLoc?: OwnerLocation | null;
+  onSelect: (loc: OwnerLocation) => void;
+}
+
+interface KcPickerWin {
+  openMapPicker?: (opts: MapPickerOptions) => void;
+}
+
+const PickerViewport: React.FC<{ center: { lat: number; lng: number } }> = ({ center }) => {
+  const map = useMap();
+  useEffect(() => {
+    if (!map) return;
+    map.panTo(center);
+  }, [map, center]);
+  return null;
+};
+
+export const MapPickerModal: React.FC = () => {
+  const kcWin = window as unknown as KcPickerWin;
+  const [opts, setOpts] = useState<MapPickerOptions | null>(null);
+  const [mapsKey, setMapsKey] = useState<string>('');
+  const [keyLoading, setKeyLoading] = useState<boolean>(true);
+
+  const [pinPos, setPinPos] = useState<{ lat: number; lng: number }>({
+    lat: 41.2995,
+    lng: 69.2401,
+  });
+  const [resolvedLoc, setResolvedLoc] = useState<OwnerLocation>({});
+  const [searchText, setSearchText] = useState<string>('');
+  const [busy, setBusy] = useState<boolean>(false);
+  const [statusMsg, setStatusMsg] = useState<string>(
+    'Xaritadan kerakli nuqtani bosing yoki manzilni qidiring.'
+  );
+
+  useEffect(() => {
+    let active = true;
+    fetchMapsApiKey().then((k) => {
+      if (active) {
+        setMapsKey(k);
+        setKeyLoading(false);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    kcWin.openMapPicker = (incoming: MapPickerOptions) => {
+      setOpts(incoming);
+      const init = incoming.initialLoc;
+      const startLat =
+        init && typeof init.lat === 'number' ? init.lat : 41.2995;
+      const startLng =
+        init && typeof init.lng === 'number' ? init.lng : 69.2401;
+      setPinPos({ lat: startLat, lng: startLng });
+      setResolvedLoc(init || {});
+      const preQuery = [init?.school, init?.street, init?.mahalla, init?.city, init?.district, init?.region]
+        .filter(Boolean)
+        .join(', ');
+      setSearchText(preQuery);
+      setStatusMsg(
+        preQuery
+          ? 'Qidiruv natijasini tekshiring yoki xaritadan aniq nuqtani bosing.'
+          : 'Xaritadan aniq joylashuvni bosing yoki yuqoridan qidiring.'
+      );
+    };
+    return () => {
+      delete kcWin.openMapPicker;
+    };
+  }, [kcWin]);
+
+  if (!opts) return null;
+
+  const close = () => setOpts(null);
+
+  const pickCoords = async (lat: number, lng: number) => {
+    setPinPos({ lat, lng });
+    setBusy(true);
+    setStatusMsg('⏳ Tanlangan nuqta manzili aniqlanmoqda...');
+    try {
+      const rev = await reverseGeocodeCoords(lat, lng);
+      const next: OwnerLocation = {
+        ...resolvedLoc,
+        region: rev.region || resolvedLoc.region || '',
+        district: rev.district || resolvedLoc.district || '',
+        city: rev.city || resolvedLoc.city || '',
+        mahalla: rev.mahalla || resolvedLoc.mahalla || '',
+        street: rev.street || resolvedLoc.street || '',
+        formattedAddress: rev.formattedAddress || '',
+        lat,
+        lng,
+      };
+      setResolvedLoc(next);
+      setStatusMsg(
+        '✅ Tanlandi: ' +
+          (rev.formattedAddress || `${lat.toFixed(5)}, ${lng.toFixed(5)}`)
+      );
+    } catch {
+      setResolvedLoc((prev) => ({ ...prev, lat, lng }));
+      setStatusMsg(`✅ Nuqta belgilandi: ${lat.toFixed(5)}, ${lng.toFixed(5)}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!searchText.trim()) return;
+    setBusy(true);
+    setStatusMsg('⏳ Manzil xaritadan qidirilmoqda...');
+    try {
+      const geo = await geocodeAddress({ address: searchText.trim() });
+      setPinPos({ lat: geo.lat, lng: geo.lng });
+      setResolvedLoc((prev) => ({
+        ...prev,
+        lat: geo.lat,
+        lng: geo.lng,
+        formattedAddress: geo.formattedAddress,
+        placeId: geo.placeId,
+      }));
+      setStatusMsg('✅ Topildi: ' + (geo.formattedAddress || searchText.trim()));
+      try {
+        const rev = await reverseGeocodeCoords(geo.lat, geo.lng);
+        setResolvedLoc((prev) => ({
+          ...prev,
+          region: rev.region || prev.region || '',
+          district: rev.district || prev.district || '',
+          city: rev.city || prev.city || '',
+          mahalla: rev.mahalla || prev.mahalla || '',
+          street: rev.street || prev.street || '',
+          lat: geo.lat,
+          lng: geo.lng,
+          formattedAddress: geo.formattedAddress || rev.formattedAddress,
+        }));
+      } catch {
+        // Keep forward geocode coordinates
+      }
+    } catch (err: unknown) {
+      setStatusMsg(
+        '⚠️ ' +
+          (err instanceof Error
+            ? err.message
+            : 'Manzil xaritadan topilmadi. Xarita ustidan qo‘lda bosing.')
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const useGpsHere = () => {
+    if (!navigator.geolocation) {
+      setStatusMsg('⚠️ Brauzeringizda GPS aniqlash mavjud emas.');
+      return;
+    }
+    setBusy(true);
+    setStatusMsg('⏳ GPS orqali joriy joylashuv olinmoqda...');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        pickCoords(pos.coords.latitude, pos.coords.longitude);
+      },
+      () => {
+        setBusy(false);
+        setStatusMsg('⚠️ GPS ruxsati berilmadi. Xaritadan qo‘lda tanlang.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  const confirm = () => {
+    opts.onSelect({
+      ...resolvedLoc,
+      lat: pinPos.lat,
+      lng: pinPos.lng,
+    });
+    close();
+  };
+
+  return (
+    <div
+      className="auth-overlay"
+      style={{ zIndex: 9600 }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <section
+        className="auth-box"
+        style={{ maxWidth: 680, width: '95vw', textAlign: 'left' }}
+      >
+        <button
+          className="auth-close"
+          type="button"
+          onClick={close}
+          aria-label="Yopish"
+        >
+          <X size={18} />
+        </button>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+          <MapPin size={20} style={{ color: 'var(--cyan)' }} />
+          <h2 style={{ margin: 0, fontSize: 18 }}>Xaritadan joylashuvni tanlash</h2>
+        </div>
+
+        <form onSubmit={handleSearch} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+          <div style={{ position: 'relative', flex: 1, minWidth: 200 }}>
+            <Search
+              size={15}
+              style={{
+                position: 'absolute',
+                left: 11,
+                top: '50%',
+                transform: 'translateY(-50%)',
+                color: 'var(--muted)',
+              }}
+            />
+            <input
+              type="text"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder="Manzil yoki maktab nomini yozing..."
+              style={{ width: '100%', paddingLeft: 32 }}
+            />
+          </div>
+          <button type="submit" className="btn secondary" disabled={busy}>
+            Qidirish
+          </button>
+          <button
+            type="button"
+            className="btn secondary"
+            onClick={useGpsHere}
+            disabled={busy}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+          >
+            <Navigation size={14} /> GPS
+          </button>
+        </form>
+
+        <div
+          style={{
+            height: 330,
+            borderRadius: 14,
+            overflow: 'hidden',
+            border: '1px solid var(--line)',
+            background: 'var(--panel)',
+          }}
+        >
+          {keyLoading ? (
+            <div className="kc-nearby-placeholder" style={{ height: 330 }}>
+              Google Xarita yuklanmoqda...
+            </div>
+          ) : !mapsKey ? (
+            <div className="kc-nearby-placeholder" style={{ height: 330 }}>
+              <MapPin size={30} style={{ color: 'var(--warn)', marginBottom: 8 }} />
+              <strong>Google Maps API kaliti sozlanmagan</strong>
+              <small>Maydonlarni qo‘lda to‘ldirib saqlashingiz mumkin.</small>
+            </div>
+          ) : (
+            <APIProvider apiKey={mapsKey} language="uz" region="UZ">
+              <GoogleMap
+                mapId="DEMO_MAP_ID"
+                internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
+                defaultCenter={pinPos}
+                defaultZoom={12}
+                gestureHandling="greedy"
+                style={{ width: '100%', height: '100%' }}
+                onClick={(ev) => {
+                  const latLng = ev.detail?.latLng;
+                  if (latLng) {
+                    pickCoords(latLng.lat, latLng.lng);
+                  }
+                }}
+              >
+                <PickerViewport center={pinPos} />
+                <AdvancedMarker position={pinPos} title="Tanlangan nuqta">
+                  <Pin background="#7c3aed" borderColor="#ffffff" glyphColor="#ffffff" />
+                </AdvancedMarker>
+              </GoogleMap>
+            </APIProvider>
+          )}
+        </div>
+
+        <p style={{ margin: '10px 0', fontSize: 12.5, color: 'var(--muted)' }}>
+          {statusMsg}
+        </p>
+
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+          <button type="button" className="btn secondary" onClick={close}>
+            Bekor qilish
+          </button>
+          <button type="button" className="btn primary" onClick={confirm} disabled={busy}>
+            ✅ Shu nuqtani saqlash
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+};
