@@ -95,8 +95,27 @@ export default async function handler(req, res) {
   }
 
   try {
-    const osm = await nominatimGeocode(queryText);
-    if (osm) return res.status(200).json(osm);
+    const tiers = rawAddress
+      ? [[rawAddress]]
+      : [
+          [school, street, mahalla, city, district, region],
+          [street, mahalla, city, district, region],
+          [mahalla, city, district, region],
+          [city, district, region],
+          [district, region],
+          [region],
+        ].map((arr) => arr.filter(Boolean));
+
+    const tried = new Set();
+    for (const tier of tiers) {
+      if (!tier.length) continue;
+      const raw = tier.join(', ');
+      const q = raw + (raw.toLowerCase().includes('zbekiston') ? '' : ", O'zbekiston");
+      if (tried.has(q)) continue;
+      tried.add(q);
+      const osm = await nominatimGeocode(q);
+      if (osm) return res.status(200).json(osm);
+    }
     return res.status(404).json({ error: 'Ko‘rsatilgan manzil xaritadan topilmadi.' });
   } catch {
     return res.status(500).json({ error: 'Xarita xizmatiga ulanishda xatolik.' });
