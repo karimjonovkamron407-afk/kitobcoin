@@ -13,6 +13,7 @@ import {
   geocodeAddress,
   reverseGeocodeCoords,
 } from './locationUtils';
+import { OsmFallbackMap } from './OsmFallbackMap';
 
 export interface MapPickerOptions {
   initialLoc?: OwnerLocation | null;
@@ -37,6 +38,7 @@ export const MapPickerModal: React.FC = () => {
   const [opts, setOpts] = useState<MapPickerOptions | null>(null);
   const [mapsKey, setMapsKey] = useState<string>('');
   const [keyLoading, setKeyLoading] = useState<boolean>(true);
+  const [gmpError, setGmpError] = useState<boolean>(false);
 
   const [pinPos, setPinPos] = useState<{ lat: number; lng: number }>({
     lat: 41.2995,
@@ -57,8 +59,13 @@ export const MapPickerModal: React.FC = () => {
         setKeyLoading(false);
       }
     });
+    const onGmpErr = () => {
+      if (active) setGmpError(true);
+    };
+    window.addEventListener('gmp-quota-exceeded', onGmpErr);
     return () => {
       active = false;
+      window.removeEventListener('gmp-quota-exceeded', onGmpErr);
     };
   }, []);
 
@@ -264,14 +271,25 @@ export const MapPickerModal: React.FC = () => {
         >
           {keyLoading ? (
             <div className="kc-nearby-placeholder" style={{ height: 330 }}>
-              Google Xarita yuklanmoqda...
+              Xarita yuklanmoqda...
             </div>
-          ) : !mapsKey ? (
-            <div className="kc-nearby-placeholder" style={{ height: 330 }}>
-              <MapPin size={30} style={{ color: 'var(--warn)', marginBottom: 8 }} />
-              <strong>Google Maps API kaliti sozlanmagan</strong>
-              <small>Maydonlarni qo‘lda to‘ldirib saqlashingiz mumkin.</small>
-            </div>
+          ) : !mapsKey || gmpError ? (
+            <OsmFallbackMap
+              center={pinPos}
+              zoom={12}
+              height={330}
+              markers={[
+                {
+                  id: 'picked-point',
+                  lat: pinPos.lat,
+                  lng: pinPos.lng,
+                  title: resolvedLoc.formattedAddress || 'Tanlangan nuqta',
+                  color: '#7c3aed',
+                  scale: 1.2,
+                },
+              ]}
+              onMapClick={(lat, lng) => pickCoords(lat, lng)}
+            />
           ) : (
             <APIProvider apiKey={mapsKey} language="uz" region="UZ">
               <GoogleMap

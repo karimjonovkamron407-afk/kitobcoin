@@ -172,31 +172,74 @@ export async function geocodeAddress(payload: {
   street?: string;
   school?: string;
 }): Promise<{ lat: number; lng: number; formattedAddress: string; placeId?: string }> {
-  const res = await fetch('/api/maps/geocode', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  const data = (await res.json()) as {
-    lat?: number;
-    lng?: number;
-    formattedAddress?: string;
-    placeId?: string;
-    error?: string;
-    quotaExceeded?: boolean;
-  };
-  if (res.status === 429 || data.quotaExceeded) {
-    window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+  const parts = payload.address?.trim()
+    ? [payload.address.trim()]
+    : [payload.school, payload.street, payload.mahalla, payload.city, payload.district, payload.region]
+        .map((s) => (s || '').trim())
+        .filter(Boolean);
+  const queryText =
+    parts.join(', ') +
+    (parts.join(', ').toLowerCase().includes('zbekiston') ? '' : ", O'zbekiston");
+
+  try {
+    const res = await fetch('/api/maps/geocode', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      lat?: number;
+      lng?: number;
+      formattedAddress?: string;
+      placeId?: string;
+      error?: string;
+      quotaExceeded?: boolean;
+    };
+    if (res.status === 429 || data.quotaExceeded) {
+      window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+    }
+    if (res.ok && typeof data.lat === 'number' && typeof data.lng === 'number') {
+      return {
+        lat: data.lat,
+        lng: data.lng,
+        formattedAddress: data.formattedAddress || '',
+        placeId: data.placeId,
+      };
+    }
+    if (res.status === 404 && data.error) {
+      throw new Error(data.error);
+    }
+  } catch (err) {
+    if (err instanceof Error && err.message.includes('topilmadi')) throw err;
   }
-  if (!res.ok || typeof data.lat !== 'number' || typeof data.lng !== 'number') {
-    throw new Error(data.error || 'Manzilni xaritadan aniqlab bo‘lmadi.');
+
+  // Client-side OpenStreetMap Nominatim fallback if /api/maps/geocode isn't reachable
+  if (!parts.length) {
+    throw new Error('Manzil maydonlari bo‘sh.');
   }
-  return {
-    lat: data.lat,
-    lng: data.lng,
-    formattedAddress: data.formattedAddress || '',
-    placeId: data.placeId,
-  };
+  const osmRes = await fetch(
+    `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=uz&accept-language=uz,ru,en&q=${encodeURIComponent(queryText)}`
+  );
+  if (osmRes.ok) {
+    const arr = (await osmRes.json().catch(() => [])) as Array<{
+      lat?: string;
+      lon?: string;
+      display_name?: string;
+      place_id?: number;
+    }>;
+    const first = Array.isArray(arr) ? arr[0] : null;
+    const lat = first ? Number(first.lat) : NaN;
+    const lng = first ? Number(first.lon) : NaN;
+    if (first && Number.isFinite(lat) && Number.isFinite(lng)) {
+      return {
+        lat,
+        lng,
+        formattedAddress: first.display_name || queryText,
+        placeId: first.place_id ? String(first.place_id) : '',
+      };
+    }
+  }
+  throw new Error('Manzilni xaritadan aniqlab bo‘lmadi.');
 }
 
 export async function reverseGeocodeCoords(
@@ -212,37 +255,68 @@ export async function reverseGeocodeCoords(
   mahalla?: string;
   street?: string;
 }> {
-  const res = await fetch('/api/maps/reverse-geocode', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ lat, lng }),
-  });
-  const data = (await res.json()) as {
-    lat?: number;
-    lng?: number;
-    formattedAddress?: string;
-    region?: string;
-    district?: string;
-    city?: string;
-    mahalla?: string;
-    street?: string;
-    error?: string;
-    quotaExceeded?: boolean;
-  };
-  if (res.status === 429 || data.quotaExceeded) {
-    window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+  try {
+    const res = await fetch('/api/maps/reverse-geocode', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lat, lng }),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      lat?: number;
+      lng?: number;
+      formattedAddress?: string;
+      region?: string;
+      district?: string;
+      city?: string;
+      mahalla?: string;
+      street?: string;
+      error?: string;
+      quotaExceeded?: boolean;
+    };
+    if (res.status === 429 || data.quotaExceeded) {
+      window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+    }
+    if (res.ok) {
+      return {
+        lat: data.lat ?? lat,
+        lng: data.lng ?? lng,
+        formattedAddress: data.formattedAddress || '',
+        region: data.region || '',
+        district: data.district || '',
+        city: data.city || '',
+        mahalla: cleanMahalla(data.mahalla || ''),
+        street: data.street || '',
+      };
+    }
+  } catch {
+    // Fall back to direct Nominatim below
   }
-  if (!res.ok) {
-    throw new Error(data.error || 'Manzil aniqlanmadi.');
+
+  const osmRes = await fetch(
+    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(String(lat))}&lon=${encodeURIComponent(String(lng))}&accept-language=uz,ru,en`
+  );
+  if (osmRes.ok) {
+    const data = (await osmRes.json().catch(() => null)) as {
+      display_name?: string;
+      address?: Record<string, string>;
+    } | null;
+    if (data) {
+      const a = data.address || {};
+      const region =
+        a.state ||
+        a.region ||
+        (a.city && a.city.toLowerCase().includes('toshkent') ? 'Toshkent shahri' : '');
+      return {
+        lat,
+        lng,
+        formattedAddress: data.display_name || '',
+        region,
+        district: a.city_district || a.county || a.district || '',
+        city: a.city || a.town || a.village || '',
+        mahalla: cleanMahalla(a.neighbourhood || a.suburb || a.quarter || a.residential || ''),
+        street: [a.road, a.house_number].filter(Boolean).join(', '),
+      };
+    }
   }
-  return {
-    lat: data.lat ?? lat,
-    lng: data.lng ?? lng,
-    formattedAddress: data.formattedAddress || '',
-    region: data.region || '',
-    district: data.district || '',
-    city: data.city || '',
-    mahalla: cleanMahalla(data.mahalla || ''),
-    street: data.street || '',
-  };
+  throw new Error('Manzil aniqlanmadi.');
 }

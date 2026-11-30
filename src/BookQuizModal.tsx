@@ -152,14 +152,6 @@ export const BookQuizModal: React.FC = () => {
       kcWin.syncLeaderboard?.();
       kcWin.updatePoints?.();
       kcWin.renderCabinet?.();
-    } else if (!alreadyRecord && uid) {
-      saveQuizDoneEntry(uid, meta.quizKey, {
-        score: 0,
-        total: questions.length,
-        points: 0,
-        at: Date.now(),
-      });
-      kcWin.renderCabinet?.();
     }
     setResult({ correct, total: questions.length, pointsAwarded: earned });
     setStep('result');
@@ -202,7 +194,7 @@ export const BookQuizModal: React.FC = () => {
               borderRadius: 10,
               border: '1px solid #f8717166',
               background: '#f8717118',
-              color: '#fca5a5',
+              color: 'var(--danger)',
               fontSize: 13,
             }}
           >

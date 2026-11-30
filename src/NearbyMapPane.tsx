@@ -28,6 +28,7 @@ import {
   haversineKm,
   reverseGeocodeCoords,
 } from './locationUtils';
+import { OsmFallbackMap } from './OsmFallbackMap';
 
 interface BookWithDistance {
   book: LegacyBook;
@@ -83,6 +84,7 @@ export const NearbyMapPane: React.FC = () => {
 
   const [mapsKey, setMapsKey] = useState<string>('');
   const [keyLoading, setKeyLoading] = useState(true);
+  const [gmpError, setGmpError] = useState(false);
 
   const syncFromWindow = useCallback(() => {
     if (typeof kcWin.visibleBooks === 'function') {
@@ -111,8 +113,13 @@ export const NearbyMapPane: React.FC = () => {
         setKeyLoading(false);
       }
     });
+    const onGmpErr = () => {
+      if (active) setGmpError(true);
+    };
+    window.addEventListener('gmp-quota-exceeded', onGmpErr);
     return () => {
       active = false;
+      window.removeEventListener('gmp-quota-exceeded', onGmpErr);
     };
   }, []);
 
@@ -157,12 +164,19 @@ export const NearbyMapPane: React.FC = () => {
         hasRealLocation(b.ownerLocation)
     );
 
+    const idHash = (s: string) => {
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+      return Math.abs(h);
+    };
+
     return candidates
-      .map((book, idx) => {
+      .map((book) => {
         const loc = book.ownerLocation!;
         const fallback = getRegionCoords(loc.region);
-        const jitterLat = ((idx % 5) - 2) * 0.002;
-        const jitterLng = (((idx * 3) % 5) - 2) * 0.002;
+        const h = idHash(book.id || book.title || 'bk');
+        const jitterLat = ((h % 5) - 2) * 0.002;
+        const jitterLng = ((Math.floor(h / 7) % 5) - 2) * 0.002;
         const lat = typeof loc.lat === 'number' ? loc.lat : fallback.lat + jitterLat;
         const lng = typeof loc.lng === 'number' ? loc.lng : fallback.lng + jitterLng;
         const distanceKm = haversineKm(userPos.lat, userPos.lng, lat, lng);
@@ -176,6 +190,22 @@ export const NearbyMapPane: React.FC = () => {
       })
       .sort((a, b) => a.distanceKm - b.distanceKm);
   }, [books, myUid, userPos]);
+
+  const osmMarkers = useMemo(
+    () =>
+      nearbyList.map((item, idx) => ({
+        id: item.book.id,
+        lat: item.lat,
+        lng: item.lng,
+        title: item.book.title,
+        ownerNick: item.book.ownerNick || 'Kitobxon',
+        distanceKm: item.distanceKm,
+        locText: item.locText,
+        color: selectedId === item.book.id ? '#f59e0b' : idx === 0 ? '#10b981' : '#7c3aed',
+        scale: idx === 0 || selectedId === item.book.id ? 1.2 : 1,
+      })),
+    [nearbyList, selectedId]
+  );
 
   const nearest = nearbyList[0] || null;
   const selectedItem = nearbyList.find((x) => x.book.id === selectedId) || null;
@@ -240,7 +270,7 @@ export const NearbyMapPane: React.FC = () => {
           <div>
             <h2 className="kc-nearby-title">
               <MapPin size={18} style={{ color: 'var(--cyan)' }} />
-              <span>Menga eng yaqin nuqta (Google Xarita)</span>
+              <span>Menga eng yaqin nuqta (Xarita)</span>
             </h2>
             <p className="kc-nearby-sub">
               Joriy nuqtangiz: <b>{posLabel}</b>
@@ -324,14 +354,20 @@ export const NearbyMapPane: React.FC = () => {
       <div className="kc-nearby-grid">
         <div className="kc-nearby-map-box">
           {keyLoading ? (
-            <div className="kc-nearby-placeholder">Google Xarita yuklanmoqda...</div>
-          ) : !mapsKey ? (
-            <div className="kc-nearby-placeholder">
-              <MapPin size={34} style={{ color: 'var(--warn)', marginBottom: 8 }} />
-              <strong>Google Maps kaliti ulanmoqda</strong>
-              <span style={{ fontSize: 13, color: 'var(--muted)', maxWidth: 340 }}>
-                O‘ng tomondagi masofa ro‘yxatidan joylashuvi kiritilgan eng yaqin kitobxoni tanlashingiz mumkin.
-              </span>
+            <div className="kc-nearby-placeholder">Xarita yuklanmoqda...</div>
+          ) : !mapsKey || gmpError ? (
+            <div style={{ width: '100%', height: '450px' }}>
+              <OsmFallbackMap
+                center={userPos}
+                zoom={11}
+                height={450}
+                userPos={userPos}
+                selectedMarkerId={selectedId}
+                markers={osmMarkers}
+                onMarkerClick={(id) => setSelectedId(id)}
+                onActionExchange={(id) => kcWin.openExchange?.(id)}
+                onActionDetail={(id) => kcWin.openBook?.(id)}
+              />
             </div>
           ) : (
             <div style={{ width: '100%', height: '450px' }}>
