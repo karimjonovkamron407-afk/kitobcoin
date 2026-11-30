@@ -11,6 +11,8 @@ import {
   type OwnerLocation,
   fetchMapsApiKey,
   geocodeAddress,
+  getBestGeoPosition,
+  getLocationCoords,
   reverseGeocodeCoords,
 } from './locationUtils';
 import { OsmFallbackMap } from './OsmFallbackMap';
@@ -73,11 +75,8 @@ export const MapPickerModal: React.FC = () => {
     kcWin.openMapPicker = (incoming: MapPickerOptions) => {
       setOpts(incoming);
       const init = incoming.initialLoc;
-      const startLat =
-        init && typeof init.lat === 'number' ? init.lat : 41.2995;
-      const startLng =
-        init && typeof init.lng === 'number' ? init.lng : 69.2401;
-      setPinPos({ lat: startLat, lng: startLng });
+      const startCoords = getLocationCoords(init);
+      setPinPos({ lat: startCoords.lat, lng: startCoords.lng });
       setResolvedLoc(init || {});
       const preQuery = [init?.school, init?.street, init?.mahalla, init?.city, init?.district, init?.region]
         .filter(Boolean)
@@ -172,23 +171,25 @@ export const MapPickerModal: React.FC = () => {
     }
   };
 
-  const useGpsHere = () => {
+  const useGpsHere = async () => {
     if (!navigator.geolocation) {
       setStatusMsg('⚠️ Brauzeringizda GPS aniqlash mavjud emas.');
       return;
     }
     setBusy(true);
     setStatusMsg('⏳ GPS orqali joriy joylashuv olinmoqda...');
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        pickCoords(pos.coords.latitude, pos.coords.longitude);
-      },
-      () => {
-        setBusy(false);
-        setStatusMsg('⚠️ GPS ruxsati berilmadi. Xaritadan qo‘lda tanlang.');
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
+    try {
+      const pos = await getBestGeoPosition();
+      await pickCoords(pos.coords.latitude, pos.coords.longitude);
+    } catch (err: unknown) {
+      const code = (err as { code?: number } | null)?.code;
+      setBusy(false);
+      setStatusMsg(
+        code === 1
+          ? '⚠️ GPS ruxsati berilmadi. Xaritadan qo‘lda tanlang.'
+          : '⚠️ GPS aniqlanmadi. Xarita ustidan qo‘lda bosing.'
+      );
+    }
   };
 
   const confirm = () => {

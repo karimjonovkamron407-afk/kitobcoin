@@ -57,17 +57,19 @@ function loadLeaflet(): Promise<LeafletLike> {
       document.head.appendChild(link);
     }
 
-    const injectScript = (src: string, fallbackSrc?: string) => {
+    const injectScript = (urls: string[], idx = 0) => {
+      const src = urls[idx];
       const script = document.createElement('script');
       script.src = src;
       script.async = true;
       script.onload = () => {
         if (window.L) resolve(window.L);
+        else if (idx + 1 < urls.length) injectScript(urls, idx + 1);
         else reject(new Error('Leaflet yuklanmadi'));
       };
       script.onerror = () => {
-        if (fallbackSrc) {
-          injectScript(fallbackSrc);
+        if (idx + 1 < urls.length) {
+          injectScript(urls, idx + 1);
         } else {
           leafletPromise = null;
           reject(new Error('Xarita kutubxonasi yuklanmadi'));
@@ -76,10 +78,11 @@ function loadLeaflet(): Promise<LeafletLike> {
       document.head.appendChild(script);
     };
 
-    injectScript(
+    injectScript([
       'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
-      'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
-    );
+      'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js',
+    ]);
   });
 
   return leafletPromise;
@@ -117,6 +120,18 @@ export const OsmFallbackMap: React.FC<OsmFallbackMapProps> = ({
 
   useEffect(() => {
     let active = true;
+    let ro: ResizeObserver | null = null;
+    const onResize = () => {
+      const m = mapRef.current;
+      const el = containerRef.current;
+      if (!m || !el || el.offsetWidth === 0 || el.offsetHeight === 0) return;
+      try {
+        m.invalidateSize({ animate: false });
+      } catch {
+        // ignore
+      }
+    };
+
     loadLeaflet()
       .then((L) => {
         if (!active || !containerRef.current || mapRef.current) return;
@@ -138,13 +153,14 @@ export const OsmFallbackMap: React.FC<OsmFallbackMapProps> = ({
         mapRef.current = map;
         layerRef.current = layer;
         setReady(true);
-        setTimeout(() => {
-          try {
-            map.invalidateSize();
-          } catch {
-            // ignore
-          }
-        }, 120);
+
+        if (typeof ResizeObserver !== 'undefined' && containerRef.current) {
+          ro = new ResizeObserver(() => onResize());
+          ro.observe(containerRef.current);
+        }
+        window.addEventListener('resize', onResize);
+        setTimeout(onResize, 120);
+        setTimeout(onResize, 360);
       })
       .catch((err) => {
         if (active) {
@@ -154,6 +170,14 @@ export const OsmFallbackMap: React.FC<OsmFallbackMapProps> = ({
 
     return () => {
       active = false;
+      window.removeEventListener('resize', onResize);
+      if (ro) {
+        try {
+          ro.disconnect();
+        } catch {
+          // ignore
+        }
+      }
       if (mapRef.current) {
         try {
           mapRef.current.remove();
@@ -170,6 +194,13 @@ export const OsmFallbackMap: React.FC<OsmFallbackMapProps> = ({
 
   useEffect(() => {
     if (!ready || !mapRef.current) return;
+    try {
+      if (containerRef.current && containerRef.current.offsetWidth > 0) {
+        mapRef.current.invalidateSize({ animate: false });
+      }
+    } catch {
+      // ignore
+    }
     const selected = markersRef.current.find((m) => m.id === selectedMarkerId);
     if (selected) {
       mapRef.current.setView([selected.lat, selected.lng], Math.max(mapRef.current.getZoom() || zoom, 14), {

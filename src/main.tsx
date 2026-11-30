@@ -6,10 +6,16 @@ import { MapPickerModal, type MapPickerOptions } from './MapPickerModal';
 import { QuotaBanner } from './QuotaBanner';
 import {
   UZ_REGIONS,
+  UZ_DISTRICTS,
   cleanMahalla,
   formatLocationLine,
   geocodeAddress,
+  getBestGeoPosition,
+  getDistrictsForRegion,
+  getLocationCoords,
   hasRealLocation,
+  matchUzDistrict,
+  matchUzRegion,
   normalizeOwnerLocation,
   reverseGeocodeCoords,
 } from './locationUtils';
@@ -20,12 +26,18 @@ declare global {
     openMapPicker?: (opts: MapPickerOptions) => void;
     __kcHelpers?: {
       UZ_REGIONS: string[];
+      UZ_DISTRICTS: Record<string, string[]>;
       cleanMahalla: typeof cleanMahalla;
       formatLocationLine: typeof formatLocationLine;
       hasRealLocation: typeof hasRealLocation;
       normalizeOwnerLocation: typeof normalizeOwnerLocation;
       geocodeAddress: typeof geocodeAddress;
       reverseGeocodeCoords: typeof reverseGeocodeCoords;
+      getBestGeoPosition: typeof getBestGeoPosition;
+      getDistrictsForRegion: typeof getDistrictsForRegion;
+      getLocationCoords: typeof getLocationCoords;
+      matchUzRegion: typeof matchUzRegion;
+      matchUzDistrict: typeof matchUzDistrict;
       getQuizDoneMap: typeof getQuizDoneMap;
     };
   }
@@ -49,14 +61,21 @@ console.error = (...args: unknown[]) => {
 
 window.__kcHelpers = {
   UZ_REGIONS,
+  UZ_DISTRICTS,
   cleanMahalla,
   formatLocationLine,
   hasRealLocation,
   normalizeOwnerLocation,
   geocodeAddress,
   reverseGeocodeCoords,
+  getBestGeoPosition,
+  getDistrictsForRegion,
+  getLocationCoords,
+  matchUzRegion,
+  matchUzDistrict,
   getQuizDoneMap,
 };
+window.dispatchEvent(new CustomEvent('kc-helpers-ready'));
 
 const quotaMount = document.getElementById('quotaBannerMount');
 if (quotaMount) {

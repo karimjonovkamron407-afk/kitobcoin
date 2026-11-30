@@ -23,10 +23,12 @@ import {
   fetchMapsApiKey,
   formatLocationLine,
   geocodeAddress,
-  getRegionCoords,
+  getBestGeoPosition,
+  getLocationCoords,
   hasRealLocation,
   haversineKm,
   reverseGeocodeCoords,
+  sameLocationText,
 } from './locationUtils';
 import { OsmFallbackMap } from './OsmFallbackMap';
 
@@ -124,20 +126,12 @@ export const NearbyMapPane: React.FC = () => {
   }, []);
 
   const defaultCenter = useMemo(() => {
-    if (
-      profileLoc &&
-      typeof profileLoc.lat === 'number' &&
-      typeof profileLoc.lng === 'number'
-    ) {
-      return { lat: profileLoc.lat, lng: profileLoc.lng };
-    }
-    if (profileLoc?.region) {
-      return getRegionCoords(profileLoc.region);
-    }
-    return { lat: 41.2995, lng: 69.2401 };
+    const c = getLocationCoords(profileLoc);
+    return { lat: c.lat, lng: c.lng };
   }, [profileLoc]);
 
   const [userPos, setUserPos] = useState<{ lat: number; lng: number }>(defaultCenter);
+  const [hasGpsFix, setHasGpsFix] = useState<boolean>(false);
   const [posLabel, setPosLabel] = useState<string>(() => {
     const line = formatLocationLine(profileLoc);
     return line || 'GPS yoki manzilingizni kiriting';
@@ -148,10 +142,12 @@ export const NearbyMapPane: React.FC = () => {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
-    setUserPos(defaultCenter);
+    if (!hasGpsFix) {
+      setUserPos(defaultCenter);
+    }
     const line = formatLocationLine(profileLoc);
-    if (line) setPosLabel(line);
-  }, [defaultCenter, profileLoc]);
+    if (line && !hasGpsFix) setPosLabel(line);
+  }, [defaultCenter, profileLoc, hasGpsFix]);
 
   // Only include books that actually have a real ownerLocation (no guessed Chilonzor fake addresses!)
   const nearbyList: BookWithDistance[] = useMemo(() => {
@@ -170,16 +166,38 @@ export const NearbyMapPane: React.FC = () => {
       return Math.abs(h);
     };
 
+    const userHasExact = hasGpsFix || (typeof profileLoc?.lat === 'number' && typeof profileLoc?.lng === 'number');
+    const seenCoordBuckets = new Map<string, number>();
+
     return candidates
       .map((book) => {
         const loc = book.ownerLocation!;
-        const fallback = getRegionCoords(loc.region);
-        const h = idHash(book.id || book.title || 'bk');
-        const jitterLat = ((h % 5) - 2) * 0.002;
-        const jitterLng = ((Math.floor(h / 7) % 5) - 2) * 0.002;
-        const lat = typeof loc.lat === 'number' ? loc.lat : fallback.lat + jitterLat;
-        const lng = typeof loc.lng === 'number' ? loc.lng : fallback.lng + jitterLng;
-        const distanceKm = haversineKm(userPos.lat, userPos.lng, lat, lng);
+        const resolved = getLocationCoords(loc);
+        const baseLat = resolved.lat;
+        const baseLng = resolved.lng;
+
+        // Calculate real distance BEFORE applying tiny visual pin offset
+        let distanceKm = haversineKm(userPos.lat, userPos.lng, baseLat, baseLng);
+        if (!hasGpsFix && sameLocationText(profileLoc, loc)) {
+          if (!userHasExact || resolved.precision !== 'gps' || distanceKm < 1.5) {
+            distanceKm = 0;
+          }
+        }
+
+        // Only spread overlapping pins slightly on map so multiple books at same place remain clickable
+        const bucketKey = `${baseLat.toFixed(4)},${baseLng.toFixed(4)}`;
+        const countInBucket = seenCoordBuckets.get(bucketKey) || 0;
+        seenCoordBuckets.set(bucketKey, countInBucket + 1);
+        let lat = baseLat;
+        let lng = baseLng;
+        if (countInBucket > 0) {
+          const h = idHash(book.id || book.title || 'bk');
+          const angle = ((h % 360) * Math.PI) / 180;
+          const radius = 0.00025 * Math.min(countInBucket, 6);
+          lat = baseLat + Math.sin(angle) * radius;
+          lng = baseLng + Math.cos(angle) * radius;
+        }
+
         return {
           book,
           lat,
@@ -189,7 +207,7 @@ export const NearbyMapPane: React.FC = () => {
         };
       })
       .sort((a, b) => a.distanceKm - b.distanceKm);
-  }, [books, myUid, userPos]);
+  }, [books, myUid, userPos, profileLoc, hasGpsFix]);
 
   const osmMarkers = useMemo(
     () =>
@@ -212,37 +230,37 @@ export const NearbyMapPane: React.FC = () => {
   const totalVisible = books.filter((b) => b.approved === true && !b.exchanged && (!myUid || b.ownerUid !== myUid)).length;
   const withoutLocationCount = Math.max(0, totalVisible - nearbyList.length);
 
-  const detectCurrentLocation = () => {
+  const detectCurrentLocation = async () => {
     setLocError('');
     if (!navigator.geolocation) {
       setLocError('Brauzeringizda GPS aniqlash mavjud emas.');
       return;
     }
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        setUserPos({ lat, lng });
-        try {
-          const rev = await reverseGeocodeCoords(lat, lng);
-          setPosLabel(
-            rev.formattedAddress || `GPS nuqta (${lat.toFixed(4)}, ${lng.toFixed(4)})`
-          );
-        } catch {
-          setPosLabel(`GPS nuqta (${lat.toFixed(4)}, ${lng.toFixed(4)})`);
-        } finally {
-          setLocating(false);
-        }
-      },
-      () => {
-        setLocating(false);
-        setLocError(
-          'GPS ruxsati berilmadi. Yuqoridagi maydonga manzilingizni yozib qidiring.'
+    try {
+      const pos = await getBestGeoPosition();
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+      setHasGpsFix(true);
+      setUserPos({ lat, lng });
+      try {
+        const rev = await reverseGeocodeCoords(lat, lng);
+        setPosLabel(
+          rev.formattedAddress || `GPS nuqta (${lat.toFixed(4)}, ${lng.toFixed(4)})`
         );
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
+      } catch {
+        setPosLabel(`GPS nuqta (${lat.toFixed(4)}, ${lng.toFixed(4)})`);
+      }
+    } catch (err: unknown) {
+      const code = (err as { code?: number } | null)?.code;
+      setLocError(
+        code === 1
+          ? 'GPS ruxsati berilmadi. Brauzer manzil satridan Joylashuv (Location) ruxsatini yoqing yoki manzilni yozib qidiring.'
+          : 'GPS hozircha ishlamadi. Yuqoridagi maydonga tuman/manzilni yozib qidiring.'
+      );
+    } finally {
+      setLocating(false);
+    }
   };
 
   const handleSearchAddress = async (e: React.FormEvent) => {
