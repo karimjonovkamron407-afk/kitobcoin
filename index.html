@@ -563,6 +563,17 @@ footer{text-align:center;color:#929ebd;padding:24px;border-top:1px solid #ffffff
 .chat-bubble .cm-meta{font-size:11px;color:var(--muted);margin-top:4px}
 .chat-user-item{padding:10px 12px;border-radius:12px;cursor:pointer;border:1px solid transparent;transition:background .15s,border-color .15s}
 .chat-user-item:hover,.chat-user-item.active{background:#7c5cff18;border-color:#7c5cff33}
+.chat-user-item.unread{background:rgba(245,158,11,.20)!important;border-color:#f59e0b!important;box-shadow:0 0 0 1px rgba(245,158,11,.35)}
+.chat-user-item.unread .chat-item-title{color:#fde68a}
+.chat-new-pill{display:inline-flex;align-items:center;padding:1px 7px;margin-left:6px;border-radius:999px;background:#f59e0b;color:#111827;font-size:10.5px;font-weight:800;vertical-align:middle}
+nav a.chat-unread{background:rgba(245,158,11,.22)!important;border:1px solid #f59e0b!important;color:#fde68a!important;box-shadow:0 0 14px rgba(245,158,11,.22)}
+.mobile-nav button.chat-unread{background:rgba(245,158,11,.24)!important;border:1px solid #f59e0b!important;color:#fde68a!important;position:relative}
+.chat-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:auto;border-radius:9px;background:#f59e0b;color:#111827;font-size:11px;font-weight:800}
+.chat-badge.mn{position:absolute;top:2px;right:8px;min-width:16px;height:16px;font-size:10px;margin:0}
+.fb-status-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:8px;font-size:11.5px;font-weight:700}
+.fb-status-pill.open{background:#f59e0b22;color:#fbbf24;border:1px solid #f59e0b44}
+.fb-status-pill.seen{background:#38bdf822;color:#38bdf8;border:1px solid #38bdf844}
+.fb-status-pill.done{background:#34d39922;color:#34d399;border:1px solid #34d39944}
 .premium-badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:linear-gradient(110deg,#7c5cff,#38bdf8);color:#fff;margin-left:6px;vertical-align:middle}
 .nav-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#f87171;color:#fff;font-size:11px;font-weight:800}
 .fav-btn{background:#ffffff10;border:1px solid #ffffff22;border-radius:10px;cursor:pointer;font-size:18px;line-height:1;padding:8px 10px;opacity:.95;transition:.15s}
@@ -872,6 +883,12 @@ html[data-theme="light"] .st-foot a:hover{color:#5b3fd6}
 html[data-theme="light"] .mobile-nav{background:#ffffffef;border-top:1px solid #7c5cff26}
 html[data-theme="light"] .mobile-nav button{color:#4b4470}
 html[data-theme="light"] .mobile-nav button.active{color:#4a2bd0;background:#7c5cff1c}
+html[data-theme="light"] nav a.chat-unread,html[data-theme="light"] .mobile-nav button.chat-unread{background:#fef3c7!important;border:1px solid #f59e0b!important;color:#92400e!important}
+html[data-theme="light"] .chat-user-item.unread{background:#fef3c7!important;border-color:#f59e0b!important}
+html[data-theme="light"] .chat-user-item.unread .chat-item-title{color:#92400e}
+html[data-theme="light"] .fb-status-pill.open{background:#fef3c7;color:#92400e;border-color:#f59e0b66}
+html[data-theme="light"] .fb-status-pill.seen{background:#e0f2fe;color:#0369a1;border-color:#38bdf866}
+html[data-theme="light"] .fb-status-pill.done{background:#dcfce7;color:#047857;border-color:#34d39966}
 html[data-theme="light"] ::-webkit-scrollbar-thumb{background:#7c5cff33}
 html[data-theme="light"] .brand,html[data-theme="light"] h1,html[data-theme="light"] h2,html[data-theme="light"] h3{color:var(--text)}
 html[data-theme="light"] .brand span,html[data-theme="light"] .hero h1 span,html[data-theme="light"] .page-title h1 span{background:linear-gradient(110deg,#5b3fd6,#7c3aed);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -965,7 +982,7 @@ html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3e
 <a class="active" data-page="home">🏠 Bosh sahifa</a>
 <a data-page="books">📚 Kitoblar</a>
 <a data-page="add">➕ Kitob joylash</a>
-<a data-page="chat" id="navChat" hidden>💬 Chat</a>
+<a data-page="chat" id="navChat" hidden><span>💬 Chat</span><span id="chatUnreadBadge" class="chat-badge" hidden>0</span></a>
 <a data-page="cabinet" id="navCabinet" hidden>👤 Kabinet</a>
 <a data-page="achievements">🎖 Yutuqlar</a>
 <a data-page="rating">⭐ Reyting</a>
@@ -1430,6 +1447,7 @@ html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3e
     <button type="button" class="ach-tab on" data-admtab="books">📚 Kitoblar</button>
     <button type="button" class="ach-tab" data-admtab="exchanges">🔄 Almashuvlar</button>
     <button type="button" class="ach-tab" data-admtab="reports">⚠️ Shikoyatlar</button>
+    <button type="button" class="ach-tab" data-admtab="feedback" hidden>📝 Fikrlar</button>
     <button type="button" class="ach-tab" data-admtab="coins" hidden>🪙 Coinlar</button>
     <button type="button" class="ach-tab" data-admtab="users" hidden>👥 Foydalanuvchilar</button>
     <button type="button" class="ach-tab" data-admtab="extra" hidden>🛡 Adminlar</button>
@@ -1480,6 +1498,9 @@ html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3e
     </form>
     <div id="adminList" class="history"></div>
   </div>
+  <div id="admPaneFeedback" hidden>
+    <div id="adminFeedbackList" class="history"></div>
+  </div>
 </section>
 <article class="card">
   <div class="cab-user">
@@ -1524,7 +1545,36 @@ html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3e
 <h2 class="subheading">Almashuvlarim</h2>
 <div id="myExchanges" class="history" style="margin-bottom:18px"></div>
 <h2 class="subheading">Mening kitoblarim</h2>
-<div id="myBooks" class="history" style="margin-bottom:26px"></div>
+<div id="myBooks" class="history" style="margin-bottom:22px"></div>
+<article class="card" id="cabFeedbackCard" style="margin-bottom:24px">
+  <h2 class="subheading" style="margin:0 0 6px;font-size:19px">💬 Sayt bo‘yicha fikr, taklif va noroziliklar</h2>
+  <p style="margin:0 0 12px;font-size:13px;color:var(--muted)">Saytdagi kamchiliklar, xatolar, takliflar yoki noroziliklaringizni adminlarga yozib qoldiring.</p>
+  <form id="cabFeedbackForm" style="display:grid;gap:10px">
+    <label>Murojaat turi
+      <select id="fbCategory" required>
+        <option value="">Tanlang</option>
+        <option value="kamchilik">Sayt kamchiligi / xato</option>
+        <option value="taklif">Taklif / yangi g‘oya</option>
+        <option value="norozilik">Norozilik / shikoyat</option>
+        <option value="boshqa">Boshqa murojaat</option>
+      </select>
+    </label>
+    <label>Mavzu
+      <input id="fbSubject" type="text" placeholder="Qisqacha sarlavha" maxlength="80" required>
+    </label>
+    <label>Xabaringiz
+      <textarea id="fbMessage" rows="3" placeholder="Kamchilik, taklif yoki noroziligingizni batafsil yozing..." maxlength="800" required></textarea>
+    </label>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <small id="fbStatus" style="color:var(--muted)"></small>
+      <button type="submit" class="btn primary" id="fbSubmitBtn">📨 Adminlarga yuborish</button>
+    </div>
+  </form>
+  <div id="myFeedbackWrap" style="margin-top:16px">
+    <strong style="display:block;font-size:13.5px;margin-bottom:8px">Mening yuborgan murojaatlarim</strong>
+    <div id="myFeedbackList" class="history"></div>
+  </div>
+</article>
 <div class="actions" style="justify-content:center">
   <button class="btn secondary" data-go="donate">🪙 Coinlar</button>
   <button class="btn secondary" data-go="rating">⭐ Reyting</button>
@@ -1743,7 +1793,7 @@ html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3e
   <button type="button" class="active" data-page="home"><span class="mn-ic">🏠</span><span>Bosh sahifa</span></button>
   <button type="button" data-page="books"><span class="mn-ic">📚</span><span>Kitoblar</span></button>
   <button type="button" data-page="add"><span class="mn-ic">➕</span><span>Joylash</span></button>
-  <button type="button" data-page="chat"><span class="mn-ic">💬</span><span>Chat</span></button>
+  <button type="button" data-page="chat" id="mobileNavChat"><span class="mn-ic">💬</span><span>Chat</span><span id="mobileChatBadge" class="chat-badge mn" hidden>0</span></button>
   <button type="button" data-page="cabinet"><span class="mn-ic">👤</span><span>Kabinet</span></button>
 </nav>
 </div><!-- .main-wrap -->
@@ -3702,6 +3752,7 @@ setTimeout(observeReveals, 100);
       books: !!(window.canAdminBooks && window.canAdminBooks()),
       exchanges: !!(window.canAdminExchanges && window.canAdminExchanges()),
       reports: !!(window.canAdminModerate && window.canAdminModerate()),
+      feedback: !!(window.canAdminModerate && window.canAdminModerate()),
       coins: !!((window.canAdminApproveCoins && window.canAdminApproveCoins()) || (window.canAdminCoins && window.canAdminCoins())),
       users: !!(window.canAdminUsers && window.canAdminUsers()),
       extra: !!(window.isOwner && window.isOwner()) || !!(window.canAdminViewAdmins && window.canAdminViewAdmins())
@@ -3716,6 +3767,7 @@ setTimeout(observeReveals, 100);
       books: $("admPaneBooks"),
       exchanges: $("admPaneEx"),
       reports: $("admPaneMod"),
+      feedback: $("admPaneFeedback"),
       coins: $("admPaneCoins"),
       users: $("admPaneUsers"),
       extra: $("admPaneExtra")
@@ -3725,6 +3777,7 @@ setTimeout(observeReveals, 100);
       btn.classList.toggle("on", btn.dataset.admtab === _admTab);
     });
     if (_admTab === "users" && allowed.users) loadAdminUsers();
+    if (_admTab === "feedback" && allowed.feedback && typeof window.syncFeedbacks === "function") window.syncFeedbacks(true);
     if (_admTab === "extra" && allowed.extra && Date.now() - lastAdminLoad > 10000) {
       lastAdminLoad = Date.now();
       loadAdmins().then(renderAdminPanel);
@@ -3768,6 +3821,8 @@ setTimeout(observeReveals, 100);
     if (exTab) exTab.hidden = !canEx;
     const repTab = document.querySelector('#admTabs [data-admtab="reports"]');
     if (repTab) repTab.hidden = !canMod;
+    const fbTab = document.querySelector('#admTabs [data-admtab="feedback"]');
+    if (fbTab) fbTab.hidden = !canMod;
     const coinTab = document.querySelector('#admTabs [data-admtab="coins"]');
     if (coinTab) coinTab.hidden = !(canApproveCoins || canCoins);
     const usersTab = document.querySelector('#admTabs [data-admtab="users"]');
@@ -3777,6 +3832,7 @@ setTimeout(observeReveals, 100);
     window.setAdminTab(_admTab);
     if (typeof window.refreshBookSync === "function") window.refreshBookSync();
     if (window.renderAdminQueues) window.renderAdminQueues();
+    if (canMod && typeof window.syncFeedbacks === "function") window.syncFeedbacks(false);
     if (window.syncExchanges) window.syncExchanges();
     $("adminForm").hidden = !owner;
     const grantForm = $("grantCoinForm");
@@ -4562,6 +4618,7 @@ setTimeout(observeReveals, 100);
     if (typeof applyExchangeGrants === "function") applyExchangeGrants();
     if (typeof renderMyExchanges === "function") renderMyExchanges();
     if (typeof window.renderReferralCard === "function") window.renderReferralCard();
+    if (typeof window.renderMyFeedbacks === "function") window.renderMyFeedbacks();
     const allBooksList = getBooks();
     const booksById = new Map(allBooksList.map(bk => [bk.id, bk]));
     const quizMap = (window.__kcHelpers && window.__kcHelpers.getQuizDoneMap) ? window.__kcHelpers.getQuizDoneMap(user.uid) : {};
@@ -6283,6 +6340,33 @@ service cloud.firestore {
             && request.resource.data.referrerUid == resource.data.referrerUid);
       allow delete: if isOwner() || (signedIn() && request.auth.uid == uid);
     }
+
+    // ---------- Bildirishnomalar (mute / ban / admin javobi) ----------
+    match /notifications/{id} {
+      allow get, list: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if isOwner()
+        || adminPerm('canModerate', true)
+        || adminPerm('canApproveBooks', true)
+        || adminPerm('canApproveExchanges', true)
+        || adminPerm('canApproveCoins', true)
+        || (signedIn() && request.resource.data.uid == request.auth.uid);
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'readAt']);
+      allow delete: if isOwner() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // ---------- Fikr, taklif va noroziliklar (Feedback) ----------
+    match /feedbacks/{id} {
+      allow get, list: if adminPerm('canModerate', true)
+        || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'open'
+        && !restrictedUntil('ban');
+      allow update: if adminPerm('canModerate', true);
+      allow delete: if isOwner() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
   }
 }`;
 
@@ -6724,11 +6808,21 @@ service cloud.firestore {
     const inTitle = document.createElement("input"); inTitle.required = true; inTitle.maxLength = 80; inTitle.value = b.title || "";
     const inAuthor = document.createElement("input"); inAuthor.required = true; inAuthor.maxLength = 80; inAuthor.value = b.author || "";
     const inCond = document.createElement("select");
-    ["Yangi", "Yaxshi", "O‘qilgan, lekin soz"].forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v; inCond.append(o); });
-    inCond.value = b.condition || "Yaxshi";
+    [{ v: "", t: "Tanlang" }, "Yangi", "Yaxshi", "O‘qilgan, lekin soz"].forEach(v => {
+      const o = document.createElement("option");
+      o.value = typeof v === "string" ? v : v.v;
+      o.textContent = typeof v === "string" ? v : v.t;
+      inCond.append(o);
+    });
+    inCond.value = b.condition || "";
     const inCat = document.createElement("select");
-    ["Badiiy adabiyot", "Fantastika", "Ilmiy-ommabop", "Darslik", "Shaxsiy rivojlanish", "Boshqa"].forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v; inCat.append(o); });
-    inCat.value = b.category || "Badiiy adabiyot";
+    [{ v: "", t: "Tanlang" }, "Badiiy adabiyot", "Fantastika", "Ilmiy-ommabop", "Darslik", "Shaxsiy rivojlanish", "Boshqa"].forEach(v => {
+      const o = document.createElement("option");
+      o.value = typeof v === "string" ? v : v.v;
+      o.textContent = typeof v === "string" ? v : v.t;
+      inCat.append(o);
+    });
+    inCat.value = b.category || "";
     const inExMode = document.createElement("select");
     [
       { v: "both", t: "Kitob yoki Coin" },
@@ -6888,7 +6982,7 @@ service cloud.firestore {
     }
   };
 
-  window.updateAdminTabCounts = function (booksCount, exCount, repCount, coinsCount, usersCount) {
+  window.updateAdminTabCounts = function (booksCount, exCount, repCount, coinsCount, usersCount, fbCount) {
     const canB = isAdmBooks(), canE = isAdmEx();
     const canM = !!(window.canAdminModerate && window.canAdminModerate());
     const canAC = !!((window.canAdminApproveCoins && window.canAdminApproveCoins()) || (window.canAdminCoins && window.canAdminCoins()));
@@ -6896,21 +6990,25 @@ service cloud.firestore {
     const tabBooks = document.querySelector('#admTabs [data-admtab="books"]');
     const tabEx = document.querySelector('#admTabs [data-admtab="exchanges"]');
     const tabRep = document.querySelector('#admTabs [data-admtab="reports"]');
+    const tabFb = document.querySelector('#admTabs [data-admtab="feedback"]');
     const tabCoins = document.querySelector('#admTabs [data-admtab="coins"]');
     const tabUsers = document.querySelector('#admTabs [data-admtab="users"]');
     if (tabBooks && typeof booksCount === "number" && canB) tabBooks.textContent = "📚 Kitoblar" + (booksCount ? " (" + booksCount + ")" : "");
     if (tabEx && typeof exCount === "number" && canE) tabEx.textContent = "🔄 Almashuvlar" + (exCount ? " (" + exCount + ")" : "");
     if (tabRep && typeof repCount === "number" && canM) tabRep.textContent = "⚠️ Shikoyatlar" + (repCount ? " (" + repCount + ")" : "");
+    if (tabFb && typeof fbCount === "number" && canM) tabFb.textContent = "📝 Fikrlar" + (fbCount ? " (" + fbCount + ")" : "");
     if (tabCoins && typeof coinsCount === "number" && canAC) tabCoins.textContent = "🪙 Coinlar" + (coinsCount ? " (" + coinsCount + ")" : "");
     if (tabUsers && typeof usersCount === "number" && canU) tabUsers.textContent = "👥 Foydalanuvchilar" + (usersCount ? " (" + usersCount + ")" : "");
     const navCab = document.getElementById("navCabinet");
     if (navCab && isAdm()) {
       if (typeof coinsCount === "number") navCab.dataset.cc = canAC ? String(coinsCount) : "0";
+      if (typeof fbCount === "number") navCab.dataset.fc = canM ? String(fbCount) : "0";
       const b = canB ? Number(navCab.dataset.bc || 0) : 0;
       const ex = canE ? Number(navCab.dataset.ec || 0) : 0;
       const rp = canM ? Number(navCab.dataset.rc || 0) : 0;
+      const fc = canM ? Number(navCab.dataset.fc || 0) : 0;
       const cc = canAC ? Number(navCab.dataset.cc || 0) : 0;
-      const tot = b + ex + rp + cc;
+      const tot = b + ex + rp + fc + cc;
       navCab.textContent = "👤 Kabinet" + (tot > 0 ? " (" + tot + ")" : "");
     }
   };
@@ -7689,8 +7787,58 @@ service cloud.firestore {
   window.__chatMsgs = [];
   let unsubMessages = null;   // Firestore listener
   let unsubChats = null;
+  let listenedChatUid = null;
   let lastSentAt = 0;
-  let chatListCache = [];     // [{peerUid, peerNick, lastText, lastAt}]
+  let chatListCache = [];     // [{peerUid, peerNick, lastText, lastAt, lastFrom, myReadAt}]
+
+  function chatReadKey(uid) { return "kitobcoin_chat_read_v1_" + uid; }
+  function getLocalReadMap(uid) {
+    return uid ? readJSON(chatReadKey(uid), {}) : {};
+  }
+  function setLocalReadAt(uid, peerUid, atMs) {
+    if (!uid || !peerUid) return;
+    const map = getLocalReadMap(uid);
+    const val = Math.max(Number(map[peerUid] || 0), Number(atMs || Date.now()));
+    map[peerUid] = val;
+    try { localStorage.setItem(chatReadKey(uid), JSON.stringify(map)); } catch (e) {}
+  }
+  function isThreadUnread(row, user) {
+    if (!row || !user || !row.lastAt || !row.lastFrom || row.lastFrom === user.uid) return false;
+    const localMap = getLocalReadMap(user.uid);
+    const seenAt = Math.max(Number(row.myReadAt || 0), Number(localMap[row.peerUid] || 0));
+    return Number(row.lastAt) > seenAt;
+  }
+  function updateChatUnreadIndicators() {
+    const user = window.kitobCoinCurrentUser;
+    const unreadCount = user ? chatListCache.filter(r => isThreadUnread(r, user)).length : 0;
+    const navChat = $("navChat");
+    const mobChat = $("mobileNavChat");
+    const navBadge = $("chatUnreadBadge");
+    const mobBadge = $("mobileChatBadge");
+    if (navChat) navChat.classList.toggle("chat-unread", unreadCount > 0);
+    if (mobChat) mobChat.classList.toggle("chat-unread", unreadCount > 0);
+    if (navBadge) {
+      navBadge.hidden = unreadCount === 0;
+      navBadge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+    }
+    if (mobBadge) {
+      mobBadge.hidden = unreadCount === 0;
+      mobBadge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+    }
+  }
+  function markThreadRead(peerUid, atMs) {
+    const user = window.kitobCoinCurrentUser;
+    if (!user || !peerUid) return;
+    const ts = Math.max(Date.now(), Number(atMs || 0));
+    setLocalReadAt(user.uid, peerUid, ts);
+    const cached = chatListCache.find(r => r.peerUid === peerUid);
+    if (cached) cached.myReadAt = Math.max(Number(cached.myReadAt || 0), ts);
+    updateChatUnreadIndicators();
+    if (cloudDb) {
+      const tid = threadId(user.uid, peerUid);
+      cloudDb.collection("chats").doc(tid).set({ readAt: { [user.uid]: ts } }, { merge: true }).catch(() => {});
+    }
+  }
 
   function readJSON(key, fallback) {
     try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; }
@@ -7741,6 +7889,7 @@ service cloud.firestore {
     if (!isSafeUid(uid)) { showToast("Noto‘g‘ri foydalanuvchi"); return; }
     if (uid === window.kitobCoinCurrentUser.uid) return;
     activePeer = { uid, nick };
+    markThreadRead(uid);
     ensureChatDoc(uid, nick);
     showPage("chat");
     if (typeof renderChat === "function") renderChat();
@@ -7780,13 +7929,25 @@ service cloud.firestore {
   }
   function stopChatListListener() {
     if (unsubChats) { try { unsubChats(); } catch (e) {} unsubChats = null; }
+    listenedChatUid = null;
   }
 
   // ---- Chat ro‘yxati (faqat men ishtirok etgan 1-ga-1) ----
-  function listenChatList() {
+  function listenChatList(forceRestart) {
     const user = window.kitobCoinCurrentUser;
+    if (!user) {
+      stopChatListListener();
+      chatListCache = [];
+      updateChatUnreadIndicators();
+      return;
+    }
+    if (!forceRestart && listenedChatUid === user.uid && unsubChats) {
+      drawChatList();
+      updateChatUnreadIndicators();
+      return;
+    }
     stopChatListListener();
-    if (!user) return;
+    listenedChatUid = user.uid;
     if (!cloudDb) {
       // local
       const all = localGetAll();
@@ -7799,14 +7960,19 @@ service cloud.firestore {
         const msgs = all[tid] || [];
         const last = msgs[msgs.length - 1];
         const known = getLocalUsers().find(u => u.uid === peer);
+        const lastAt = last ? Date.parse(last.at) || 0 : 0;
+        const lastFrom = last ? last.from : "";
         chatListCache.push({
           peerUid: peer,
           peerNick: known ? known.nickname : peer,
           lastText: last ? last.text : "",
-          lastAt: last ? Date.parse(last.at) || 0 : 0
+          lastAt,
+          lastFrom,
+          myReadAt: 0
         });
       });
       chatListCache.sort((a, b) => b.lastAt - a.lastAt);
+      updateChatUnreadIndicators();
       drawChatList();
       return;
     }
@@ -7814,6 +7980,7 @@ service cloud.firestore {
       .where("members", "array-contains", user.uid)
       .onSnapshot(snap => {
         chatListCache = [];
+        const onChatPage = !!($("chat") && $("chat").classList.contains("active"));
         snap.forEach(doc => {
           const d = doc.data() || {};
           const members = d.members || [];
@@ -7822,18 +7989,26 @@ service cloud.firestore {
           const peer = members.find(m => m !== user.uid);
           if (!peer) return;
           const nicks = d.nicks || {};
-          chatListCache.push({
+          const readAtMap = d.readAt || {};
+          const rowObj = {
             peerUid: peer,
             peerNick: nicks[peer] || peer,
             lastText: d.lastText || "",
-            lastAt: d.lastAt || 0
-          });
+            lastAt: d.lastAt || 0,
+            lastFrom: d.lastFrom || "",
+            myReadAt: Number(readAtMap[user.uid] || 0)
+          };
+          if (onChatPage && activePeer && activePeer.uid === peer && rowObj.lastAt && rowObj.lastFrom && rowObj.lastFrom !== user.uid && rowObj.lastAt > rowObj.myReadAt) {
+            markThreadRead(peer, rowObj.lastAt);
+            rowObj.myReadAt = rowObj.lastAt;
+          }
+          chatListCache.push(rowObj);
         });
         chatListCache.sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0));
+        updateChatUnreadIndicators();
         drawChatList();
       }, err => {
         console.warn("chat list", err);
-        showToast("Chat ro‘yxati yuklanmadi");
       });
   }
 
@@ -7888,11 +8063,19 @@ service cloud.firestore {
       return;
     }
     rows.forEach(r => {
+      const unread = isThreadUnread(r, user);
       const row = document.createElement("div");
-      row.className = "chat-user-item" + (activePeer && activePeer.uid === r.peerUid ? " active" : "");
+      row.className = "chat-user-item" + (activePeer && activePeer.uid === r.peerUid ? " active" : "") + (unread ? " unread" : "");
       const title = document.createElement("div");
+      title.className = "chat-item-title";
       title.style.fontWeight = "700";
       title.textContent = "👤 " + (r.peerNick || r.peerUid);
+      if (unread) {
+        const pill = document.createElement("span");
+        pill.className = "chat-new-pill";
+        pill.textContent = "Yangi";
+        title.append(pill);
+      }
       row.append(title);
       if (r.lastText) {
         const sub = document.createElement("div");
@@ -7902,6 +8085,7 @@ service cloud.firestore {
       }
       row.addEventListener("click", () => {
         activePeer = { uid: r.peerUid, nick: r.peerNick || r.peerUid };
+        markThreadRead(r.peerUid, r.lastAt);
         ensureChatDoc(r.peerUid, r.peerNick);
         renderChat();
       });
@@ -8111,14 +8295,20 @@ service cloud.firestore {
           [activePeer.uid]: activePeer.nick || activePeer.uid
         },
         lastText: text.slice(0, 80),
-        lastAt: now
+        lastAt: now,
+        lastFrom: user.uid,
+        readAt: { [user.uid]: now }
       }, { merge: true });
+      setLocalReadAt(user.uid, activePeer.uid, now);
       await chatRef.collection("messages").add(msg);
     } catch (err) {
       console.error(err);
       showToast("Xabar yuborilmadi: " + (err.code || err.message || "xato"));
     }
   });
+
+  window.addEventListener("kitobcoin-auth-updated", () => listenChatList(true));
+  if (window.kitobCoinCurrentUser) listenChatList(true);
 
   const searchEl = $("chatSearchUser");
   if (searchEl) searchEl.addEventListener("input", () => drawChatList());
@@ -8294,20 +8484,96 @@ service cloud.firestore {
   }
   function saveNotifs(list) {
     writeJSON(notifStoreKey(), list.slice(0, 80));
-    updateNotifBadge();
+    if (typeof window.updateNotifBadge === "function") window.updateNotifBadge();
   }
-  window.pushNotif = function (text, type) {
+  window.pushNotif = function (text, type, opts) {
     if (!uid()) return;
+    const o = opts || {};
     const list = getNotifs();
+    if (o.cloudId && list.some(x => x.cloudId === o.cloudId)) return;
     list.unshift({
-      id: "n_" + Date.now().toString(36),
-      text: String(text || "").slice(0, 200),
+      id: o.id || (o.cloudId ? "cn_" + o.cloudId : "n_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)),
+      cloudId: o.cloudId || "",
+      text: String(text || "").slice(0, 260),
       type: type || "info",
-      at: Date.now(),
-      read: false
+      at: o.at || Date.now(),
+      read: !!o.read
     });
     saveNotifs(list);
   };
+  window.sendUserNotif = async function (targetUid, text, type) {
+    if (!targetUid || !text) return;
+    const cleanText = String(text).slice(0, 260);
+    const meUid = uid();
+    if (meUid && targetUid === meUid) {
+      window.pushNotif(cleanText, type || "info");
+    }
+    if (typeof cloudDb !== "undefined" && cloudDb) {
+      try {
+        await cloudDb.collection("notifications").add({
+          uid: String(targetUid),
+          text: cleanText,
+          type: String(type || "info"),
+          at: Date.now(),
+          read: false
+        });
+      } catch (e) { console.warn("sendUserNotif", e); }
+    }
+  };
+
+  let unsubNotifs = null;
+  let watchedNotifUid = null;
+  function watchCloudNotifs() {
+    const u = uid();
+    if (!u || typeof cloudDb === "undefined" || !cloudDb) {
+      if (unsubNotifs) { try { unsubNotifs(); } catch (e) {} unsubNotifs = null; }
+      watchedNotifUid = null;
+      return;
+    }
+    if (u === watchedNotifUid && unsubNotifs) return;
+    if (unsubNotifs) { try { unsubNotifs(); } catch (e) {} unsubNotifs = null; }
+    watchedNotifUid = u;
+    let firstSnap = true;
+    unsubNotifs = cloudDb.collection("notifications")
+      .where("uid", "==", u)
+      .onSnapshot(snap => {
+        const curList = getNotifs();
+        const byCloud = new Map(curList.filter(x => x.cloudId).map(x => [x.cloudId, x]));
+        let changed = false;
+        let freshToast = "";
+        snap.forEach(doc => {
+          const d = doc.data() || {};
+          const existing = byCloud.get(doc.id);
+          if (!existing) {
+            curList.push({
+              id: "cn_" + doc.id,
+              cloudId: doc.id,
+              text: String(d.text || "").slice(0, 260),
+              type: d.type || "info",
+              at: Number(d.at || Date.now()),
+              read: !!d.read
+            });
+            changed = true;
+            if (!firstSnap && !d.read && !freshToast) freshToast = String(d.text || "");
+          } else if (!!d.read && !existing.read) {
+            existing.read = true;
+            changed = true;
+          }
+        });
+        firstSnap = false;
+        if (changed) {
+          curList.sort((a, b) => (b.at || 0) - (a.at || 0));
+          saveNotifs(curList);
+          if (typeof window.renderNotifs === "function" && $("notifs") && $("notifs").classList.contains("active")) {
+            window.renderNotifs();
+          }
+        }
+        if (freshToast && typeof showToast === "function") showToast(freshToast);
+      }, () => {});
+  }
+  window.addEventListener("kitobcoin-auth-updated", watchCloudNotifs);
+  setTimeout(watchCloudNotifs, 900);
+
   window.updateNotifBadge = function () {
     const badge = $("notifBadge");
     if (!badge) return;
@@ -8375,6 +8641,9 @@ window.renderNotifs = function () {
         n.read = true;
         const all = getNotifs().map(x => x.id === n.id ? n : x);
         saveNotifs(all);
+        if (n.cloudId && typeof cloudDb !== "undefined" && cloudDb) {
+          cloudDb.collection("notifications").doc(n.cloudId).update({ read: true, readAt: Date.now() }).catch(() => {});
+        }
         renderNotifs();
       });
       list.append(row);
@@ -8383,7 +8652,13 @@ window.renderNotifs = function () {
   };
   const btnRead = $("btnNotifReadAll");
   if (btnRead) btnRead.addEventListener("click", () => {
-    saveNotifs(getNotifs().map(n => Object.assign({}, n, { read: true })));
+    const all = getNotifs();
+    all.forEach(n => {
+      if (n.cloudId && !n.read && typeof cloudDb !== "undefined" && cloudDb) {
+        cloudDb.collection("notifications").doc(n.cloudId).update({ read: true, readAt: Date.now() }).catch(() => {});
+      }
+    });
+    saveNotifs(all.map(n => Object.assign({}, n, { read: true })));
     renderNotifs();
     showToast("Hammasi o‘qildi");
   });
@@ -8635,7 +8910,15 @@ window.renderNotifs = function () {
   $('bpReadAll').addEventListener('click', (e) => {
     e.stopPropagation(); const u = user(); if (!u) return;
     const k = 'kitobcoin_notifs_v1_' + u.uid;
-    try { localStorage.setItem(k, JSON.stringify((JSON.parse(localStorage.getItem(k)) || []).map(n => Object.assign({}, n, { read: true })))); } catch (er) {}
+    try {
+      const list = JSON.parse(localStorage.getItem(k)) || [];
+      if (typeof cloudDb !== 'undefined' && cloudDb) {
+        list.forEach(n => {
+          if (n.cloudId && !n.read) cloudDb.collection('notifications').doc(n.cloudId).update({ read: true, readAt: Date.now() }).catch(() => {});
+        });
+      }
+      localStorage.setItem(k, JSON.stringify(list.map(n => Object.assign({}, n, { read: true }))));
+    } catch (er) {}
     renderBellPop(); refreshTop();
   });
   $('profilePop').querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => { closePops(); showPage(b.dataset.nav); }));
@@ -8741,7 +9024,7 @@ window.renderNotifs = function () {
       });
     },
     gender(s) {
-      const sel = select([{ v: '', t: 'Tanlanmagan' }, 'Erkak', 'Ayol'], s.gender || '');
+      const sel = select([{ v: '', t: 'Tanlang' }, 'Erkak', 'Ayol'], s.gender || '');
       openModal('Jins', field('Jinsingiz', sel), () => { save({ gender: sel.value }); closeModal(); window.renderSettings(); toast('✅ Saqlandi'); });
     },
     lang() {
@@ -9233,8 +9516,41 @@ window.renderNotifs = function () {
   const live = (t) => !!t && t > Date.now();
   const fmtUntil = (t) => t >= PERM ? "doimiy" : new Date(t).toLocaleString();
 
-  // ---------- O‘z cheklovimni kuzatish ----------
+  // ---------- O‘z cheklovimni kuzatish (va mute/ban bildirishnomasi) ----------
   let mine = null, unsub = null, watchedUid = null;
+  function checkRestrictionNotif(uid, nextData) {
+    if (!uid) return;
+    const key = "kc_last_restr_v1_" + uid;
+    let prev = null;
+    try { prev = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
+    const curSnap = nextData ? {
+      ban: Number(nextData.ban || 0),
+      muteChat: Number(nextData.muteChat || 0),
+      muteComments: Number(nextData.muteComments || 0),
+      at: Number(nextData.at || 0),
+      reason: String(nextData.reason || "")
+    } : null;
+    try { localStorage.setItem(key, JSON.stringify(curSnap)); } catch (e) {}
+
+    if (!curSnap) {
+      if (prev && (live(prev.ban) || live(prev.muteChat) || live(prev.muteComments))) {
+        const msg = "✅ Sizga qo‘yilgan cheklov olib tashlandi.";
+        if (typeof window.pushNotif === "function") window.pushNotif(msg, "info");
+        toast(msg);
+      }
+      return;
+    }
+
+    const parts = [];
+    if (live(curSnap.ban) && (!prev || curSnap.ban !== prev.ban)) parts.push("🚫 Ban (muddat: " + fmtUntil(curSnap.ban) + ")");
+    if (live(curSnap.muteChat) && (!prev || curSnap.muteChat !== prev.muteChat)) parts.push("🔇 Chatda mute (muddat: " + fmtUntil(curSnap.muteChat) + ")");
+    if (live(curSnap.muteComments) && (!prev || curSnap.muteComments !== prev.muteComments)) parts.push("🔇 Izoh yozishda mute (muddat: " + fmtUntil(curSnap.muteComments) + ")");
+    if (parts.length) {
+      const msg = "⚠️ Admin cheklovi: " + parts.join(", ") + (curSnap.reason ? " · Sabab: " + curSnap.reason : "");
+      if (typeof window.pushNotif === "function") window.pushNotif(msg, "warn");
+      toast(msg);
+    }
+  }
   function watch() {
     const u = window.kitobCoinCurrentUser, uid = u ? u.uid : null;
     if (uid === watchedUid) return;
@@ -9242,7 +9558,10 @@ window.renderNotifs = function () {
     watchedUid = uid; mine = null;
     if (!uid || !db()) return;
     unsub = db().collection("restrictions").doc(uid).onSnapshot(
-      s => { mine = s.exists ? s.data() : null; },
+      s => {
+        mine = s.exists ? s.data() : null;
+        checkRestrictionNotif(uid, mine);
+      },
       () => {}
     );
   }
@@ -9310,11 +9629,18 @@ window.renderNotifs = function () {
       await db().collection("restrictions").doc(uid).set(
         Object.assign({ uid, nick: nick || "", reason: reason || "", by: me.uid, at: Date.now() }, patch),
         { merge: true });
+      const types = [];
+      if (patch.ban) types.push("🚫 Ban (muddat: " + fmtUntil(patch.ban) + ")");
+      if (patch.muteComments) types.push("🔇 Izoh mute (muddat: " + fmtUntil(patch.muteComments) + ")");
+      if (patch.muteChat) types.push("🔇 Chat mute (muddat: " + fmtUntil(patch.muteChat) + ")");
+      if (typeof window.sendUserNotif === "function") {
+        await window.sendUserNotif(
+          uid,
+          "⚠️ Admin cheklovi: " + (types.join(", ") || "Cheklov") + (reason ? " · Sabab: " + reason : ""),
+          "warn"
+        );
+      }
       if (window.mailAdmin) {
-        const types = [];
-        if (patch.ban) types.push("Ban (" + fmtUntil(patch.ban) + ")");
-        if (patch.muteComments) types.push("Izoh mute (" + fmtUntil(patch.muteComments) + ")");
-        if (patch.muteChat) types.push("Chat mute (" + fmtUntil(patch.muteChat) + ")");
         window.mailAdmin("FOYDALANUVCHI CHEKLANDI — " + (nick || uid), {
           "Hodisa": "Foydalanuvchiga cheklov qo‘yildi",
           "Foydalanuvchi": nick || uid,
@@ -9338,6 +9664,9 @@ window.renderNotifs = function () {
     const me = window.kitobCoinCurrentUser;
     try {
       await db().collection("restrictions").doc(uid).delete();
+      if (typeof window.sendUserNotif === "function") {
+        await window.sendUserNotif(uid, "✅ Sizga qo‘yilgan cheklov admin tomonidan olib tashlandi.", "info");
+      }
       if (window.mailAdmin) {
         window.mailAdmin("CHEKLOV OLIB TASHLANDI — " + uid, {
           "Hodisa": "Foydalanuvchi cheklovi olib tashlandi",
@@ -9500,6 +9829,354 @@ window.renderNotifs = function () {
     drawMod(); syncMod(false);
   };
   setInterval(() => { if (isAdm() && $("cabinet") && $("cabinet").classList.contains("active")) syncMod(false); }, 15000);
+})();
+</script>
+
+<script>
+// =========================
+// FIKR, TAKLIF VA NOROZILIKLAR (FEEDBACK)
+// =========================
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const db = () => (typeof cloudDb !== "undefined" ? cloudDb : null);
+  const LOCAL_FB_KEY = "kitobcoin_feedbacks_v1";
+  const isModAdm = () => !!(window.canAdminModerate ? window.canAdminModerate() : (window.isAdmin && window.isAdmin()));
+  const CAT_LABELS = {
+    kamchilik: "🐞 Sayt kamchiligi",
+    taklif: "💡 Taklif",
+    norozilik: "⚠️ Norozilik",
+    boshqa: "📝 Boshqa"
+  };
+  const STATUS_LABELS = {
+    open: "⏳ Ko‘rib chiqilmoqda",
+    seen: "👀 Ko‘rildi",
+    done: "✅ Hal qilindi"
+  };
+  let adminFeedbacks = [];
+  let myFeedbacks = [];
+  let lastFbSync = 0;
+
+  function readLocalFb() {
+    try { return JSON.parse(localStorage.getItem(LOCAL_FB_KEY) || "[]") || []; } catch (e) { return []; }
+  }
+  function saveLocalFb(arr) {
+    try { localStorage.setItem(LOCAL_FB_KEY, JSON.stringify((arr || []).slice(0, 120))); } catch (e) {}
+  }
+
+  function renderMyFeedbackList(items) {
+    const list = $("myFeedbackList");
+    if (!list) return;
+    list.replaceChildren();
+    if (!items.length) {
+      const e = document.createElement("div");
+      e.className = "history-item";
+      e.textContent = "Hali fikr yoki taklif yubormagansiz.";
+      list.append(e);
+      return;
+    }
+    items.forEach(fb => {
+      const row = document.createElement("div");
+      row.className = "history-item";
+      row.style.cssText = "display:grid;gap:6px";
+      const top = document.createElement("div");
+      top.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap";
+      const left = document.createElement("strong");
+      left.style.fontSize = "13.5px";
+      left.textContent = (CAT_LABELS[fb.category] || "📝") + " · " + (fb.subject || "Murojaat");
+      const pill = document.createElement("span");
+      const st = fb.status || "open";
+      pill.className = "fb-status-pill " + st;
+      pill.textContent = STATUS_LABELS[st] || STATUS_LABELS.open;
+      top.append(left, pill);
+
+      const msg = document.createElement("div");
+      msg.style.cssText = "font-size:13px;color:var(--text);line-height:1.45;white-space:pre-wrap";
+      msg.textContent = fb.message || "";
+
+      const meta = document.createElement("small");
+      meta.style.color = "var(--muted)";
+      meta.textContent = fb.createdAt ? new Date(fb.createdAt).toLocaleString() : "";
+
+      row.append(top, msg, meta);
+      if (fb.reply) {
+        const rep = document.createElement("div");
+        rep.style.cssText = "margin-top:4px;padding:8px 10px;border-radius:10px;background:#7c5cff16;border:1px solid #7c5cff33;font-size:12.5px";
+        const rb = document.createElement("b");
+        rb.textContent = "🛡 Admin javobi: ";
+        rep.append(rb, document.createTextNode(fb.reply));
+        row.append(rep);
+      }
+      list.append(row);
+    });
+  }
+
+  window.renderMyFeedbacks = async function () {
+    const user = window.kitobCoinCurrentUser;
+    const list = $("myFeedbackList");
+    if (!user || !list) return;
+    if (db()) {
+      try {
+        const snap = await db().collection("feedbacks").where("uid", "==", user.uid).get();
+        myFeedbacks = snap.docs.map(d => d.data()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderMyFeedbackList(myFeedbacks);
+        return;
+      } catch (e) {}
+    }
+    const local = readLocalFb().filter(x => x && x.uid === user.uid).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    renderMyFeedbackList(local);
+  };
+
+  function drawAdminFeedbacks() {
+    const box = $("adminFeedbackList");
+    if (!box) return;
+    if (!isModAdm()) { box.replaceChildren(); return; }
+    const openCount = adminFeedbacks.filter(x => (x.status || "open") === "open").length;
+    if (window.updateAdminTabCounts) window.updateAdminTabCounts(null, null, null, null, null, openCount);
+    box.replaceChildren();
+    const head = document.createElement("b");
+    head.textContent = "📝 Foydalanuvchi fikr va murojaatlari (" + adminFeedbacks.length + " · yangi: " + openCount + ")";
+    box.append(head);
+    if (!adminFeedbacks.length) {
+      const e = document.createElement("div");
+      e.className = "history-item";
+      e.textContent = "Hozircha murojaatlar yo‘q.";
+      box.append(e);
+      return;
+    }
+    adminFeedbacks.forEach(fb => {
+      const row = document.createElement("div");
+      row.className = "history-item";
+      row.style.cssText = "display:grid;gap:8px";
+
+      const top = document.createElement("div");
+      top.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap";
+      const title = document.createElement("div");
+      title.innerHTML = "";
+      const bTitle = document.createElement("strong");
+      bTitle.textContent = (CAT_LABELS[fb.category] || "📝") + " · " + (fb.subject || "Murojaat");
+      const who = document.createElement("small");
+      who.style.cssText = "display:block;color:var(--muted)";
+      who.textContent = "👤 " + (fb.nick || fb.uid || "Foydalanuvchi") + (fb.createdAt ? " · " + new Date(fb.createdAt).toLocaleString() : "");
+      title.append(bTitle, who);
+
+      const st = fb.status || "open";
+      const pill = document.createElement("span");
+      pill.className = "fb-status-pill " + st;
+      pill.textContent = STATUS_LABELS[st] || STATUS_LABELS.open;
+      top.append(title, pill);
+
+      const body = document.createElement("div");
+      body.style.cssText = "font-size:13px;line-height:1.45;white-space:pre-wrap";
+      body.textContent = fb.message || "";
+
+      row.append(top, body);
+      if (fb.reply) {
+        const rep = document.createElement("div");
+        rep.style.cssText = "padding:8px 10px;border-radius:10px;background:#7c5cff16;border:1px solid #7c5cff33;font-size:12.5px";
+        const rb = document.createElement("b"); rb.textContent = "Javob: ";
+        rep.append(rb, document.createTextNode(fb.reply));
+        row.append(rep);
+      }
+
+      const acts = document.createElement("div");
+      acts.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";
+
+      const replyBtn = document.createElement("button");
+      replyBtn.type = "button"; replyBtn.className = "btn primary";
+      replyBtn.style.cssText = "padding:6px 12px;font-size:12px";
+      replyBtn.textContent = fb.reply ? "✏️ Javobni tahrirlash" : "💬 Javob yozish";
+      replyBtn.onclick = () => openFeedbackReplyModal(fb);
+
+      const seenBtn = document.createElement("button");
+      seenBtn.type = "button"; seenBtn.className = "btn secondary";
+      seenBtn.style.cssText = "padding:6px 12px;font-size:12px";
+      seenBtn.textContent = "👀 Ko‘rildi";
+      seenBtn.onclick = () => updateFeedbackStatus(fb, "seen", fb.reply || "");
+
+      const doneBtn = document.createElement("button");
+      doneBtn.type = "button"; doneBtn.className = "btn secondary";
+      doneBtn.style.cssText = "padding:6px 12px;font-size:12px";
+      doneBtn.textContent = "✅ Hal qilindi";
+      doneBtn.onclick = () => updateFeedbackStatus(fb, "done", fb.reply || "");
+
+      acts.append(replyBtn);
+      if (st === "open") acts.append(seenBtn);
+      if (st !== "done") acts.append(doneBtn);
+      if (window.isOwner && window.isOwner()) {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button"; delBtn.className = "btn secondary danger";
+        delBtn.style.cssText = "padding:6px 12px;font-size:12px";
+        delBtn.textContent = "🗑";
+        delBtn.onclick = () => deleteFeedback(fb);
+        acts.append(delBtn);
+      }
+      row.append(acts);
+      box.append(row);
+    });
+  }
+
+  async function updateFeedbackStatus(fb, nextStatus, replyText) {
+    const me = window.kitobCoinCurrentUser;
+    if (!isModAdm() || !me) return;
+    const patch = {
+      status: nextStatus,
+      reply: String(replyText || "").trim(),
+      repliedBy: me.displayName || me.email || me.uid,
+      repliedAt: Date.now()
+    };
+    if (db()) {
+      try {
+        await (window.kcWithTokenRetry ? window.kcWithTokenRetry(() => db().collection("feedbacks").doc(fb.id).update(patch)) : db().collection("feedbacks").doc(fb.id).update(patch));
+      } catch (e) {
+        if (e && e.code === "permission-denied" && window.showRulesFixModal) window.showRulesFixModal(e);
+        else if (typeof showToast === "function") showToast("❌ " + (e.code || e.message));
+        return;
+      }
+    } else {
+      const arr = readLocalFb().map(x => x.id === fb.id ? Object.assign({}, x, patch) : x);
+      saveLocalFb(arr);
+    }
+    if (fb.uid && typeof window.sendUserNotif === "function") {
+      const txt = patch.reply
+        ? "💬 Murojaatingizga admin javob berdi («" + (fb.subject || "Fikr") + "»): " + patch.reply.slice(0, 140)
+        : "📝 Murojaatingiz holati yangilandi («" + (fb.subject || "Fikr") + "»): " + (STATUS_LABELS[nextStatus] || nextStatus);
+      await window.sendUserNotif(fb.uid, txt, "info");
+    }
+    if (typeof showToast === "function") showToast("✅ Saqlandi");
+    await window.syncFeedbacks(true);
+    if (typeof window.renderMyFeedbacks === "function") window.renderMyFeedbacks();
+  }
+
+  async function deleteFeedback(fb) {
+    if (!(window.isOwner && window.isOwner())) return;
+    if (!confirm("Ushbu murojaat o‘chirilsinmi?")) return;
+    if (db()) {
+      try { await db().collection("feedbacks").doc(fb.id).delete(); } catch (e) {
+        if (typeof showToast === "function") showToast("❌ " + (e.code || e.message));
+        return;
+      }
+    } else {
+      saveLocalFb(readLocalFb().filter(x => x.id !== fb.id));
+    }
+    await window.syncFeedbacks(true);
+    if (typeof window.renderMyFeedbacks === "function") window.renderMyFeedbacks();
+  }
+
+  function openFeedbackReplyModal(fb) {
+    const ov = document.createElement("div"); ov.className = "auth-overlay";
+    const box = document.createElement("section"); box.className = "auth-box";
+    box.style.cssText = "max-width:480px;text-align:left";
+    const x = document.createElement("button"); x.type = "button"; x.className = "auth-close"; x.textContent = "×";
+    const h = document.createElement("h2"); h.textContent = "💬 Murojaatga javob";
+    const sub = document.createElement("p"); sub.style.cssText = "font-size:13px;color:var(--muted);margin:6px 0 10px";
+    sub.textContent = (fb.nick || "Foydalanuvchi") + " · " + (fb.subject || "");
+    const ta = document.createElement("textarea");
+    ta.rows = 4; ta.maxLength = 600; ta.placeholder = "Foydalanuvchiga javob yozing...";
+    ta.value = fb.reply || "";
+    ta.style.cssText = "width:100%;margin-bottom:10px";
+    const sel = document.createElement("select");
+    sel.style.cssText = "width:100%;margin-bottom:12px";
+    [["done", "✅ Hal qilindi"], ["seen", "👀 Ko‘rildi"], ["open", "⏳ Ko‘rib chiqilmoqda"]].forEach(([v, t]) => {
+      const op = document.createElement("option"); op.value = v; op.textContent = t; sel.append(op);
+    });
+    sel.value = fb.status && fb.status !== "open" ? fb.status : "done";
+    const acts = document.createElement("div"); acts.style.cssText = "display:grid;gap:8px";
+    const ok = document.createElement("button"); ok.type = "button"; ok.className = "btn primary full"; ok.textContent = "📨 Javobni yuborish";
+    const cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "btn secondary full"; cancel.textContent = "Bekor qilish";
+    x.onclick = cancel.onclick = () => ov.remove();
+    ok.onclick = async () => {
+      if (!ta.value.trim()) { if (typeof showToast === "function") showToast("Javob matnini kiriting."); return; }
+      ok.disabled = true;
+      await updateFeedbackStatus(fb, sel.value, ta.value.trim());
+      ov.remove();
+    };
+    acts.append(ok, cancel);
+    box.append(x, h, sub, ta, sel, acts);
+    ov.append(box); document.body.append(ov);
+  }
+
+  window.syncFeedbacks = async function (force) {
+    if (!isModAdm()) return;
+    if (!force && Date.now() - lastFbSync < 8000) return;
+    lastFbSync = Date.now();
+    if (db()) {
+      try {
+        const snap = await db().collection("feedbacks").get();
+        adminFeedbacks = snap.docs.map(d => d.data()).sort((a, b) => {
+          const ao = (a.status || "open") === "open" ? 0 : 1;
+          const bo = (b.status || "open") === "open" ? 0 : 1;
+          if (ao !== bo) return ao - bo;
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+        drawAdminFeedbacks();
+        return;
+      } catch (e) { console.warn("feedbacks", e); }
+    }
+    adminFeedbacks = readLocalFb().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    drawAdminFeedbacks();
+  };
+
+  const fbForm = $("cabFeedbackForm");
+  if (fbForm) {
+    fbForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = window.kitobCoinCurrentUser;
+      if (!user) { if (typeof openAuth === "function") openAuth(); return; }
+      if (window.checkAllowed && !window.checkAllowed("book")) return;
+      const category = ($("fbCategory") && $("fbCategory").value) || "";
+      const subject = ($("fbSubject") && $("fbSubject").value.trim()) || "";
+      const message = ($("fbMessage") && $("fbMessage").value.trim()) || "";
+      const stEl = $("fbStatus");
+      const btn = $("fbSubmitBtn");
+      if (!category) {
+        if (typeof showToast === "function") showToast("Murojaat turini tanlang.");
+        if ($("fbCategory")) $("fbCategory").focus();
+        return;
+      }
+      if (!subject || !message) return;
+      const rec = {
+        id: "fb_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        uid: user.uid,
+        nick: user.displayName || (window.kitobCoinProfile && window.kitobCoinProfile.nickname) || "Foydalanuvchi",
+        email: user.email || "",
+        category,
+        subject: subject.slice(0, 80),
+        message: message.slice(0, 800),
+        status: "open",
+        reply: "",
+        createdAt: Date.now()
+      };
+      if (btn) btn.disabled = true;
+      if (stEl) { stEl.style.color = "var(--cyan)"; stEl.textContent = "⏳ Yuborilmoqda..."; }
+      try {
+        if (db()) {
+          await db().collection("feedbacks").doc(rec.id).set(rec);
+        } else {
+          const arr = readLocalFb();
+          arr.unshift(rec);
+          saveLocalFb(arr);
+        }
+        if (window.mailAdmin) {
+          window.mailAdmin("FEEDBACK — " + rec.subject, {
+            "Tur": CAT_LABELS[rec.category] || rec.category,
+            "Mavzu": rec.subject,
+            "Xabar": rec.message,
+            "Foydalanuvchi": rec.nick + " (" + rec.uid + ")"
+          });
+        }
+        fbForm.reset();
+        if (stEl) { stEl.style.color = "var(--ok)"; stEl.textContent = "✅ Murojaatingiz adminlarga yuborildi!"; }
+        if (typeof showToast === "function") showToast("✅ Fikringiz adminlarga yuborildi");
+        await window.renderMyFeedbacks();
+        if (isModAdm()) await window.syncFeedbacks(true);
+      } catch (err) {
+        if (stEl) { stEl.style.color = "#f87171"; stEl.textContent = "❌ Yuborilmadi: " + (err.code || err.message); }
+        if (typeof showToast === "function") showToast("❌ Yuborilmadi: " + (err.code || err.message));
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+  }
 })();
 </script>
 
