@@ -1,44 +1,40 @@
 export default async function handler(req, res) {
-  if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method Not Allowed' });
   }
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
   if (!token) {
-    return res.status(503).json({ error: "TELEGRAM_BOT_TOKEN is not configured" });
+    return res.status(503).json({ error: 'TELEGRAM_BOT_TOKEN is not configured' });
   }
-  let body = req.body;
-  if (typeof body === "string") {
-    try { body = JSON.parse(body); } catch { return res.status(400).json({ error: "Invalid JSON" }); }
-  }
-  body = body || {};
-  const chatId = process.env.TELEGRAM_CHAT_ID || String(body.chatId || "-1005974274519");
-  const text = String(body.text || "").slice(0, 3500);
-  const imageDataUrl = typeof body.imageDataUrl === "string" ? body.imageDataUrl : "";
-
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const chatId = process.env.TELEGRAM_CHAT_ID || String(body.chatId || '-1005974274519');
+  const text = String(body.text || '').slice(0, 3500);
+  const imageDataUrl = typeof body.imageDataUrl === 'string' ? body.imageDataUrl : '';
   if (!text) {
-    return res.status(400).json({ error: "Missing text" });
+    return res.status(400).json({ error: 'Missing text' });
   }
-
   try {
-    if (imageDataUrl.startsWith("data:image/")) {
+    if (imageDataUrl.startsWith('data:image/')) {
       const m = imageDataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
       if (m) {
         const mime = m[1];
-        const buf = Buffer.from(m[2], "base64");
+        const buf = Buffer.from(m[2], 'base64');
         if (buf.length > 0 && buf.length < 4 * 1024 * 1024) {
           const fd = new FormData();
-          fd.append("chat_id", chatId);
-          fd.append("caption", text.slice(0, 1000));
-          fd.append("photo", new Blob([buf], { type: mime }), "book.jpg");
-          const r = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, { method: "POST", body: fd });
+          fd.append('chat_id', chatId);
+          fd.append('caption', text.slice(0, 1000));
+          fd.append('photo', new Blob([buf], { type: mime }), 'book.jpg');
+          const r = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
+            method: 'POST',
+            body: fd,
+          });
           if (r.ok) return res.status(200).json({ ok: true });
         }
       }
     }
-
     const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
     });
     const data = await r.json().catch(() => ({}));
