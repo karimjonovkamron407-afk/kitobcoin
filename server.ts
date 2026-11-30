@@ -152,13 +152,9 @@ async function startServer() {
     res.json({ apiKey: getMapsApiKey() });
   });
 
-  // Forward Geocoding via Google Maps Geocoding API v4 (server-side proxy to prevent CORS)
+  // Forward Geocoding via Google Maps Geocoding API v4 (with Nominatim fallback if key absent)
   app.post('/api/maps/geocode', async (req: Request, res: Response) => {
     const apiKey = getMapsApiKey();
-    if (!apiKey) {
-      return res.status(503).json({ error: 'Google Maps API kaliti sozlanmagan.' });
-    }
-
     const body = (req.body || {}) as Record<string, unknown>;
     const rawAddress = typeof body.address === 'string' ? body.address.trim() : '';
     const region = typeof body.region === 'string' ? body.region.trim() : '';
@@ -177,56 +173,74 @@ async function startServer() {
     }
 
     const queryText = parts.join(', ') + (parts.join(', ').toLowerCase().includes('zbekiston') ? '' : ', O\'zbekiston');
-    const url = `https://geocode.googleapis.com/v4/geocode/address/${encodeURIComponent(queryText)}?regionCode=uz&languageCode=uz`;
+
+    if (apiKey && apiKey !== 'MY_GOOGLE_MAPS_API_KEY') {
+      const url = `https://geocode.googleapis.com/v4/geocode/address/${encodeURIComponent(queryText)}?regionCode=uz&languageCode=uz`;
+      try {
+        const response = await fetch(url, {
+          headers: {
+            'X-Goog-Api-Key': apiKey,
+            'X-Goog-Maps-Solution-ID': SOLUTION_ID,
+            'X-Goog-FieldMask': 'results.placeId,results.location,results.formattedAddress',
+          },
+        });
+        const payload = (await response.json()) as {
+          results?: GeocodeResult[];
+          error?: { status?: string; message?: string; code?: number };
+        };
+        if (response.ok) {
+          const first = payload.results?.[0];
+          if (first?.location && typeof first.location.latitude === 'number' && typeof first.location.longitude === 'number') {
+            return res.json({
+              lat: first.location.latitude,
+              lng: first.location.longitude,
+              formattedAddress: first.formattedAddress || queryText,
+              placeId: first.placeId || '',
+            });
+          }
+        } else {
+          const statusStr = payload?.error?.status || '';
+          const isQuota = response.status === 429 || statusStr === 'RESOURCE_EXHAUSTED';
+          if (isQuota) {
+            return res.status(429).json({
+              error: payload?.error?.message || 'Manzilni aniqlab bo‘lmadi.',
+              quotaExceeded: true,
+              status: statusStr,
+            });
+          }
+        }
+      } catch {
+        // Fall through to Nominatim
+      }
+    }
 
     try {
-      const response = await fetch(url, {
-        headers: {
-          'X-Goog-Api-Key': apiKey,
-          'X-Goog-Maps-Solution-ID': SOLUTION_ID,
-          'X-Goog-FieldMask': 'results.placeId,results.location,results.formattedAddress',
-        },
+      const osmUrl = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=uz&accept-language=uz,ru,en&q=${encodeURIComponent(queryText)}`;
+      const r = await fetch(osmUrl, {
+        headers: { 'User-Agent': 'KitobCoin/1.0 (https://kitobcoin.vercel.app)', 'Accept': 'application/json' },
       });
-
-      const payload = (await response.json()) as {
-        results?: GeocodeResult[];
-        error?: { status?: string; message?: string; code?: number };
-      };
-
-      if (!response.ok) {
-        const statusStr = payload?.error?.status || '';
-        const isQuota = response.status === 429 || statusStr === 'RESOURCE_EXHAUSTED';
-        return res.status(response.status).json({
-          error: payload?.error?.message || 'Manzilni aniqlab bo‘lmadi.',
-          quotaExceeded: isQuota,
-          status: statusStr,
+      const arr = (await r.json().catch(() => [])) as Array<{ lat?: string; lon?: string; display_name?: string; place_id?: number }>;
+      const first = Array.isArray(arr) ? arr[0] : null;
+      const lat = first ? Number(first.lat) : NaN;
+      const lng = first ? Number(first.lon) : NaN;
+      if (first && Number.isFinite(lat) && Number.isFinite(lng)) {
+        return res.json({
+          lat,
+          lng,
+          formattedAddress: first.display_name || queryText,
+          placeId: first.place_id ? String(first.place_id) : '',
         });
       }
-
-      const first = payload.results?.[0];
-      if (!first || !first.location || typeof first.location.latitude !== 'number' || typeof first.location.longitude !== 'number') {
-        return res.status(404).json({ error: 'Ko‘rsatilgan manzil xaritadan topilmadi.' });
-      }
-
-      return res.json({
-        lat: first.location.latitude,
-        lng: first.location.longitude,
-        formattedAddress: first.formattedAddress || queryText,
-        placeId: first.placeId || '',
-      });
+      return res.status(404).json({ error: 'Ko‘rsatilgan manzil xaritadan topilmadi.' });
     } catch (err) {
       console.error('Geocode xatosi:', err);
       return res.status(500).json({ error: 'Xarita xizmatiga ulanishda xatolik.' });
     }
   });
 
-  // Reverse Geocoding via Google Maps Geocoding API v4
+  // Reverse Geocoding via Google Maps Geocoding API v4 (with Nominatim fallback if key absent)
   app.post('/api/maps/reverse-geocode', async (req: Request, res: Response) => {
     const apiKey = getMapsApiKey();
-    if (!apiKey) {
-      return res.status(503).json({ error: 'Google Maps API kaliti sozlanmagan.' });
-    }
-
     const body = (req.body || {}) as { lat?: unknown; lng?: unknown };
     const lat = Number(body.lat);
     const lng = Number(body.lng);
@@ -235,44 +249,77 @@ async function startServer() {
       return res.status(400).json({ error: 'Koordinatalar noto‘g‘ri.' });
     }
 
-    const url = `https://geocode.googleapis.com/v4/geocode/location?location.latitude=${encodeURIComponent(String(lat))}&location.longitude=${encodeURIComponent(String(lng))}&languageCode=uz`;
+    if (apiKey && apiKey !== 'MY_GOOGLE_MAPS_API_KEY') {
+      const url = `https://geocode.googleapis.com/v4/geocode/location?location.latitude=${encodeURIComponent(String(lat))}&location.longitude=${encodeURIComponent(String(lng))}&languageCode=uz`;
+      try {
+        const response = await fetch(url, {
+          headers: {
+            'X-Goog-Api-Key': apiKey,
+            'X-Goog-Maps-Solution-ID': SOLUTION_ID,
+            'X-Goog-FieldMask': 'results.placeId,results.location,results.formattedAddress,results.addressComponents',
+          },
+        });
+        const payload = (await response.json()) as {
+          results?: GeocodeResult[];
+          error?: { status?: string; message?: string };
+        };
+        if (response.ok) {
+          const first = payload.results?.[0];
+          if (first) {
+            const parts = extractUzParts(first.addressComponents || []);
+            return res.json({
+              lat,
+              lng,
+              formattedAddress: first.formattedAddress || '',
+              placeId: first.placeId || '',
+              ...parts,
+            });
+          }
+        } else {
+          const statusStr = payload?.error?.status || '';
+          const isQuota = response.status === 429 || statusStr === 'RESOURCE_EXHAUSTED';
+          if (isQuota) {
+            return res.status(429).json({
+              error: payload?.error?.message || 'Joylashuv aniqlanmadi.',
+              quotaExceeded: true,
+              status: statusStr,
+            });
+          }
+        }
+      } catch {
+        // Fall through to Nominatim
+      }
+    }
 
     try {
-      const response = await fetch(url, {
-        headers: {
-          'X-Goog-Api-Key': apiKey,
-          'X-Goog-Maps-Solution-ID': SOLUTION_ID,
-          'X-Goog-FieldMask': 'results.placeId,results.location,results.formattedAddress,results.addressComponents',
-        },
+      const osmUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(String(lat))}&lon=${encodeURIComponent(String(lng))}&accept-language=uz,ru,en`;
+      const r = await fetch(osmUrl, {
+        headers: { 'User-Agent': 'KitobCoin/1.0 (https://kitobcoin.vercel.app)', 'Accept': 'application/json' },
       });
-
-      const payload = (await response.json()) as {
-        results?: GeocodeResult[];
-        error?: { status?: string; message?: string };
-      };
-
-      if (!response.ok) {
-        const statusStr = payload?.error?.status || '';
-        const isQuota = response.status === 429 || statusStr === 'RESOURCE_EXHAUSTED';
-        return res.status(response.status).json({
-          error: payload?.error?.message || 'Joylashuv aniqlanmadi.',
-          quotaExceeded: isQuota,
-          status: statusStr,
-        });
-      }
-
-      const first = payload.results?.[0];
-      if (!first) {
+      const data = (await r.json().catch(() => null)) as {
+        display_name?: string;
+        place_id?: number;
+        address?: Record<string, string>;
+      } | null;
+      if (!data) {
         return res.status(404).json({ error: 'Ushbu nuqta bo‘yicha manzil topilmadi.' });
       }
-
-      const parts = extractUzParts(first.addressComponents || []);
+      const a = data.address || {};
+      const region = a.state || a.region || (a.city && a.city.toLowerCase().includes('toshkent') ? 'Toshkent shahri' : '');
+      const district = a.city_district || a.county || a.district || '';
+      const city = a.city || a.town || a.village || '';
+      const mahalla = a.neighbourhood || a.suburb || a.quarter || a.residential || '';
+      const street = [a.road, a.house_number].filter(Boolean).join(', ');
       return res.json({
         lat,
         lng,
-        formattedAddress: first.formattedAddress || '',
-        placeId: first.placeId || '',
-        ...parts,
+        formattedAddress: data.display_name || '',
+        placeId: data.place_id ? String(data.place_id) : '',
+        region,
+        district,
+        city,
+        mahalla,
+        street,
       });
     } catch (err) {
       console.error('Reverse geocode xatosi:', err);

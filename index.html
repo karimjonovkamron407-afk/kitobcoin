@@ -88,7 +88,7 @@ a{color:inherit;text-decoration:none}
 .sidebar nav a{
   font-size:13.5px;font-weight:500;color:var(--muted);cursor:pointer;
   padding:11px 14px;border-radius:12px;display:flex;align-items:center;gap:10px;
-  transition:all .2s ease;position:relative;
+  transition:all .2s ease;position:relative;white-space:nowrap;
 }
 .sidebar nav a:hover{color:#fff;background:#ffffff0a}
 .sidebar nav a.active{
@@ -1639,7 +1639,10 @@ html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3e
       <div class="kc-loc-box">
         <div class="kc-loc-head">
           <strong style="font-size:13px">📍 Manzil va maktab (yaqin kitobxonlar uchun)</strong>
-          <button type="button" class="btn secondary" id="btnRegLocGps" style="padding:5px 10px;font-size:11.5px">📍 GPS bilan to‘ldirish</button>
+          <div class="kc-loc-actions">
+            <button type="button" class="btn secondary" id="btnRegLocGps" style="padding:5px 10px;font-size:11.5px">📍 GPS bilan to‘ldirish</button>
+            <button type="button" class="btn secondary" id="btnRegLocGeocode" style="padding:5px 10px;font-size:11.5px">🗺 Xaritadan topish</button>
+          </div>
         </div>
         <div class="kc-loc-grid">
           <label>Viloyat
@@ -1835,7 +1838,11 @@ function syncLeaderboard() {
     const user = window.kitobCoinCurrentUser;
     if (!user) return;
     let st = {};
-    try { st = JSON.parse(localStorage.getItem('kitobcoin_profile_v1_' + user.uid)) || {}; } catch (e) {}
+    try {
+      const pSt = JSON.parse(localStorage.getItem('kitobcoin_profile_v1_' + user.uid) || '{}') || {};
+      const sSt = JSON.parse(localStorage.getItem('kitobcoin_settings_v1_' + user.uid) || '{}') || {};
+      st = Object.assign({}, pSt, sSt);
+    } catch (e) {}
     let board = [];
     try { board = JSON.parse(localStorage.getItem(LEADER_KEY)) || []; } catch (e) {}
     const idx = board.findIndex(x => x.uid === user.uid);
@@ -1972,11 +1979,13 @@ try {
     if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && window.firebase) {
         firebase.initializeApp(FIREBASE_CONFIG);
         cloudDb = firebase.firestore();
+        window.cloudDb = cloudDb;
         window.fbAuth = firebase.auth();
     }
 } catch (e) {
     console.error('Firebase ulanmadi:', e);
     cloudDb = null;
+    window.cloudDb = null;
 }
 
 function getHiddenSamples() {
@@ -2747,6 +2756,12 @@ document.getElementById('addBookForm').addEventListener('submit', event => {
         }
 
         event.target.reset();
+        ['bookLocLat', 'bookLocLng', 'bookLocFormatted'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        const _addLocSt = document.getElementById('addLocStatus');
+        if (_addLocSt) { _addLocSt.textContent = ''; _addLocSt.style.color = ''; }
         if (_exModeInp) _exModeInp.value = 'both';
         document.getElementById('imagePreview').hidden = true;
         const _premHintEl = document.getElementById('addPremiumHint');
@@ -4032,11 +4047,13 @@ setTimeout(observeReveals, 100);
       batch.set(cloudDb.collection("private").doc(uid), privDoc);
       if (regLoc) {
         try {
-          const stKey = "kitobcoin_profile_v1_" + uid;
-          const prevSt = JSON.parse(localStorage.getItem(stKey) || "{}") || {};
-          if (regLoc.region) prevSt.regionV = regLoc.region;
-          if (regLoc.district) prevSt.district = regLoc.district;
-          localStorage.setItem(stKey, JSON.stringify(prevSt));
+          ['kitobcoin_profile_v1_', 'kitobcoin_settings_v1_'].forEach(pfx => {
+            const stKey = pfx + uid;
+            const prevSt = JSON.parse(localStorage.getItem(stKey) || '{}') || {};
+            if (regLoc.region) prevSt.regionV = regLoc.region;
+            if (regLoc.district) prevSt.district = regLoc.district;
+            localStorage.setItem(stKey, JSON.stringify(prevSt));
+          });
         } catch (ex) {}
       }
       if (referrerUid && referrerUid !== uid) {
@@ -4092,7 +4109,11 @@ setTimeout(observeReveals, 100);
     if (!user) return;
     const p = window.kitobCoinProfile || {};
     let st = {};
-    try { st = JSON.parse(localStorage.getItem("kitobcoin_profile_v1_" + user.uid)) || {}; } catch (e) {}
+    try {
+      const pSt = JSON.parse(localStorage.getItem("kitobcoin_profile_v1_" + user.uid) || "{}") || {};
+      const sSt = JSON.parse(localStorage.getItem("kitobcoin_settings_v1_" + user.uid) || "{}") || {};
+      st = Object.assign({}, pSt, sSt);
+    } catch (e) {}
     const nick = p.nickname || user.displayName || "Foydalanuvchi";
     const disp = st.fullName || nick;
     const avaEl = $("cabAvatar");
@@ -4134,7 +4155,7 @@ setTimeout(observeReveals, 100);
     const quizMap = (window.__kcHelpers && window.__kcHelpers.getQuizDoneMap) ? window.__kcHelpers.getQuizDoneMap(user.uid) : {};
     let acquiredEx = [];
     try {
-      const exArr = JSON.parse(localStorage.getItem("kitobcoin_exchanges_v4") || "[]") || [];
+      const exArr = JSON.parse(localStorage.getItem("kitobcoin_exchanges_v1") || "[]") || [];
       acquiredEx = exArr.filter(x => x && (x.status === "done" || x.done) && (x.fromUid === user.uid || x.toUid === user.uid) && (x.fromUid === user.uid ? x.takeBook : (x.exType !== "coin" && x.giveBook)));
     } catch (exErr) {}
 
@@ -8068,6 +8089,14 @@ window.renderNotifs = function () {
     const s = Object.assign(load(), patch);
     try {
       localStorage.setItem(SKEY + u.uid, JSON.stringify(s));
+      try {
+        const pKey = 'kitobcoin_profile_v1_' + u.uid;
+        const pPrev = JSON.parse(localStorage.getItem(pKey) || '{}') || {};
+        ['fullName', 'avatar', 'bio', 'telegram', 'regionV', 'district', 'showRegion'].forEach(k => {
+          if (s[k] !== undefined) pPrev[k] = s[k];
+        });
+        localStorage.setItem(pKey, JSON.stringify(pPrev));
+      } catch (e2) {}
       syncPublicProfile(s);
       if (typeof syncLeaderboard === 'function') syncLeaderboard();
       if (typeof window.renderCabinet === 'function' && $('cabinet') && $('cabinet').classList.contains('active')) window.renderCabinet();
@@ -9273,7 +9302,27 @@ window.renderNotifs = function () {
     ["O‘zi haqida","О себе","About"],
     ["Xabar yozish","Написать сообщение","Send message"],
     ["Hozircha faol kitobi yo‘q.","Пока нет активных книг.","No active books yet."],
-    ["Almashuvlar","Обмены","Swaps"]
+    ["Almashuvlar","Обмены","Swaps"],
+    ["Menga eng yaqin nuqta (Xarita)","Ближайшая ко мне точка (Карта)","Nearest point to me (Map)"],
+    ["Menga eng yaqin nuqta","Ближайшая точка","Nearest point"],
+    ["Lokatsiyamni aniqlash","Определить мою локацию","Detect my location"],
+    ["GPS bilan aniqlash","Определить по GPS","Detect via GPS"],
+    ["GPS bilan to‘ldirish","Заполнить по GPS","Fill via GPS"],
+    ["Xaritadan topish","Найти на карте","Pick on map"],
+    ["Xaritadan joylashuvni tanlash","Выбрать местоположение на карте","Pick location on map"],
+    ["Viloyat","Область / город","Region"],
+    ["Tuman","Район","District"],
+    ["Shahar / Qishloq","Город / село","City / Village"],
+    ["Mahalla","Махалля","Neighborhood"],
+    ["Ko‘cha","Улица","Street"],
+    ["Maktab","Школа","School"],
+    ["Maktab / Mo‘ljal","Школа / ориентир","School / Landmark"],
+    ["Joylashuv","Местоположение","Location"],
+    ["Joylashuvni kiritish / tahrirlash","Указать / изменить локацию","Set / edit location"],
+    ["Kitobni o‘qib tugatdim","Я дочитал(а) книгу","Finished reading"],
+    ["Kitobni o‘qib tugatdim — Test","Я дочитал(а) книгу — Тест","Finished reading — Quiz"],
+    ["Sahifalar soni (test uchun, ixtiyoriy)","Количество страниц (для теста, необязательно)","Page count (for quiz, optional)"],
+    ["Yaqin nuqta","Рядом со мной","Nearby map"]
   ];
   var MAP = {};
   D.forEach(function (r) { MAP[r[0]] = { ru: r[1], en: r[2] }; });
@@ -9582,6 +9631,15 @@ window.renderNotifs = function () {
       var seenSetAt = 0;
       try { seenSetAt = Number(localStorage.getItem(overrideKey) || 0); } catch (e) {}
       state[uid] = 'done';
+      if (d.quizCompletions && typeof d.quizCompletions === 'object') {
+        try {
+          const qKey = 'kitobcoin_quiz_done_v1_' + uid;
+          const qLocal = JSON.parse(localStorage.getItem(qKey) || '{}') || {};
+          const qMerged = Object.assign({}, d.quizCompletions, qLocal);
+          localStorage.setItem(qKey, JSON.stringify(qMerged));
+          if (typeof window.renderCabinet === 'function' && $('cabinet') && $('cabinet').classList.contains('active')) window.renderCabinet();
+        } catch (e) {}
+      }
       if (setAt > seenSetAt) {
         try {
           localStorage.setItem(overrideKey, String(setAt));
@@ -9612,7 +9670,11 @@ window.renderNotifs = function () {
     var trustEx = (typeof window.getMyVerifiedExchangeCount === 'function') ? window.getMyVerifiedExchangeCount() : 0;
     var ms = getMyMonthlyStats();
     var st = {};
-    try { st = JSON.parse(localStorage.getItem('kitobcoin_profile_v1_' + u.uid) || '{}'); } catch (e) {}
+    try {
+      var pSt = JSON.parse(localStorage.getItem('kitobcoin_profile_v1_' + u.uid) || '{}') || {};
+      var sSt = JSON.parse(localStorage.getItem('kitobcoin_settings_v1_' + u.uid) || '{}') || {};
+      st = Object.assign({}, pSt, sSt);
+    } catch (e) {}
     var regionStr = (st.showRegion !== false) ? [st.regionV, st.district].filter(Boolean).join(', ') : '';
     var sig = p + '|' + trustEx + '|' + ms.monthKey + '|' + ms.monthlyExchanges + '|' + (st.fullName || '') + '|' + (st.avatar ? st.avatar.length : 0) + '|' + (st.bio || '') + '|' + regionStr + '|' + (st.telegram || '');
     if (!force && sig === lastSyncSig) return;
@@ -10064,16 +10126,30 @@ window.renderNotifs = function () {
     return loc;
   }
 
-  if ($('btnRegLocGps')) $('btnRegLocGps').addEventListener('click', function () { runGpsFill('regLoc', 'regLocStatus'); });
-  if ($('btnAddLocGps')) $('btnAddLocGps').addEventListener('click', function () { runGpsFill('bookLoc', 'addLocStatus'); });
-  if ($('btnAddLocGeocode')) $('btnAddLocGeocode').addEventListener('click', function () {
+  function bindLocInputClear(prefix, statusId) {
+    ['Region', 'District', 'City', 'Mahalla', 'Street', 'School'].forEach(function (suffix) {
+      var el = $(prefix + suffix);
+      if (!el || el.dataset.kcLocBound) return;
+      el.dataset.kcLocBound = '1';
+      var clearGeo = function () {
+        if ($(prefix + 'Lat')) $(prefix + 'Lat').value = '';
+        if ($(prefix + 'Lng')) $(prefix + 'Lng').value = '';
+        if ($(prefix + 'Formatted')) $(prefix + 'Formatted').value = '';
+        var st = $(statusId);
+        if (st && st.textContent) st.textContent = '';
+      };
+      el.addEventListener('input', clearGeo);
+      if (suffix === 'Region') el.addEventListener('change', clearGeo);
+    });
+  }
+  function openLocPicker(prefix, statusId) {
     if (typeof window.openMapPicker === 'function') {
-      var cur = cleanLocFromInputs('bookLoc');
+      var cur = cleanLocFromInputs(prefix);
       window.openMapPicker({
         initialLoc: cur,
         onSelect: function (picked) {
-          fillInputs('bookLoc', picked);
-          var st = $('addLocStatus');
+          fillInputs(prefix, picked);
+          var st = $(statusId);
           if (st) {
             st.style.color = 'var(--ok)';
             st.textContent = '✅ Xaritadan tanlandi: ' + (picked.formattedAddress || (picked.lat.toFixed(4) + ', ' + picked.lng.toFixed(4)));
@@ -10082,9 +10158,16 @@ window.renderNotifs = function () {
         }
       });
     } else {
-      resolveGeocode('bookLoc', 'addLocStatus', true);
+      resolveGeocode(prefix, statusId, true);
     }
-  });
+  }
+
+  bindLocInputClear('regLoc', 'regLocStatus');
+  bindLocInputClear('bookLoc', 'addLocStatus');
+  if ($('btnRegLocGps')) $('btnRegLocGps').addEventListener('click', function () { runGpsFill('regLoc', 'regLocStatus'); });
+  if ($('btnRegLocGeocode')) $('btnRegLocGeocode').addEventListener('click', function () { openLocPicker('regLoc', 'regLocStatus'); });
+  if ($('btnAddLocGps')) $('btnAddLocGps').addEventListener('click', function () { runGpsFill('bookLoc', 'addLocStatus'); });
+  if ($('btnAddLocGeocode')) $('btnAddLocGeocode').addEventListener('click', function () { openLocPicker('bookLoc', 'addLocStatus'); });
 
   window.prefillAddBookLocation = function () {
     var cur = cleanLocFromInputs('bookLoc');
@@ -10119,7 +10202,10 @@ window.renderNotifs = function () {
         '<button type="button" class="auth-close" aria-label="Yopish">×</button>' +
         '<h2 style="margin:0 0 6px;font-size:19px">📍 Joylashuvimni saqlash</h2>' +
         '<p style="margin:0 0 12px;font-size:13px;color:var(--muted)">Yaqin nuqtadagi kitobxonlarni topish va yangi kitoblarni avtomatik to‘ldirish uchun.</p>' +
-        '<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button type="button" class="btn secondary" id="cabGpsBtn" style="padding:6px 10px;font-size:12px">📍 GPS bilan aniqlash</button></div>' +
+        '<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
+          '<button type="button" class="btn secondary" id="cabGpsBtn" style="padding:6px 10px;font-size:12px">📍 GPS bilan aniqlash</button>' +
+          '<button type="button" class="btn secondary" id="cabMapBtn" style="padding:6px 10px;font-size:12px">🗺 Xaritadan topish</button>' +
+        '</div>' +
         '<div class="kc-loc-grid">' +
           '<label>Viloyat<select id="cabLocRegion">' + regOpts + '</select></label>' +
           '<label>Tuman<input id="cabLocDistrict" type="text" maxlength="60"></label>' +
@@ -10137,9 +10223,11 @@ window.renderNotifs = function () {
       ov.append(box);
       document.body.append(ov);
       fillInputs('cabLoc', cur);
+      bindLocInputClear('cabLoc', 'cabLocStatus');
       box.querySelector('.auth-close').onclick = function () { ov.remove(); };
       $('cabLocCancel').onclick = function () { ov.remove(); };
       $('cabGpsBtn').onclick = function () { runGpsFill('cabLoc', 'cabLocStatus'); };
+      $('cabMapBtn').onclick = function () { openLocPicker('cabLoc', 'cabLocStatus'); };
       $('cabLocSave').onclick = async function () {
         var btn = $('cabLocSave');
         btn.disabled = true;
@@ -10147,11 +10235,13 @@ window.renderNotifs = function () {
         if (!window.kitobCoinProfile) window.kitobCoinProfile = {};
         window.kitobCoinProfile.ownerLocation = nextLoc;
         try {
-          var stKey = 'kitobcoin_profile_v1_' + user.uid;
-          var prevSt = JSON.parse(localStorage.getItem(stKey) || '{}') || {};
-          if (nextLoc && nextLoc.region) prevSt.regionV = nextLoc.region;
-          if (nextLoc && nextLoc.district) prevSt.district = nextLoc.district;
-          localStorage.setItem(stKey, JSON.stringify(prevSt));
+          ['kitobcoin_profile_v1_', 'kitobcoin_settings_v1_'].forEach(function (pfx) {
+            var stKey = pfx + user.uid;
+            var prevSt = JSON.parse(localStorage.getItem(stKey) || '{}') || {};
+            if (nextLoc && nextLoc.region) prevSt.regionV = nextLoc.region;
+            if (nextLoc && nextLoc.district) prevSt.district = nextLoc.district;
+            localStorage.setItem(stKey, JSON.stringify(prevSt));
+          });
         } catch (ex) {}
         if (typeof cloudDb !== 'undefined' && cloudDb) {
           try {
