@@ -1525,6 +1525,7 @@ html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3e
   <button class="btn secondary" data-go="rating">⭐ Reyting</button>
   <button class="btn secondary" data-go="rewards">🏆 Mukofotlar</button>
   <button class="btn secondary" onclick="googleSignOut()">Akkauntdan chiqish</button>
+  <button class="btn secondary danger" type="button" id="cabDeleteAccount" onclick="window.openDeleteAccountModal && window.openDeleteAccountModal()">🗑 Akkauntni o‘chirish</button>
 </div>
 </main>
 </section>
@@ -1592,6 +1593,7 @@ html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3e
 </div>
 
 <button type="button" class="st-logout" id="stLogout">Chiqish</button>
+<button type="button" class="st-logout danger" id="stDeleteAccount" style="margin-top:10px">🗑 Akkauntni butunlay o‘chirish</button>
 <p class="st-foot"><a data-page="rules">Ommaviy oferta</a> · <a data-page="rules">Shaxsiy ma’lumotlarni qayta ishlash siyosati</a></p>
 </main>
 </section>
@@ -3268,11 +3270,171 @@ setTimeout(observeReveals, 100);
           });
           acts.append(banBtn);
         }
+        const canDelTarget = !!(owner || ((window.canAdminUsers() || (window.canAdminModerate && window.canAdminModerate())) && !admMap.has(u.uid) && u.uid !== window.__platformOwnerUid));
+        if (canDelTarget) {
+          const delUsrBtn = document.createElement("button");
+          delUsrBtn.type = "button"; delUsrBtn.className = "btn secondary danger";
+          delUsrBtn.style.cssText = "padding:6px 10px;font-size:12px";
+          delUsrBtn.textContent = "🗑 O‘chirish";
+          delUsrBtn.addEventListener("click", () => {
+            if (typeof window.adminDeleteUserAccount === "function") window.adminDeleteUserAccount(u);
+          });
+          acts.append(delUsrBtn);
+        }
       }
       if (acts.childNodes.length) row.append(acts);
       listEl.append(row);
     });
   }
+
+  window.adminDeleteUserAccount = function (u) {
+    if (!u || !u.uid) return;
+    const me = window.kitobCoinCurrentUser;
+    if (!me) return;
+    const owner = !!(window.isOwner && window.isOwner());
+    const canDel = !!(owner || ((window.canAdminUsers && window.canAdminUsers()) || (window.canAdminModerate && window.canAdminModerate())));
+    if (!canDel) { showToast("Bu amal uchun ruxsat yo‘q."); return; }
+    if (u.uid === me.uid) {
+      if (typeof window.openDeleteAccountModal === "function") window.openDeleteAccountModal();
+      return;
+    }
+    const admSet = new Set(getAdmins().map(a => a.uid));
+    if (!owner && (admSet.has(u.uid) || (window.__platformOwnerUid && u.uid === window.__platformOwnerUid))) {
+      showToast("Admin yoki Sayt egasini o‘chirish faqat Sayt egasiga ruxsat etilgan.");
+      return;
+    }
+
+    const ov = document.createElement("div"); ov.className = "auth-overlay";
+    const box = document.createElement("section"); box.className = "auth-box";
+    const x = document.createElement("button"); x.type = "button"; x.className = "auth-close"; x.textContent = "×";
+    const h = document.createElement("h2"); h.textContent = "🗑 Foydalanuvchini o‘chirish";
+    const p = document.createElement("p");
+    p.style.cssText = "font-size:14px;line-height:1.55;color:var(--muted)";
+    p.textContent = "@" + (u.nickname || u.uid) + " akkauntini, nicknameni va joylagan kitoblarini o‘chirmoqchimisiz? O‘chirilgach foydalanuvchi qayta ro‘yxatdan o‘ta oladi.";
+    const errEl = document.createElement("div");
+    errEl.style.cssText = "color:var(--danger);font-size:13px;margin-top:8px;min-height:18px";
+    const acts = document.createElement("div"); acts.style.cssText = "display:grid;gap:8px;margin-top:14px";
+    const yes = document.createElement("button"); yes.type = "button"; yes.className = "btn secondary danger full"; yes.textContent = "Ha, butunlay o‘chirish";
+    const no = document.createElement("button"); no.type = "button"; no.className = "btn secondary full"; no.textContent = "Bekor qilish";
+    x.onclick = no.onclick = () => ov.remove();
+
+    yes.onclick = async () => {
+      if (!hasCloud()) { showToast("Server ulanmagan."); return; }
+      yes.disabled = true;
+      yes.textContent = "⏳ O‘chirilmoqda...";
+      errEl.textContent = "";
+      const run = window.kcWithTokenRetry || ((fn) => fn());
+      const targetUid = String(u.uid);
+      const targetNick = String(u.nickname || "").trim();
+      const targetNl = targetNick.toLowerCase();
+      try {
+        // 1. Delete user's books
+        try {
+          const bSnap = await run(() => cloudDb.collection("books").where("ownerUid", "==", targetUid).get());
+          for (const d of bSnap.docs) {
+            await run(() => d.ref.delete());
+            if (typeof _pubBooksMap !== "undefined") _pubBooksMap.delete(d.id);
+            if (typeof _mineBooksMap !== "undefined") _mineBooksMap.delete(d.id);
+            if (typeof _adminBooksMap !== "undefined") _adminBooksMap.delete(d.id);
+          }
+        } catch (be) {
+          if (be && be.code === "permission-denied") throw be;
+          console.warn("user books cleanup:", be);
+        }
+
+        // 2. Delete user's wishlists
+        try {
+          const wSnap = await run(() => cloudDb.collection("wishlists").where("uid", "==", targetUid).get());
+          for (const d of wSnap.docs) {
+            await run(() => d.ref.delete());
+          }
+        } catch (we) {
+          console.warn("user wishlists cleanup:", we);
+        }
+
+        // 3. Free nickname(s)
+        let nickDeleted = false;
+        try {
+          const nSnap = await run(() => cloudDb.collection("nicknames").where("uid", "==", targetUid).get());
+          for (const d of nSnap.docs) {
+            await run(() => d.ref.delete());
+            nickDeleted = true;
+          }
+        } catch (ne) {
+          if (ne && ne.code === "permission-denied" && !targetNl) throw ne;
+        }
+        if (!nickDeleted && targetNl) {
+          try {
+            const ns = await run(() => cloudDb.collection("nicknames").doc(targetNl).get());
+            if (ns.exists && ns.data() && ns.data().uid === targetUid) {
+              await run(() => ns.ref.delete());
+            }
+          } catch (ne2) {
+            if (ne2 && ne2.code === "permission-denied") throw ne2;
+          }
+        }
+
+        // 4. Owner-level cleanup: admins & referrals
+        if (owner) {
+          try { await run(() => cloudDb.collection("admins").doc(targetUid).delete()); } catch (ae) {}
+          try { await run(() => cloudDb.collection("referrals").doc(targetUid).delete()); } catch (re) {}
+          cloudAdmins = cloudAdmins.filter(a => a.uid !== targetUid);
+        }
+
+        // 5. Delete public user doc & write deletedUsers tombstone so Auth cleans up on next sign-in/re-register
+        await run(() => cloudDb.collection("deletedUsers").doc(targetUid).set({
+          uid: targetUid,
+          nick: targetNick,
+          deletedAt: Date.now(),
+          deletedBy: me.uid
+        }));
+        await run(() => cloudDb.collection("users").doc(targetUid).delete());
+
+        // 6. Clean local caches
+        try {
+          const lRaw = JSON.parse(localStorage.getItem(LEADER_KEY) || "[]");
+          if (Array.isArray(lRaw)) {
+            localStorage.setItem(LEADER_KEY, JSON.stringify(lRaw.filter(x => x && x.uid !== targetUid)));
+          }
+        } catch (le) {}
+        try {
+          const uRaw = getUsers();
+          if (Array.isArray(uRaw)) saveUsers(uRaw.filter(x => x && x.uid !== targetUid));
+        } catch (ue) {}
+        adminUsersCache = adminUsersCache.filter(x => x && x.uid !== targetUid);
+        if (typeof rebuildCloudBooks === "function") rebuildCloudBooks();
+        renderAdminUsers();
+        if (typeof window.renderLeaderboard === "function") window.renderLeaderboard();
+        if (window.mailAdmin) {
+          window.mailAdmin("FOYDALANUVCHI O‘CHIRILDI — @" + (targetNick || targetUid), {
+            "Hodisa": "Foydalanuvchi admin tomonidan o‘chirildi",
+            "Foydalanuvchi": "@" + (targetNick || targetUid),
+            "UID": targetUid,
+            "Kim o‘chirdi": me.email || me.displayName || me.uid
+          });
+        }
+        ov.remove();
+        showToast("✅ @" + (targetNick || "Foydalanuvchi") + " butunlay o‘chirildi.");
+      } catch (err) {
+        yes.disabled = false;
+        yes.textContent = "Ha, butunlay o‘chirish";
+        if (err && err.code === "permission-denied") {
+          if (owner && window.showRulesFixModal) {
+            ov.remove();
+            window.showRulesFixModal(err);
+          } else {
+            errEl.textContent = "❌ Ruxsat yetarli emas (permission-denied). Sayt egasi 🔐 Rules ni yangilashi kerak.";
+          }
+        } else {
+          errEl.textContent = "❌ Xatolik: " + (err.code || err.message || err);
+        }
+      }
+    };
+    acts.append(yes, no);
+    box.append(x, h, p, errEl, acts);
+    ov.append(box);
+    document.body.append(ov);
+  };
 
   function openOwnerBalanceModal(u) {
     const canPts = !!(window.canAdminPoints && window.canAdminPoints());
@@ -3499,6 +3661,12 @@ setTimeout(observeReveals, 100);
         const item = map.get(key);
         if (item) item.booksCount = (item.booksCount || 0) + 1;
       });
+    }
+    if (hasCloud()) {
+      try {
+        const delSnap = await cloudDb.collection("deletedUsers").get();
+        delSnap.forEach(d => { map.delete(d.id); });
+      } catch (de) {}
     }
     adminUsersCache = Array.from(map.values()).sort((a, b) => {
       const dt = (b.updatedAt || 0) - (a.updatedAt || 0);
@@ -3975,6 +4143,198 @@ setTimeout(observeReveals, 100);
 
   window.googleSignOut = () => { if (window.fbAuth) window.fbAuth.signOut(); else setSession(null); };
 
+  const purgeLocalUserStorage = (uid, nick) => {
+    const nl = String(nick || "").trim().toLowerCase();
+    const keys = [
+      POINTS_KEY, COIN_KEY, HISTORY_KEY, RATINGS_KEY,
+      "kitobcoin_profile_v1_" + uid,
+      "kitobcoin_settings_v1_" + uid,
+      "kitobcoin_quiz_done_v1_" + uid,
+      "kitobcoin_notifs_v1_" + uid,
+      "kitobcoin_days_v1_" + uid,
+      "kitobcoin_monthly_v1_" + uid,
+      "kc_pts_override_" + uid,
+      SESSION_KEY
+    ];
+    keys.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    try {
+      const uRaw = getUsers();
+      if (Array.isArray(uRaw)) saveUsers(uRaw.filter(x => x && x.uid !== uid));
+    } catch (e) {}
+    try {
+      const lRaw = JSON.parse(localStorage.getItem(LEADER_KEY) || "[]");
+      if (Array.isArray(lRaw)) {
+        localStorage.setItem(LEADER_KEY, JSON.stringify(lRaw.filter(x => x && x.uid !== uid && (!nl || String(x.nickname || "").toLowerCase() !== nl))));
+      }
+    } catch (e) {}
+  };
+
+  window.openDeleteAccountModal = function () {
+    const fu = window.fbAuth && window.fbAuth.currentUser;
+    const u = window.kitobCoinCurrentUser;
+    if (!fu || !u) {
+      if (typeof showToast === "function") showToast("Avval akkauntga kiring.");
+      return;
+    }
+    const providers = (fu.providerData || []).map(p => p && p.providerId).filter(Boolean);
+    const hasPassword = providers.includes("password");
+    const hasGoogle = providers.includes("google.com");
+
+    const ov = document.createElement("div"); ov.className = "auth-overlay";
+    const box = document.createElement("section"); box.className = "auth-box";
+    const x = document.createElement("button"); x.type = "button"; x.className = "auth-close"; x.textContent = "×";
+    const h = document.createElement("h2"); h.textContent = "🗑 Akkauntni butunlay o‘chirish";
+    const p = document.createElement("p");
+    p.style.cssText = "font-size:14px;line-height:1.55;color:var(--muted)";
+    p.textContent = "Diqqat! Akkauntingiz, profilingiz, kitoblaringiz va barcha ma’lumotlaringiz butunlay o‘chiriladi. O‘chirilgach shu Gmail va nickname bilan qayta ro‘yxatdan o‘ta olasiz.";
+
+    let passWrap = null, passInp = null;
+    if (hasPassword) {
+      passWrap = document.createElement("label");
+      passWrap.style.cssText = "display:block;margin-top:12px;font-size:13px;color:var(--muted)";
+      passWrap.textContent = "Parolingizni tasdiqlang";
+      passInp = document.createElement("input");
+      passInp.type = "password";
+      passInp.placeholder = "Joriy parol";
+      passInp.autocomplete = "current-password";
+      passInp.style.marginTop = "6px";
+      passWrap.append(passInp);
+    } else if (hasGoogle) {
+      const gn = document.createElement("p");
+      gn.style.cssText = "font-size:13px;color:var(--cyan);margin-top:10px";
+      gn.textContent = "Tasdiqlash uchun Google oynasi orqali qayta kirasiz.";
+      passWrap = gn;
+    }
+
+    const errEl = document.createElement("div");
+    errEl.style.cssText = "color:var(--danger);font-size:13px;margin-top:8px;min-height:18px";
+    const acts = document.createElement("div"); acts.style.cssText = "display:grid;gap:8px;margin-top:14px";
+    const yes = document.createElement("button"); yes.type = "button"; yes.className = "btn secondary danger full"; yes.textContent = "Ha, butunlay o‘chirish";
+    const no = document.createElement("button"); no.type = "button"; no.className = "btn secondary full"; no.textContent = "Bekor qilish";
+    x.onclick = no.onclick = () => ov.remove();
+
+    yes.onclick = async () => {
+      errEl.textContent = "";
+      if (hasPassword && (!passInp || !passInp.value)) {
+        errEl.textContent = "Davom etish uchun parolingizni kiriting.";
+        if (passInp) passInp.focus();
+        return;
+      }
+      yes.disabled = true;
+      yes.textContent = "⏳ O‘chirilmoqda...";
+      try {
+        // 1. Re-authenticate first so Firestore isn't wiped on wrong password / cancelled popup
+        if (hasPassword && fu.email) {
+          const cred = window.firebase.auth.EmailAuthProvider.credential(fu.email, passInp.value);
+          await fu.reauthenticateWithCredential(cred);
+        } else if (hasGoogle) {
+          await fu.reauthenticateWithPopup(new window.firebase.auth.GoogleAuthProvider());
+        }
+        try { await fu.getIdToken(true); } catch (te) {}
+
+        const uid = fu.uid;
+        const nick = (window.kitobCoinProfile && window.kitobCoinProfile.nickname) || u.displayName || "";
+        const nl = String(nick).trim().toLowerCase();
+        const email = fu.email || u.email || "";
+
+        // 2. Purge Firestore documents while request.auth is still valid
+        if (hasCloud()) {
+          // Books owned by user
+          try {
+            const bSnap = await cloudDb.collection("books").where("ownerUid", "==", uid).get();
+            for (const d of bSnap.docs) {
+              await d.ref.delete();
+              if (typeof _pubBooksMap !== "undefined") _pubBooksMap.delete(d.id);
+              if (typeof _mineBooksMap !== "undefined") _mineBooksMap.delete(d.id);
+              if (typeof _adminBooksMap !== "undefined") _adminBooksMap.delete(d.id);
+            }
+          } catch (be) {
+            if (be && be.code === "permission-denied") throw be;
+          }
+
+          // Wishlists owned by user
+          try {
+            const wSnap = await cloudDb.collection("wishlists").where("uid", "==", uid).get();
+            for (const d of wSnap.docs) await d.ref.delete();
+          } catch (we) {}
+
+          // Free nickname(s)
+          let nickDeleted = false;
+          try {
+            const nSnap = await cloudDb.collection("nicknames").where("uid", "==", uid).get();
+            for (const d of nSnap.docs) { await d.ref.delete(); nickDeleted = true; }
+          } catch (ne) {}
+          if (!nickDeleted && nl) {
+            try {
+              const ns = await cloudDb.collection("nicknames").doc(nl).get();
+              if (ns.exists && ns.data() && ns.data().uid === uid) await ns.ref.delete();
+            } catch (ne2) {
+              if (ne2 && ne2.code === "permission-denied") throw ne2;
+            }
+          }
+
+          // Admin, referral, deletedUsers, private, users docs
+          try { await cloudDb.collection("admins").doc(uid).delete(); } catch (ae) {}
+          try { await cloudDb.collection("referrals").doc(uid).delete(); } catch (re) {}
+          try { await cloudDb.collection("deletedUsers").doc(uid).delete(); } catch (de) {}
+          try { await cloudDb.collection("private").doc(uid).delete(); } catch (pe) {
+            if (pe && pe.code === "permission-denied") throw pe;
+          }
+          await cloudDb.collection("users").doc(uid).delete();
+        }
+
+        // 3. Delete Firebase Auth account so Gmail is immediately released
+        await fu.delete();
+
+        // 4. Local cleanup & UI reset
+        cloudAdmins = cloudAdmins.filter(a => a.uid !== uid);
+        adminUsersCache = adminUsersCache.filter(x => x && x.uid !== uid);
+        purgeLocalUserStorage(uid, nick);
+        if (typeof rebuildCloudBooks === "function") rebuildCloudBooks();
+        setSession(null);
+        ov.remove();
+        showPage("home");
+        if (window.mailAdmin) {
+          window.mailAdmin("AKKAUNT O‘CHIRILDI — @" + (nick || uid), {
+            "Hodisa": "Foydalanuvchi o‘z akkauntini butunlay o‘chirdi",
+            "Nickname": nick || "—",
+            "Email": email || "—",
+            "UID": uid
+          });
+        }
+        showToast("✅ Akkauntingiz butunlay o‘chirildi. Xohlasangiz qayta ro‘yxatdan o‘tishingiz mumkin.");
+      } catch (err) {
+        yes.disabled = false;
+        yes.textContent = "Ha, butunlay o‘chirish";
+        const c = (err && err.code) || "";
+        if (c.includes("wrong-password") || c.includes("invalid-credential") || c.includes("invalid-login")) {
+          errEl.textContent = "Parol noto‘g‘ri kiritildi.";
+        } else if (c.includes("popup-closed") || c.includes("cancelled")) {
+          errEl.textContent = "Tasdiqlash bekor qilindi.";
+        } else if (c.includes("requires-recent-login")) {
+          errEl.textContent = "Xavfsizlik uchun akkauntdan chiqib, qayta kiring va yana urining.";
+        } else if (c === "permission-denied") {
+          if (window.isOwner && window.isOwner() && window.showRulesFixModal) {
+            ov.remove();
+            window.showRulesFixModal(err);
+          } else {
+            errEl.textContent = "❌ Ruxsat xatosi (permission-denied). Sayt egasi 🔐 Rules ni yangilashi kerak.";
+          }
+        } else {
+          errEl.textContent = "❌ Xatolik: " + (c || (err && err.message) || err);
+        }
+      }
+    };
+
+    acts.append(yes, no);
+    box.append(x, h, p);
+    if (passWrap) box.append(passWrap);
+    box.append(errEl, acts);
+    ov.append(box);
+    document.body.append(ov);
+    if (passInp) setTimeout(() => passInp.focus(), 50);
+  };
+
   const authErr = (err) => {
     const c = err && err.code || "";
     if (c.includes("email-already-in-use")) return "Bu Gmail bilan akkaunt mavjud.";
@@ -4023,7 +4383,44 @@ setTimeout(observeReveals, 100);
           return;
         }
       }
-      cred = await window.fbAuth.createUserWithEmailAndPassword(email, password);
+      try {
+        cred = await window.fbAuth.createUserWithEmailAndPassword(email, password);
+      } catch (createErr) {
+        const cCode = (createErr && createErr.code) || "";
+        if (cCode.includes("email-already-in-use")) {
+          // Check if this Gmail belongs to an admin-deleted user and clean it up seamlessly
+          let oldCred = null;
+          try {
+            oldCred = await window.fbAuth.signInWithEmailAndPassword(email, password);
+          } catch (signErr) {
+            status("Bu Gmail band. Agar eski akkauntingiz admin tomonidan o‘chirilgan bo‘lsa, avval eski parolingiz bilan «Kirish» qiling (yoki parolni tiklang) va qayta oching.", true);
+            return;
+          }
+          const oldUser = oldCred && oldCred.user;
+          let isDeletedMarker = false;
+          if (oldUser) {
+            try {
+              const delSnap = await cloudDb.collection("deletedUsers").doc(oldUser.uid).get();
+              isDeletedMarker = !!(delSnap && delSnap.exists);
+            } catch (de) {}
+          }
+          if (oldUser && isDeletedMarker) {
+            try { await cloudDb.collection("private").doc(oldUser.uid).delete(); } catch (x) {}
+            try { await cloudDb.collection("users").doc(oldUser.uid).delete(); } catch (x) {}
+            try { await cloudDb.collection("referrals").doc(oldUser.uid).delete(); } catch (x) {}
+            try { await cloudDb.collection("deletedUsers").doc(oldUser.uid).delete(); } catch (x) {}
+            purgeLocalUserStorage(oldUser.uid, "");
+            await oldUser.delete();
+            cred = await window.fbAuth.createUserWithEmailAndPassword(email, password);
+          } else {
+            try { await window.fbAuth.signOut(); } catch (x) {}
+            status("Bu Gmail bilan faol akkaunt mavjud.", true);
+            return;
+          }
+        } else {
+          throw createErr;
+        }
+      }
       const uid = cred.user.uid, createdAt = new Date().toISOString(), code = randomCode();
       const regLoc = typeof window.collectRegisterLocation === "function"
         ? await window.collectRegisterLocation()
@@ -4341,7 +4738,33 @@ setTimeout(observeReveals, 100);
       if (!fu) { setSession(null); return; }
       try { if (fu.emailVerified) await fu.getIdToken(true); } catch (e) {}
       try {
-        const [pub, priv] = await Promise.all([cloudDb.collection("users").doc(fu.uid).get(), cloudDb.collection("private").doc(fu.uid).get()]);
+        const [pub, priv, delSnap] = await Promise.all([
+          cloudDb.collection("users").doc(fu.uid).get(),
+          cloudDb.collection("private").doc(fu.uid).get(),
+          cloudDb.collection("deletedUsers").doc(fu.uid).get().catch(() => ({ exists: false }))
+        ]);
+        if (delSnap && delSnap.exists) {
+          try { await cloudDb.collection("private").doc(fu.uid).delete(); } catch (x) {}
+          try { await cloudDb.collection("users").doc(fu.uid).delete(); } catch (x) {}
+          try { await cloudDb.collection("referrals").doc(fu.uid).delete(); } catch (x) {}
+          try { await cloudDb.collection("deletedUsers").doc(fu.uid).delete(); } catch (x) {}
+          purgeLocalUserStorage(fu.uid, "");
+          let authDeleted = false;
+          try {
+            await fu.delete();
+            authDeleted = true;
+          } catch (delErr) {
+            try { await window.fbAuth.signOut(); } catch (x) {}
+          }
+          setSession(null);
+          if (authDeleted) {
+            if (typeof openAuth === "function") openAuth("register");
+            showToast("Akkauntingiz admin tomonidan o‘chirilgan edi. Endi qayta ro‘yxatdan o‘tishingiz mumkin.");
+          } else {
+            showToast("Akkauntingiz admin tomonidan o‘chirilgan. Qayta ochish uchun ro‘yxatdan o‘ting.");
+          }
+          return;
+        }
         const a = pub.exists ? pub.data() : {}, b = priv.exists ? priv.data() : {};
         setSession({ uid: fu.uid, nickname: a.nickname || (fu.email || "").split("@")[0], email: fu.email, emailVerified: !!fu.emailVerified, gender: b.gender, age: b.age, code: b.code, createdAt: b.createdAt, ownerLocation: a.ownerLocation || b.ownerLocation || null });
       } catch (err) { console.warn("profil yuklanmadi", err); setSession({ uid: fu.uid, nickname: (fu.email || "").split("@")[0], email: fu.email, emailVerified: !!fu.emailVerified }); }
@@ -5480,6 +5903,11 @@ service cloud.firestore {
     function canAct(field) {
       return !restrictedUntil('ban') && !restrictedUntil(field);
     }
+    function notOwnerOrAdminTarget(uid) {
+      return !exists(/databases/$(database)/documents/admins/$(uid))
+        && (!exists(/databases/$(database)/documents/config/platform)
+            || uid != get(/databases/$(database)/documents/config/platform).data.ownerUid);
+    }
 
     // ---------- Platforma sozlamalari (ega UID -> 20:1 komissiya uchun) ----------
     match /config/{docId} {
@@ -5491,13 +5919,18 @@ service cloud.firestore {
     match /admins/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || adminPerm('canViewAdmins', true) || adminPerm('canViewUsers', false));
       allow list: if adminPerm('canViewAdmins', true) || adminPerm('canViewUsers', false);
-      allow create, update, delete: if isOwner();
+      allow create, update: if isOwner();
+      allow delete: if isOwner() || (signedIn() && request.auth.uid == uid);
     }
 
     // ---------- Mavjud to'plamlar ----------
     match /nicknames/{nick} {
       allow get: if true;
+      allow list: if isOwner() || adminPerm('canViewUsers', false) || adminPerm('canModerate', true) || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow delete: if isOwner()
+        || (signedIn() && resource.data.uid == request.auth.uid)
+        || ((adminPerm('canViewUsers', false) || adminPerm('canModerate', true)) && notOwnerOrAdminTarget(resource.data.uid));
     }
 
     match /private/{uid} {
@@ -5515,7 +5948,18 @@ service cloud.firestore {
             && request.resource.data.points is int
             && request.resource.data.points >= 0
             && request.resource.data.points <= 1000000);
-      allow delete: if isOwner();
+      allow delete: if isOwner()
+        || (signedIn() && request.auth.uid == uid)
+        || ((adminPerm('canViewUsers', false) || adminPerm('canModerate', true)) && notOwnerOrAdminTarget(uid));
+    }
+
+    // ---------- O'chirilgan akkauntlar belgisi (Auth tozalash va qayta ro'yxatdan o'tish uchun) ----------
+    match /deletedUsers/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isOwner() || adminPerm('canViewUsers', false) || adminPerm('canModerate', true));
+      allow list: if isOwner() || adminPerm('canViewUsers', false) || adminPerm('canModerate', true);
+      allow create, update: if isOwner()
+        || ((adminPerm('canViewUsers', false) || adminPerm('canModerate', true)) && notOwnerOrAdminTarget(uid));
+      allow delete: if isOwner() || (signedIn() && request.auth.uid == uid);
     }
 
     // ---------- Kitoblar ----------
@@ -5546,7 +5990,9 @@ service cloud.firestore {
                       || get(/databases/$(database)/documents/exchanges/$(request.resource.data.exchangedBy)).data.takeId == id))
             ))
       );
-      allow delete: if adminPerm('canApproveBooks', true);
+      allow delete: if adminPerm('canApproveBooks', true)
+        || adminPerm('canViewUsers', false)
+        || (signedIn() && resource.data.ownerUid == request.auth.uid);
     }
 
     // ---------- Chat ----------
@@ -5681,7 +6127,7 @@ service cloud.firestore {
         && request.resource.data.title.size() >= 2
         && request.resource.data.title.size() <= 100
         && !restrictedUntil('ban');
-      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || adminPerm('canApproveBooks', true));
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || adminPerm('canApproveBooks', true) || adminPerm('canViewUsers', false));
       allow update: if false;
     }
 
@@ -5817,7 +6263,7 @@ service cloud.firestore {
             && request.resource.data.status == 'rewarded'
             && request.resource.data.friendUid == resource.data.friendUid
             && request.resource.data.referrerUid == resource.data.referrerUid);
-      allow delete: if isOwner();
+      allow delete: if isOwner() || (signedIn() && request.auth.uid == uid);
     }
   }
 }`;
@@ -8322,6 +8768,10 @@ window.renderNotifs = function () {
     if (window.googleSignOut) window.googleSignOut();
     showPage('home');
   });
+  const _stDel = $('stDeleteAccount');
+  if (_stDel) _stDel.addEventListener('click', () => {
+    if (typeof window.openDeleteAccountModal === 'function') window.openDeleteAccountModal();
+  });
 
   // ---------- Sahifani to‘ldirish ----------
   window.renderSettings = function () {
@@ -9322,7 +9772,12 @@ window.renderNotifs = function () {
     ["Kitobni o‘qib tugatdim","Я дочитал(а) книгу","Finished reading"],
     ["Kitobni o‘qib tugatdim — Test","Я дочитал(а) книгу — Тест","Finished reading — Quiz"],
     ["Sahifalar soni (test uchun, ixtiyoriy)","Количество страниц (для теста, необязательно)","Page count (for quiz, optional)"],
-    ["Yaqin nuqta","Рядом со мной","Nearby map"]
+    ["Yaqin nuqta","Рядом со мной","Nearby map"],
+    ["Akkauntni butunlay o‘chirish","Удалить аккаунт навсегда","Delete account permanently"],
+    ["Akkauntni o‘chirish","Удалить аккаунт","Delete account"],
+    ["Foydalanuvchini o‘chirish","Удалить пользователя","Delete user"],
+    ["Parolingizni tasdiqlang","Подтвердите пароль","Confirm your password"],
+    ["Ha, butunlay o‘chirish","Да, удалить навсегда","Yes, delete permanently"]
   ];
   var MAP = {};
   D.forEach(function (r) { MAP[r[0]] = { ru: r[1], en: r[2] }; });
