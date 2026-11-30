@@ -1215,10 +1215,30 @@ html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3e
       </select>
       <input id="bookLocDistrictCustom" type="text" placeholder="Tanlang" maxlength="60" hidden style="margin-top:6px">
     </label>
-    <label>Shahar / Qishloq<input id="bookLocCity" type="text" placeholder="Tanlang" maxlength="60"></label>
-    <label>Mahalla<input id="bookLocMahalla" type="text" placeholder="Tanlang" maxlength="60"></label>
-    <label>Ko‘cha<input id="bookLocStreet" type="text" placeholder="Tanlang" maxlength="80"></label>
-    <label>Maktab / Mo‘ljal<input id="bookLocSchool" type="text" placeholder="Tanlang" maxlength="80"></label>
+    <label>Shahar / Qishloq
+      <select id="bookLocCity">
+        <option value="">Tanlang</option>
+      </select>
+      <input id="bookLocCityCustom" type="text" placeholder="Tanlang" maxlength="60" hidden style="margin-top:6px">
+    </label>
+    <label>Mahalla
+      <select id="bookLocMahalla">
+        <option value="">Tanlang</option>
+      </select>
+      <input id="bookLocMahallaCustom" type="text" placeholder="Tanlang" maxlength="60" hidden style="margin-top:6px">
+    </label>
+    <label>Ko‘cha
+      <select id="bookLocStreet">
+        <option value="">Tanlang</option>
+      </select>
+      <input id="bookLocStreetCustom" type="text" placeholder="Tanlang" maxlength="80" hidden style="margin-top:6px">
+    </label>
+    <label>Maktab / Mo‘ljal
+      <select id="bookLocSchool">
+        <option value="">Tanlang</option>
+      </select>
+      <input id="bookLocSchoolCustom" type="text" placeholder="Tanlang" maxlength="80" hidden style="margin-top:6px">
+    </label>
   </div>
   <input type="hidden" id="bookLocLat">
   <input type="hidden" id="bookLocLng">
@@ -1529,7 +1549,7 @@ html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3e
   <div class="ref-head">
     <div>
       <strong class="ref-title">🎁 Do‘stlarni taklif qilish</strong>
-      <span class="ref-sub">Do‘stingiz ro‘yxatdan o‘tib 1-kitobini tasdiqlatsa, ikkalangizga +5 🪙 Coin va +10 ⭐ ball beriladi</span>
+      <span class="ref-sub">Do‘stingiz taklif kodingiz/havolangiz orqali ilk bor ro‘yxatdan o‘tsa, ikkalangizga +3 🪙 Coin va +7 ⭐ ball beriladi</span>
     </div>
     <span class="ref-code-pill">Kod: <b id="refCodeBadge">—</b></span>
   </div>
@@ -1727,10 +1747,30 @@ html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3e
             </select>
             <input id="regLocDistrictCustom" type="text" placeholder="Tanlang" maxlength="60" hidden style="margin-top:6px">
           </label>
-          <label>Shahar / Qishloq<input id="regLocCity" type="text" placeholder="Tanlang" maxlength="60"></label>
-          <label>Mahalla<input id="regLocMahalla" type="text" placeholder="Tanlang" maxlength="60"></label>
-          <label>Ko‘cha<input id="regLocStreet" type="text" placeholder="Tanlang" maxlength="80"></label>
-          <label>Maktab<input id="regLocSchool" type="text" placeholder="Tanlang" maxlength="80"></label>
+          <label>Shahar / Qishloq
+            <select id="regLocCity">
+              <option value="">Tanlang</option>
+            </select>
+            <input id="regLocCityCustom" type="text" placeholder="Tanlang" maxlength="60" hidden style="margin-top:6px">
+          </label>
+          <label>Mahalla
+            <select id="regLocMahalla">
+              <option value="">Tanlang</option>
+            </select>
+            <input id="regLocMahallaCustom" type="text" placeholder="Tanlang" maxlength="60" hidden style="margin-top:6px">
+          </label>
+          <label>Ko‘cha
+            <select id="regLocStreet">
+              <option value="">Tanlang</option>
+            </select>
+            <input id="regLocStreetCustom" type="text" placeholder="Tanlang" maxlength="80" hidden style="margin-top:6px">
+          </label>
+          <label>Maktab
+            <select id="regLocSchool">
+              <option value="">Tanlang</option>
+            </select>
+            <input id="regLocSchoolCustom" type="text" placeholder="Tanlang" maxlength="80" hidden style="margin-top:6px">
+          </label>
         </div>
         <input type="hidden" id="regLocLat">
         <input type="hidden" id="regLocLng">
@@ -2818,14 +2858,15 @@ document.getElementById('addBookForm').addEventListener('submit', event => {
         }
 
         event.target.reset();
-        ['bookLocLat', 'bookLocLng', 'bookLocFormatted', 'bookLocDistrictCustom'].forEach(id => {
+        ['bookLocLat', 'bookLocLng', 'bookLocFormatted', 'bookLocDistrictCustom', 'bookLocCityCustom', 'bookLocMahallaCustom', 'bookLocStreetCustom', 'bookLocSchoolCustom'].forEach(id => {
             const el = document.getElementById(id);
             if (el) {
                 el.value = '';
-                if (id === 'bookLocDistrictCustom') el.hidden = true;
+                if (id.endsWith('Custom')) el.hidden = true;
             }
         });
         if (typeof window.__syncLocDistricts === 'function') window.__syncLocDistricts('bookLoc', '');
+        if (typeof window.__resetLocPlaces === 'function') window.__resetLocPlaces('bookLoc');
         const _addLocSt = document.getElementById('addLocStatus');
         if (_addLocSt) { _addLocSt.textContent = ''; _addLocSt.style.color = ''; }
         if (_exModeInp) _exModeInp.value = 'both';
@@ -3023,11 +3064,45 @@ setTimeout(observeReveals, 100);
 
   // ---------- Referal havolasini (?ref=...) ushlash ----------
   const REF_PENDING_KEY = "kitobcoin_pending_ref";
+  async function hashEmailHex(email) {
+    const norm = String(email || "").trim().toLowerCase();
+    if (!norm) return "";
+    try {
+      if (window.crypto && crypto.subtle && typeof TextEncoder !== "undefined") {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(norm));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+    } catch (e) {}
+    let h = 2166136261;
+    for (let i = 0; i < norm.length; i++) { h ^= norm.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return "fnv_" + (h >>> 0).toString(16);
+  }
+  async function markEmailRegisteredInCloud(email, uid, refUsed) {
+    if (!email || typeof cloudDb === "undefined" || !cloudDb) return;
+    try {
+      const eh = await hashEmailHex(email);
+      if (!eh) return;
+      const docRef = cloudDb.collection("referralClaims").doc(eh);
+      const snap = await docRef.get().catch(() => null);
+      if (snap && snap.exists) return;
+      await docRef.set({ used: true, uid: uid || "", refUsed: !!refUsed, at: Date.now() });
+    } catch (e) {}
+  }
   try {
     const urlRef = new URLSearchParams(location.search).get("ref") || (location.hash.match(/ref=([a-zA-Z0-9_]{3,20})/i) || [])[1] || "";
     const cleanRef = String(urlRef).replace(/^@/, "").trim();
     if (/^[a-zA-Z0-9_]{3,20}$/.test(cleanRef)) {
-      localStorage.setItem(REF_PENDING_KEY, cleanRef);
+      const alreadySignedIn = !!localStorage.getItem(SESSION_KEY) || !!window.kitobCoinCurrentUser;
+      if (alreadySignedIn) {
+        localStorage.removeItem(REF_PENDING_KEY);
+        setTimeout(() => {
+          if (typeof showToast === "function") {
+            showToast("ℹ️ Siz allaqachon ro‘yxatdan o‘tgansiz — taklif bonusi faqat oldin ro‘yxatdan o‘tmagan foydalanuvchiga beriladi.");
+          }
+        }, 900);
+      } else {
+        localStorage.setItem(REF_PENDING_KEY, cleanRef);
+      }
     }
   } catch (e) {}
 
@@ -4440,6 +4515,7 @@ setTimeout(observeReveals, 100);
     const btn = e.target.querySelector("button[type=submit]");
     btn.disabled = true;
     let cred = null;
+    let wasDeletedAccount = false;
     try {
       status("Akkaunt yaratilmoqda...");
       if ((await cloudDb.collection("nicknames").doc(nl).get()).exists) { status("Bu nickname band. Boshqasini tanlang.", true); return; }
@@ -4476,6 +4552,7 @@ setTimeout(observeReveals, 100);
             } catch (de) {}
           }
           if (oldUser && isDeletedMarker) {
+            wasDeletedAccount = true;
             try { await cloudDb.collection("private").doc(oldUser.uid).delete(); } catch (x) {}
             try { await cloudDb.collection("users").doc(oldUser.uid).delete(); } catch (x) {}
             try { await cloudDb.collection("referrals").doc(oldUser.uid).delete(); } catch (x) {}
@@ -4493,6 +4570,17 @@ setTimeout(observeReveals, 100);
         }
       }
       const uid = cred.user.uid, createdAt = new Date().toISOString(), code = randomCode();
+      const emailHash = await hashEmailHex(email);
+      let claimExists = false;
+      if (emailHash) {
+        try {
+          const clSnap = await cloudDb.collection("referralClaims").doc(emailHash).get();
+          claimExists = !!(clSnap && clSnap.exists);
+        } catch (ce) {}
+      }
+      const alreadyRegisteredBefore = !!wasDeletedAccount || claimExists;
+      const refEligible = !!(referrerUid && referrerUid !== uid && !alreadyRegisteredBefore);
+
       const regLoc = typeof window.collectRegisterLocation === "function"
         ? await window.collectRegisterLocation()
         : null;
@@ -4505,7 +4593,7 @@ setTimeout(observeReveals, 100);
           userDoc.publicRegion = [regLoc.region, regLoc.district].filter(Boolean).join(", ");
         }
       }
-      if (referrerUid && referrerUid !== uid) {
+      if (refEligible) {
         userDoc.invitedBy = referrerUid;
         userDoc.invitedByNick = referrerNick;
       }
@@ -4524,15 +4612,24 @@ setTimeout(observeReveals, 100);
           });
         } catch (ex) {}
       }
-      if (referrerUid && referrerUid !== uid) {
+      if (emailHash && !claimExists) {
+        batch.set(cloudDb.collection("referralClaims").doc(emailHash), {
+          used: true,
+          uid: uid,
+          refUsed: refEligible,
+          at: Date.now()
+        });
+      }
+      if (refEligible) {
         batch.set(cloudDb.collection("referrals").doc(uid), {
           friendUid: uid,
           friendNick: nickname,
           referrerUid: referrerUid,
           referrerNick: referrerNick,
           status: "pending",
-          bonusCoins: 5,
-          bonusPoints: 10,
+          bonusCoins: 3,
+          bonusPoints: 7,
+          source: typedRef ? "code" : "link",
           createdAt: Date.now()
         });
       }
@@ -4540,12 +4637,22 @@ setTimeout(observeReveals, 100);
       catch (err) { try { await cred.user.delete(); } catch (x) {} throw err; }
       try { localStorage.removeItem(REF_PENDING_KEY); } catch (x) {}
       try { await cred.user.sendEmailVerification(); } catch (x) {}
-      const rec = { uid, nickname, nicknameLower: nl, email, gender, age, code, createdAt, invitedByNick: referrerNick, ownerLocation: regLoc || null };
+      let rewardedNow = false;
+      if (refEligible && typeof window.grantReferralBonusOnRegister === "function") {
+        try {
+          rewardedNow = await window.grantReferralBonusOnRegister(uid, referrerUid, nickname, referrerNick);
+        } catch (rx) {}
+      }
+      const rec = { uid, nickname, nicknameLower: nl, email, gender, age, code, createdAt, invitedByNick: refEligible ? referrerNick : "", ownerLocation: regLoc || null };
       setSession(rec);
       e.target.reset(); closeAuth(); showPage("cabinet");
-      showToast(referrerUid
-        ? "🎉 Akkaunt ochildi! 1-kitobingiz tasdiqlansa +5 🪙 Coin va +10 ⭐ ball olasiz."
-        : "🎉 Akkaunt ochildi! Emailingizga tasdiqlash xati yuborildi.");
+      showToast(refEligible
+        ? (rewardedNow
+          ? "🎉 Akkaunt ochildi! Taklif bonusi: +3 🪙 Coin va +7 ⭐ ball berildi."
+          : "🎉 Akkaunt ochildi! Taklif bonusi (+3 🪙, +7 ⭐) hisoblanmoqda.")
+        : (referrerUid && alreadyRegisteredBefore
+          ? "🎉 Akkaunt ochildi! Bu email oldin ro‘yxatdan o‘tgani uchun taklif bonusi berilmadi."
+          : "🎉 Akkaunt ochildi! Emailingizga tasdiqlash xati yuborildi."));
       try { await notifyAdmin(rec); } catch (x) { console.warn("Email yuborilmadi:", x); }
     } catch (err) {
       status(authErr(err), true);
@@ -4557,7 +4664,10 @@ setTimeout(observeReveals, 100);
     e.preventDefault();
     if (needAuth()) return;
     try {
-      await window.fbAuth.signInWithEmailAndPassword($("loginNickname").value.trim().toLowerCase(), $("loginPassword").value);
+      const loginEmail = $("loginNickname").value.trim().toLowerCase();
+      const res = await window.fbAuth.signInWithEmailAndPassword(loginEmail, $("loginPassword").value);
+      try { localStorage.removeItem(REF_PENDING_KEY); } catch (x) {}
+      if (res && res.user) markEmailRegisteredInCloud(loginEmail, res.user.uid, false);
       e.target.reset(); closeAuth(); showPage("cabinet");
     } catch (err) { status(authErr(err), true); }
   });
@@ -4837,6 +4947,8 @@ setTimeout(observeReveals, 100);
           }
           return;
         }
+        try { localStorage.removeItem(REF_PENDING_KEY); } catch (x) {}
+        if (fu.email) markEmailRegisteredInCloud(fu.email, fu.uid, false);
         const a = pub.exists ? pub.data() : {}, b = priv.exists ? priv.data() : {};
         setSession({ uid: fu.uid, nickname: a.nickname || (fu.email || "").split("@")[0], email: fu.email, emailVerified: !!fu.emailVerified, gender: b.gender, age: b.age, code: b.code, createdAt: b.createdAt, ownerLocation: a.ownerLocation || b.ownerLocation || null });
       } catch (err) { console.warn("profil yuklanmadi", err); setSession({ uid: fu.uid, nickname: (fu.email || "").split("@")[0], email: fu.email, emailVerified: !!fu.emailVerified }); }
@@ -5164,9 +5276,11 @@ setTimeout(observeReveals, 100);
           if (isRefGrant && !refPtsSet.has(gid)) {
             refPtsSet.add(gid);
             refPtsChanged = true;
-            if (typeof addPoints === "function") addPoints(10, "Referal bonusi");
+            const pts = Number(g.points) > 0 ? Number(g.points) : 7;
+            const cns = Number(g.coins) > 0 ? Number(g.coins) : 3;
+            if (typeof addPoints === "function") addPoints(pts, "Referal bonusi");
             if (typeof window.pushNotif === "function") {
-              window.pushNotif("🎁 Referal bonusi: +5 🪙 Coin va +10 ⭐ ball!", "coin");
+              window.pushNotif("🎁 Referal bonusi: +" + cns + " 🪙 Coin va +" + pts + " ⭐ ball!", "coin");
             }
           }
           if (gid && !seenSet.has(gid)) {
@@ -5186,19 +5300,17 @@ setTimeout(observeReveals, 100);
         }
       } catch (e) {}
 
-      // Agar do'stning 1-kitobi tasdiqlangan bo'lsa-yu referal bonusi hali tushmagan bo'lsa, avtomatik tekshirish
+      // Agar kutilayotgan referal bonusi hali tushmagan bo'lsa, ro'yxatdan o'tish bo'yicha avtomatik tekshirish
       try {
         const chkKey = "kc_ref_chk_" + user.uid;
-        if (!sessionStorage.getItem(chkKey) && typeof window.grantReferralBonusForBook === "function") {
+        if (!sessionStorage.getItem(chkKey) && typeof window.grantReferralBonusOnRegister === "function") {
           sessionStorage.setItem(chkKey, "1");
           const rDoc = await cloudDb.collection("referrals").doc(user.uid).get();
           if (rDoc.exists && rDoc.data() && rDoc.data().status === "pending") {
-            const myAppBook = (typeof getBooks === "function" ? getBooks() : []).find(b => b.ownerUid === user.uid && b.approved === true);
-            if (myAppBook) {
-              const settled = await window.grantReferralBonusForBook(myAppBook);
-              if (settled) {
-                setTimeout(() => { if (window.syncCoins) window.syncCoins(true); }, 300);
-              }
+            const rd = rDoc.data();
+            const settled = await window.grantReferralBonusOnRegister(user.uid, rd.referrerUid, rd.friendNick || user.displayName, rd.referrerNick);
+            if (settled) {
+              setTimeout(() => { if (window.syncCoins) window.syncCoins(true); }, 300);
             }
           }
         }
@@ -5304,8 +5416,8 @@ setTimeout(observeReveals, 100);
           const mr = myRefSnap.data();
           banEl.hidden = false;
           banEl.textContent = mr.status === "rewarded"
-            ? ("🎁 Sizni @" + (mr.referrerNick || "do‘st") + " taklif qilgan — +5 🪙 Coin va +10 ⭐ ball berildi!")
-            : ("🎁 Sizni @" + (mr.referrerNick || "do‘st") + " taklif qilgan — 1-kitobingiz tasdiqlansa ikkalangizga +5 🪙 va +10 ⭐ beriladi!");
+            ? ("🎁 Sizni @" + (mr.referrerNick || "do‘st") + " taklif qilgan — +3 🪙 Coin va +7 ⭐ ball berildi!")
+            : ("🎁 Sizni @" + (mr.referrerNick || "do‘st") + " taklif qilgan — ro‘yxatdan o‘tish bonusi (+3 🪙, +7 ⭐) tekshirilmoqda!");
         } else {
           banEl.hidden = true;
           banEl.textContent = "";
@@ -5316,7 +5428,7 @@ setTimeout(observeReveals, 100);
       rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       const rewardedCount = rows.filter(r => r.status === "rewarded").length;
       if (statsEl) {
-        statsEl.textContent = "Taklif qilingan: " + rows.length + " · Bonus olingan: " + rewardedCount + " (+" + (rewardedCount * 5) + " 🪙, +" + (rewardedCount * 10) + " ⭐)";
+        statsEl.textContent = "Taklif qilingan: " + rows.length + " · Bonus olingan: " + rewardedCount + " (+" + (rewardedCount * 3) + " 🪙, +" + (rewardedCount * 7) + " ⭐)";
       }
       if (listEl) {
         listEl.replaceChildren();
@@ -5330,8 +5442,8 @@ setTimeout(observeReveals, 100);
             const item = document.createElement("div");
             item.className = "history-item";
             const st = r.status === "rewarded"
-              ? "✅ Bonus berildi (+5 🪙, +10 ⭐)"
-              : "⏳ 1-kitob tasdig‘i kutilmoqda";
+              ? "✅ Bonus berildi (+3 🪙, +7 ⭐)"
+              : "⏳ Bonus tekshirilmoqda";
             item.textContent = "👤 @" + (r.friendNick || r.friendUid || "do‘st") + " — " + st;
             listEl.append(item);
           });
@@ -6290,15 +6402,12 @@ service cloud.firestore {
             && request.resource.data.coins == get(/databases/$(database)/documents/exchanges/$(request.resource.data.exId)).data.coinAmount)
         || (signedIn()
             && request.resource.data.type == 'referral'
-            && request.resource.data.coins == 5
+            && request.resource.data.coins == 3
             && request.resource.data.friendUid is string
             && request.resource.data.refUid is string
             && exists(/databases/$(database)/documents/referrals/$(request.resource.data.friendUid))
-            && (adminPerm('canApproveBooks', true)
-                || (request.resource.data.bookId is string
-                    && exists(/databases/$(database)/documents/books/$(request.resource.data.bookId))
-                    && get(/databases/$(database)/documents/books/$(request.resource.data.bookId)).data.approved == true
-                    && get(/databases/$(database)/documents/books/$(request.resource.data.bookId)).data.ownerUid == request.resource.data.friendUid))
+            && (request.auth.uid == request.resource.data.friendUid
+                || adminPerm('canApproveBooks', true))
             && (
               (id == 'ref_inv_' + request.resource.data.friendUid
                && request.resource.data.uid == get(/databases/$(database)/documents/referrals/$(request.resource.data.friendUid)).data.referrerUid
@@ -6311,7 +6420,7 @@ service cloud.firestore {
       allow update, delete: if adminPerm('canManageCoins', false);
     }
 
-    // ---------- Referal tizimi (do'st chaqirish bonusi: +5 Coin va +10 ball) ----------
+    // ---------- Referal tizimi (ilk ro'yxatdan o'tishda: +3 Coin va +7 ball) ----------
     match /referrals/{uid} {
       allow get: if signedIn() && (
         request.auth.uid == uid
@@ -6341,7 +6450,14 @@ service cloud.firestore {
       allow delete: if isOwner() || (signedIn() && request.auth.uid == uid);
     }
 
-    // ---------- Bildirishnomalar (mute / ban / admin javobi) ----------
+    // ---------- Email bo'yicha ro'yxatdan o'tish / referal tarixi (qayta bonus olmaslik uchun) ----------
+    match /referralClaims/{emailHash} {
+      allow get: if signedIn();
+      allow create: if signedIn() && !exists(/databases/$(database)/documents/referralClaims/$(emailHash));
+      allow update, delete: if false;
+    }
+
+    // ---------- Bildirishnomalar (mute / ban / admin javobi / referal) ----------
     match /notifications/{id} {
       allow get, list: if signedIn() && resource.data.uid == request.auth.uid;
       allow create: if isOwner()
@@ -6349,7 +6465,11 @@ service cloud.firestore {
         || adminPerm('canApproveBooks', true)
         || adminPerm('canApproveExchanges', true)
         || adminPerm('canApproveCoins', true)
-        || (signedIn() && request.resource.data.uid == request.auth.uid);
+        || (signedIn() && request.resource.data.uid == request.auth.uid)
+        || (signedIn()
+            && request.resource.data.type == 'referral'
+            && exists(/databases/$(database)/documents/referrals/$(request.auth.uid))
+            && request.resource.data.uid == get(/databases/$(database)/documents/referrals/$(request.auth.uid)).data.referrerUid);
       allow update: if signedIn()
         && resource.data.uid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'readAt']);
@@ -6446,80 +6566,94 @@ service cloud.firestore {
     document.body.append(ov);
   };
 
-  window.grantReferralBonusForBook = async function (b, approvedDocId) {
-    const friendUid = b && b.ownerUid;
+  window.grantReferralBonusOnRegister = async function (friendUid, referrerUidOpt, friendNickOpt, referrerNickOpt) {
     if (!friendUid || typeof cloudDb === "undefined" || !cloudDb) return false;
     try {
       const refDocRef = cloudDb.collection("referrals").doc(friendUid);
       const refSnap = await refDocRef.get();
       if (!refSnap.exists) return false;
       const rd = refSnap.data() || {};
-      if (rd.status === "rewarded") return false;
-      const referrerUid = rd.referrerUid;
+      if (rd.status === "rewarded") return true;
+      const referrerUid = referrerUidOpt || rd.referrerUid;
       if (!referrerUid || referrerUid === friendUid) return false;
-      const bookId = approvedDocId || getBookDocId(b, b.id);
       const now = Date.now();
       const me = window.kitobCoinCurrentUser;
-      const friendNick = b.ownerNick || rd.friendNick || "do‘st";
-      const invNick = rd.referrerNick || "do‘st";
+      const friendNick = friendNickOpt || rd.friendNick || "do‘st";
+      const invNick = referrerNickOpt || rd.referrerNick || "do‘st";
+      let invOk = false, frOk = false;
 
       const invRef = cloudDb.collection("coinGrants").doc("ref_inv_" + friendUid);
       try {
-        if (!(await invRef.get()).exists) {
+        if ((await invRef.get()).exists) {
+          invOk = true;
+        } else {
           await invRef.set({
             uid: referrerUid,
             friendUid: friendUid,
             refUid: friendUid,
             type: "referral",
-            coins: 5,
-            points: 10,
-            bookId: bookId,
+            coins: 3,
+            points: 7,
             reason: "Referal bonusi: @" + friendNick,
             at: now
           });
+          invOk = true;
         }
       } catch (e1) { console.warn("ref_inv grant:", e1); }
 
       const frRef = cloudDb.collection("coinGrants").doc("ref_fr_" + friendUid);
       try {
-        if (!(await frRef.get()).exists) {
+        if ((await frRef.get()).exists) {
+          frOk = true;
+        } else {
           await frRef.set({
             uid: friendUid,
             friendUid: friendUid,
             refUid: referrerUid,
             type: "referral",
-            coins: 5,
-            points: 10,
-            bookId: bookId,
+            coins: 3,
+            points: 7,
             reason: "Taklif bonusi: @" + invNick,
             at: now
           });
+          frOk = true;
         }
       } catch (e2) { console.warn("ref_fr grant:", e2); }
 
+      if (!invOk && !frOk) return false;
+
       await refDocRef.update({
         status: "rewarded",
-        bookId: bookId,
-        bookTitle: b.title || "",
+        bonusCoins: 3,
+        bonusPoints: 7,
         rewardedAt: now,
         rewardedBy: (me && me.uid) || friendUid
       });
 
+      if (typeof window.sendUserNotif === "function") {
+        window.sendUserNotif(referrerUid, "🎁 @" + friendNick + " taklif kodingiz bilan ro‘yxatdan o‘tdi! +3 🪙 Coin va +7 ⭐ ball berildi.", "referral");
+      }
+
       if (window.mailAdmin) {
         window.mailAdmin("REFERAL BONUSI — @" + invNick + " ↔ @" + friendNick, {
-          "Hodisa": "1-kitob tasdiqlandi — referal bonusi berildi",
+          "Hodisa": "Yangi foydalanuvchi taklif kodi orqali ro‘yxatdan o‘tdi",
           "Taklif qilgan": "@" + invNick + " (" + referrerUid + ")",
           "Do‘st": "@" + friendNick + " (" + friendUid + ")",
-          "Birinchi kitob": b.title || "—",
-          "Bonus": "Har ikkalasiga +5 Coin va +10 ball"
+          "Bonus": "Har ikkalasiga +3 Coin va +7 ball"
         });
       }
       if (window.syncCoins) window.syncCoins(true);
       return true;
     } catch (e) {
-      console.warn("grantReferralBonusForBook:", e);
+      console.warn("grantReferralBonusOnRegister:", e);
       return false;
     }
+  };
+
+  window.grantReferralBonusForBook = async function (b) {
+    const friendUid = b && b.ownerUid;
+    if (!friendUid || typeof window.grantReferralBonusOnRegister !== "function") return false;
+    return await window.grantReferralBonusOnRegister(friendUid, null, b.ownerNick, null);
   };
 
   window.approveBook = async function (id) {
@@ -10492,17 +10626,18 @@ window.renderNotifs = function () {
     ["Yangi parolni tasdiqlang","Подтвердите новый пароль","Confirm new password"],["Parolni yangilash","Обновить пароль","Update password"],
     ["Qayta kiriting","Повторите ввод","Re-enter"],["Tezkor menyu","Быстрое меню","Quick menu"],
     ["Do‘stlarni taklif qilish","Пригласить друзей","Invite friends"],
-    ["Do‘stingiz ro‘yxatdan o‘tib 1-kitobini tasdiqlatsa, ikkalangizga +5 🪙 Coin va +10 ⭐ ball beriladi","Когда друг зарегистрируется и подтвердит свою 1-ю книгу, вы оба получите +5 🪙 монет и +10 ⭐ баллов","When your friend signs up and gets their 1st book approved, you both get +5 🪙 Coins & +10 ⭐ pts"],
+    ["Do‘stingiz taklif kodingiz/havolangiz orqali ilk bor ro‘yxatdan o‘tsa, ikkalangizga +3 🪙 Coin va +7 ⭐ ball beriladi","Когда друг впервые зарегистрируется по вашему коду/ссылке приглашения, вы оба получите +3 🪙 монеты и +7 ⭐ баллов","When your friend signs up for the first time via your referral link/code, you both get +3 🪙 Coins & +7 ⭐ pts"],
     ["Taklif havolasi","Реферальная ссылка","Invite link"],["Nusxalash","Копировать","Copy"],["Ulashish","Поделиться","Share"],
     ["Taklif kodi / Nickname (ixtiyoriy)","Код приглашения / Никнейм (необязательно)","Referral code / Nickname (optional)"],
     ["Taklif kodi noto‘g‘ri formatda.","Неверный формат кода приглашения.","Invalid referral code format."],
     ["O‘zingizning kodingizni kirita olmaysiz.","Нельзя указать свой собственный код.","You cannot enter your own code."],
     ["Bunday taklif kodi (nickname) topilmadi.","Такой код приглашения (никнейм) не найден.","Referral code (nickname) not found."],
-    ["Akkaunt ochildi! 1-kitobingiz tasdiqlansa +5 🪙 Coin va +10 ⭐ ball olasiz.","Аккаунт создан! Когда 1-я книга будет одобрена, вы получите +5 🪙 монет и +10 ⭐ баллов.","Account created! Get your 1st book approved to earn +5 🪙 Coins & +10 ⭐ pts."],
+    ["Akkaunt ochildi! Taklif bonusi: +3 🪙 Coin va +7 ⭐ ball berildi.","Аккаунт создан! Бонус за приглашение: начислено +3 🪙 монеты и +7 ⭐ баллов.","Account created! Referral bonus awarded: +3 🪙 Coins & +7 ⭐ pts."],
+    ["Akkaunt ochildi! Bu email oldin ro‘yxatdan o‘tgani uchun taklif bonusi berilmadi.","Аккаунт создан! Бонус за приглашение не начислен, так как этот email уже был зарегистрирован ранее.","Account created! Referral bonus not awarded because this email was already registered before."],
     ["Taklif havolasi nusxalandi!","Ссылка-приглашение скопирована!","Invite link copied!"],
     ["Hali do‘st taklif qilmagansiz. Yuqoridagi havolani ulashing!","Вы ещё не пригласили друзей. Поделитесь ссылкой выше!","You haven’t invited friends yet. Share your link above!"],
-    ["Bonus berildi (+5 🪙, +10 ⭐)","Бонус начислен (+5 🪙, +10 ⭐)","Bonus awarded (+5 🪙, +10 ⭐)"],
-    ["1-kitob tasdig‘i kutilmoqda","Ожидается одобрение 1-й книги","Waiting for 1st book approval"],
+    ["Bonus berildi (+3 🪙, +7 ⭐)","Бонус начислен (+3 🪙, +7 ⭐)","Bonus awarded (+3 🪙, +7 ⭐)"],
+    ["Bonus tekshirilmoqda","Проверка бонуса","Verifying bonus"],
     ["O‘zi haqida","О себе","About"],
     ["Xabar yozish","Написать сообщение","Send message"],
     ["Hozircha faol kitobi yo‘q.","Пока нет активных книг.","No active books yet."],
@@ -10581,10 +10716,10 @@ window.renderNotifs = function () {
     [/^Kod: (.*)$/, function (m) { return 'Код: ' + m[1]; }, function (m) { return 'Code: ' + m[1]; }],
     [/^Taklif qilingan: (\d+) · Bonus olingan: (\d+) \(\+(\d+) 🪙, \+(\d+) ⭐\)$/, function (m) { return 'Приглашено: ' + m[1] + ' · С бонусом: ' + m[2] + ' (+' + m[3] + ' 🪙, +' + m[4] + ' ⭐)'; }, function (m) { return 'Invited: ' + m[1] + ' · Rewarded: ' + m[2] + ' (+' + m[3] + ' 🪙, +' + m[4] + ' ⭐)'; }],
     [/^Taklif qilingan: (\d+) · Bonus olingan: (\d+)$/, function (m) { return 'Приглашено: ' + m[1] + ' · С бонусом: ' + m[2]; }, function (m) { return 'Invited: ' + m[1] + ' · Rewarded: ' + m[2]; }],
-    [/^Sizni @([^ ]+) taklif qilgan — \+5 🪙 Coin va \+10 ⭐ ball berildi!$/, function (m) { return 'Вас пригласил @' + m[1] + ' — начислено +5 🪙 монет и +10 ⭐ баллов!'; }, function (m) { return 'Invited by @' + m[1] + ' — +5 🪙 Coins & +10 ⭐ pts awarded!'; }],
-    [/^Sizni @([^ ]+) taklif qilgan — 1-kitobingiz tasdiqlansa ikkalangizga \+5 🪙 va \+10 ⭐ beriladi!$/, function (m) { return 'Вас пригласил @' + m[1] + ' — после одобрения вашей 1-й книги оба получите +5 🪙 и +10 ⭐!'; }, function (m) { return 'Invited by @' + m[1] + ' — once your 1st book is approved, you both get +5 🪙 & +10 ⭐!'; }],
-    [/^👤 @([^ ]+) — Bonus berildi \(\+5 🪙, \+10 ⭐\)$/, function (m) { return '👤 @' + m[1] + ' — Бонус начислен (+5 🪙, +10 ⭐)'; }, function (m) { return '👤 @' + m[1] + ' — Bonus awarded (+5 🪙, +10 ⭐)'; }],
-    [/^👤 @([^ ]+) — 1-kitob tasdig‘i kutilmoqda$/, function (m) { return '👤 @' + m[1] + ' — Ожидается одобрение 1-й книги'; }, function (m) { return '👤 @' + m[1] + ' — Waiting for 1st book approval'; }],
+    [/^Sizni @([^ ]+) taklif qilgan — \+3 🪙 Coin va \+7 ⭐ ball berildi!$/, function (m) { return 'Вас пригласил @' + m[1] + ' — начислено +3 🪙 монеты и +7 ⭐ баллов!'; }, function (m) { return 'Invited by @' + m[1] + ' — +3 🪙 Coins & +7 ⭐ pts awarded!'; }],
+    [/^Sizni @([^ ]+) taklif qilgan — ro‘yxatdan o‘tish bonusi \(\+3 🪙, \+7 ⭐\) tekshirilmoqda!$/, function (m) { return 'Вас пригласил @' + m[1] + ' — бонус за регистрацию (+3 🪙, +7 ⭐) проверяется!'; }, function (m) { return 'Invited by @' + m[1] + ' — verifying signup bonus (+3 🪙, +7 ⭐)!'; }],
+    [/^👤 @([^ ]+) — Bonus berildi \(\+3 🪙, \+7 ⭐\)$/, function (m) { return '👤 @' + m[1] + ' — Бонус начислен (+3 🪙, +7 ⭐)'; }, function (m) { return '👤 @' + m[1] + ' — Bonus awarded (+3 🪙, +7 ⭐)'; }],
+    [/^👤 @([^ ]+) — Bonus tekshirilmoqda$/, function (m) { return '👤 @' + m[1] + ' — Проверка бонуса'; }, function (m) { return '👤 @' + m[1] + ' — Verifying bonus'; }],
     [/^📚 Joylagan kitoblari \((\d+)\)$/, function (m) { return '📚 Добавленные книги (' + m[1] + ')'; }, function (m) { return '📚 Posted books (' + m[1] + ')'; }]
   ];
 
@@ -11215,23 +11350,29 @@ window.renderNotifs = function () {
 (function () {
   var $ = function (id) { return document.getElementById(id); };
 
+  function readLocField(prefix, suffix) {
+    var el = $(prefix + suffix);
+    var custom = $(prefix + suffix + 'Custom');
+    if (!el) return '';
+    if (el.tagName === 'SELECT' && el.value === '__other__') {
+      return (custom && custom.value || '').trim();
+    }
+    return (el.value || '').trim();
+  }
+
   function readDistrictVal(prefix) {
-    var sel = $(prefix + 'District');
-    var custom = $(prefix + 'DistrictCustom');
-    if (!sel) return '';
-    if (sel.value === '__other__') return (custom && custom.value || '').trim();
-    return (sel.value || '').trim();
+    return readLocField(prefix, 'District');
   }
 
   function cleanLocFromInputs(prefix) {
     var helpers = window.__kcHelpers;
     var raw = {
       region: ($(prefix + 'Region') && $(prefix + 'Region').value || '').trim(),
-      district: readDistrictVal(prefix),
-      city: ($(prefix + 'City') && $(prefix + 'City').value || '').trim(),
-      mahalla: ($(prefix + 'Mahalla') && $(prefix + 'Mahalla').value || '').trim(),
-      street: ($(prefix + 'Street') && $(prefix + 'Street').value || '').trim(),
-      school: ($(prefix + 'School') && $(prefix + 'School').value || '').trim(),
+      district: readLocField(prefix, 'District'),
+      city: readLocField(prefix, 'City'),
+      mahalla: readLocField(prefix, 'Mahalla'),
+      street: readLocField(prefix, 'Street'),
+      school: readLocField(prefix, 'School'),
       formattedAddress: ($(prefix + 'Formatted') && $(prefix + 'Formatted').value || '').trim()
     };
     var latVal = Number($(prefix + 'Lat') && $(prefix + 'Lat').value);
@@ -11266,10 +11407,63 @@ window.renderNotifs = function () {
     return String(rawRegion || '').trim();
   }
 
+  function populateLocSelect(prefix, suffix, list, selectedVal, isLoading) {
+    var sel = $(prefix + suffix);
+    var customEl = $(prefix + suffix + 'Custom');
+    if (!sel) return;
+    var valStr = selectedVal !== undefined && selectedVal !== null ? String(selectedVal).trim() : '';
+    if (sel.tagName !== 'SELECT') {
+      if (selectedVal !== undefined) sel.value = valStr;
+      return;
+    }
+
+    var opts = Array.isArray(list) ? list.filter(Boolean) : [];
+    sel.replaceChildren();
+
+    var defOp = document.createElement('option');
+    defOp.value = '';
+    defOp.textContent = 'Tanlang';
+    sel.append(defOp);
+
+    if (valStr && valStr !== '__other__' && opts.indexOf(valStr) === -1) {
+      var curOp = document.createElement('option');
+      curOp.value = valStr;
+      curOp.textContent = valStr;
+      sel.append(curOp);
+    }
+
+    opts.forEach(function (itemName) {
+      var op = document.createElement('option');
+      op.value = itemName;
+      op.textContent = itemName;
+      sel.append(op);
+    });
+
+    if (isLoading) {
+      var loadOp = document.createElement('option');
+      loadOp.value = '__loading__';
+      loadOp.disabled = true;
+      loadOp.textContent = '⏳ Ro‘yxat yuklanmoqda...';
+      sel.append(loadOp);
+    }
+
+    var otherOp = document.createElement('option');
+    otherOp.value = '__other__';
+    otherOp.textContent = 'Boshqa (qo‘lda yozish)...';
+    sel.append(otherOp);
+
+    if (sel.value !== '__other__' || selectedVal !== undefined) {
+      sel.value = valStr || '';
+    }
+    if (customEl) {
+      customEl.hidden = sel.value !== '__other__';
+      if (sel.value !== '__other__') customEl.value = '';
+    }
+  }
+
   function syncDistrictSelect(prefix, selectedDistrict) {
     var regEl = $(prefix + 'Region');
     var distEl = $(prefix + 'District');
-    var customEl = $(prefix + 'DistrictCustom');
     if (!distEl) return;
     if (distEl.tagName !== 'SELECT') {
       if (selectedDistrict !== undefined) distEl.value = selectedDistrict;
@@ -11281,39 +11475,90 @@ window.renderNotifs = function () {
     var target = selectedDistrict
       ? ((helpers && helpers.matchUzDistrict) ? helpers.matchUzDistrict(reg, selectedDistrict) : String(selectedDistrict).trim())
       : '';
-
-    distEl.replaceChildren();
-    var defOp = document.createElement('option');
-    defOp.value = '';
-    defOp.textContent = 'Tanlang';
-    distEl.append(defOp);
-
-    list.forEach(function (dName) {
-      var op = document.createElement('option');
-      op.value = dName;
-      op.textContent = dName;
-      distEl.append(op);
-    });
-
-    if (target && list.indexOf(target) === -1) {
-      var extraOp = document.createElement('option');
-      extraOp.value = target;
-      extraOp.textContent = target;
-      distEl.append(extraOp);
-    }
-
-    var otherOp = document.createElement('option');
-    otherOp.value = '__other__';
-    otherOp.textContent = 'Boshqa (qo‘lda yozish)...';
-    distEl.append(otherOp);
-
-    distEl.value = target || '';
-    if (customEl) {
-      customEl.hidden = distEl.value !== '__other__';
-      if (distEl.value !== '__other__') customEl.value = '';
-    }
+    populateLocSelect(prefix, 'District', list, target, false);
   }
   window.__syncLocDistricts = syncDistrictSelect;
+
+  var placesCacheByPrefix = {};
+  var placesReqSeq = {};
+
+  function resetSubSelects(prefix, preserveValues) {
+    var v = preserveValues || {};
+    populateLocSelect(prefix, 'City', [], v.city !== undefined ? v.city : readLocField(prefix, 'City'), false);
+    populateLocSelect(prefix, 'Mahalla', [], v.mahalla !== undefined ? v.mahalla : readLocField(prefix, 'Mahalla'), false);
+    populateLocSelect(prefix, 'Street', [], v.street !== undefined ? v.street : readLocField(prefix, 'Street'), false);
+    populateLocSelect(prefix, 'School', [], v.school !== undefined ? v.school : readLocField(prefix, 'School'), false);
+  }
+  window.__resetLocPlaces = function (prefix) {
+    populateLocSelect(prefix, 'City', [], '', false);
+    populateLocSelect(prefix, 'Mahalla', [], '', false);
+    populateLocSelect(prefix, 'Street', [], '', false);
+    populateLocSelect(prefix, 'School', [], '', false);
+  };
+
+  async function loadDistrictPlacesForPrefix(prefix, explicitValues) {
+    var region = ($(prefix + 'Region') && $(prefix + 'Region').value || '').trim();
+    var district = readLocField(prefix, 'District');
+    var v = explicitValues || {};
+    var keepCity = v.city !== undefined ? v.city : readLocField(prefix, 'City');
+    var keepMah = v.mahalla !== undefined ? v.mahalla : readLocField(prefix, 'Mahalla');
+    var keepStr = v.street !== undefined ? v.street : readLocField(prefix, 'Street');
+    var keepSch = v.school !== undefined ? v.school : readLocField(prefix, 'School');
+
+    if (!region && !district) {
+      resetSubSelects(prefix, { city: keepCity, mahalla: keepMah, street: keepStr, school: keepSch });
+      return;
+    }
+
+    var areaKey = region.toLowerCase() + '|' + district.toLowerCase();
+    var cached = placesCacheByPrefix[areaKey];
+    if (cached) {
+      populateLocSelect(prefix, 'City', cached.cities, keepCity, false);
+      populateLocSelect(prefix, 'Mahalla', cached.mahallas, keepMah, false);
+      populateLocSelect(prefix, 'Street', cached.streets, keepStr, false);
+      populateLocSelect(prefix, 'School', cached.schools, keepSch, false);
+      return;
+    }
+
+    var seq = (placesReqSeq[prefix] || 0) + 1;
+    placesReqSeq[prefix] = seq;
+
+    populateLocSelect(prefix, 'City', [], keepCity, true);
+    populateLocSelect(prefix, 'Mahalla', [], keepMah, true);
+    populateLocSelect(prefix, 'Street', [], keepStr, true);
+    populateLocSelect(prefix, 'School', [], keepSch, true);
+
+    var helpers = window.__kcHelpers;
+    if (!helpers || !helpers.fetchDistrictPlaces) {
+      populateLocSelect(prefix, 'City', [], keepCity, false);
+      populateLocSelect(prefix, 'Mahalla', [], keepMah, false);
+      populateLocSelect(prefix, 'Street', [], keepStr, false);
+      populateLocSelect(prefix, 'School', [], keepSch, false);
+      return;
+    }
+
+    var latVal = Number($(prefix + 'Lat') && $(prefix + 'Lat').value);
+    var lngVal = Number($(prefix + 'Lng') && $(prefix + 'Lng').value);
+    var data = await helpers.fetchDistrictPlaces({
+      region: region,
+      district: district,
+      lat: Number.isFinite(latVal) && latVal !== 0 ? latVal : undefined,
+      lng: Number.isFinite(lngVal) && lngVal !== 0 ? lngVal : undefined
+    });
+
+    if (placesReqSeq[prefix] !== seq) return;
+    placesCacheByPrefix[areaKey] = data;
+
+    var curCity = readLocField(prefix, 'City') || keepCity;
+    var curMah = readLocField(prefix, 'Mahalla') || keepMah;
+    var curStr = readLocField(prefix, 'Street') || keepStr;
+    var curSch = readLocField(prefix, 'School') || keepSch;
+
+    populateLocSelect(prefix, 'City', data.cities || [], curCity, false);
+    populateLocSelect(prefix, 'Mahalla', data.mahallas || [], curMah, false);
+    populateLocSelect(prefix, 'Street', data.streets || [], curStr, false);
+    populateLocSelect(prefix, 'School', data.schools || [], curSch, false);
+  }
 
   function fillInputs(prefix, loc) {
     if (!loc) return;
@@ -11326,13 +11571,21 @@ window.renderNotifs = function () {
     if (loc.district && !curReg && $(prefix + 'District')) {
       syncDistrictSelect(prefix, loc.district);
     }
-    if ($(prefix + 'City') && loc.city) $(prefix + 'City').value = loc.city;
-    if ($(prefix + 'Mahalla') && loc.mahalla) $(prefix + 'Mahalla').value = (window.__kcHelpers ? window.__kcHelpers.cleanMahalla(loc.mahalla) : loc.mahalla);
-    if ($(prefix + 'Street') && loc.street) $(prefix + 'Street').value = loc.street;
-    if ($(prefix + 'School') && loc.school) $(prefix + 'School').value = loc.school;
+    var cityVal = loc.city || '';
+    var mahVal = loc.mahalla ? (window.__kcHelpers ? window.__kcHelpers.cleanMahalla(loc.mahalla) : loc.mahalla) : '';
+    var strVal = loc.street || '';
+    var schVal = loc.school || '';
+
     if ($(prefix + 'Lat') && typeof loc.lat === 'number') $(prefix + 'Lat').value = String(loc.lat);
     if ($(prefix + 'Lng') && typeof loc.lng === 'number') $(prefix + 'Lng').value = String(loc.lng);
     if ($(prefix + 'Formatted') && loc.formattedAddress) $(prefix + 'Formatted').value = loc.formattedAddress;
+
+    loadDistrictPlacesForPrefix(prefix, {
+      city: cityVal,
+      mahalla: mahVal,
+      street: strVal,
+      school: schVal
+    });
   }
 
   async function runGpsFill(prefix, statusId) {
@@ -11411,7 +11664,7 @@ window.renderNotifs = function () {
   }
 
   function bindLocInputClear(prefix, statusId) {
-    ['Region', 'District', 'DistrictCustom', 'City', 'Mahalla', 'Street', 'School'].forEach(function (suffix) {
+    ['Region', 'District', 'DistrictCustom', 'City', 'CityCustom', 'Mahalla', 'MahallaCustom', 'Street', 'StreetCustom', 'School', 'SchoolCustom'].forEach(function (suffix) {
       var el = $(prefix + suffix);
       if (!el || el.dataset.kcLocBound) return;
       el.dataset.kcLocBound = '1';
@@ -11426,10 +11679,21 @@ window.renderNotifs = function () {
         el.addEventListener('change', function () {
           syncDistrictSelect(prefix, '');
           clearGeo();
+          loadDistrictPlacesForPrefix(prefix, { city: '', mahalla: '', street: '', school: '' });
         });
       } else if (suffix === 'District') {
         el.addEventListener('change', function () {
           var custom = $(prefix + 'DistrictCustom');
+          if (custom) {
+            custom.hidden = el.value !== '__other__';
+            if (!custom.hidden) custom.focus();
+          }
+          clearGeo();
+          loadDistrictPlacesForPrefix(prefix, { city: '', mahalla: '', street: '', school: '' });
+        });
+      } else if (el.tagName === 'SELECT') {
+        el.addEventListener('change', function () {
+          var custom = $(prefix + suffix + 'Custom');
           if (custom) {
             custom.hidden = el.value !== '__other__';
             if (!custom.hidden) custom.focus();
@@ -11468,7 +11732,18 @@ window.renderNotifs = function () {
     bindLocInputClear('bookLoc', 'addLocStatus');
     syncDistrictSelect('regLoc', readDistrictVal('regLoc'));
     syncDistrictSelect('bookLoc', readDistrictVal('bookLoc'));
+    if (($(prefixOr('regLoc', 'Region')) && $(prefixOr('regLoc', 'Region')).value) || readLocField('regLoc', 'District')) {
+      loadDistrictPlacesForPrefix('regLoc');
+    } else {
+      resetSubSelects('regLoc');
+    }
+    if (($(prefixOr('bookLoc', 'Region')) && $(prefixOr('bookLoc', 'Region')).value) || readLocField('bookLoc', 'District')) {
+      loadDistrictPlacesForPrefix('bookLoc');
+    } else {
+      resetSubSelects('bookLoc');
+    }
   }
+  function prefixOr(p, s) { return p + s; }
   initLocControls();
   window.addEventListener('kc-helpers-ready', initLocControls);
   window.addEventListener('load', initLocControls);
@@ -11518,10 +11793,10 @@ window.renderNotifs = function () {
         '<div class="kc-loc-grid">' +
           '<label>Viloyat<select id="cabLocRegion">' + regOpts + '</select></label>' +
           '<label>Tuman<select id="cabLocDistrict"><option value="">Tanlang</option></select><input id="cabLocDistrictCustom" type="text" placeholder="Tanlang" maxlength="60" hidden style="margin-top:6px"></label>' +
-          '<label>Shahar / Qishloq<input id="cabLocCity" type="text" placeholder="Tanlang" maxlength="60"></label>' +
-          '<label>Mahalla<input id="cabLocMahalla" type="text" placeholder="Tanlang" maxlength="60"></label>' +
-          '<label>Ko‘cha<input id="cabLocStreet" type="text" placeholder="Tanlang" maxlength="80"></label>' +
-          '<label>Maktab / Mo‘ljal<input id="cabLocSchool" type="text" placeholder="Tanlang" maxlength="80"></label>' +
+          '<label>Shahar / Qishloq<select id="cabLocCity"><option value="">Tanlang</option></select><input id="cabLocCityCustom" type="text" placeholder="Tanlang" maxlength="60" hidden style="margin-top:6px"></label>' +
+          '<label>Mahalla<select id="cabLocMahalla"><option value="">Tanlang</option></select><input id="cabLocMahallaCustom" type="text" placeholder="Tanlang" maxlength="60" hidden style="margin-top:6px"></label>' +
+          '<label>Ko‘cha<select id="cabLocStreet"><option value="">Tanlang</option></select><input id="cabLocStreetCustom" type="text" placeholder="Tanlang" maxlength="80" hidden style="margin-top:6px"></label>' +
+          '<label>Maktab / Mo‘ljal<select id="cabLocSchool"><option value="">Tanlang</option></select><input id="cabLocSchoolCustom" type="text" placeholder="Tanlang" maxlength="80" hidden style="margin-top:6px"></label>' +
         '</div>' +
         '<input type="hidden" id="cabLocLat"><input type="hidden" id="cabLocLng"><input type="hidden" id="cabLocFormatted">' +
         '<small class="kc-loc-status" id="cabLocStatus" style="display:block;margin:8px 0"></small>' +
@@ -11531,8 +11806,8 @@ window.renderNotifs = function () {
         '</div>';
       ov.append(box);
       document.body.append(ov);
-      fillInputs('cabLoc', cur);
       bindLocInputClear('cabLoc', 'cabLocStatus');
+      fillInputs('cabLoc', cur);
       box.querySelector('.auth-close').onclick = function () { ov.remove(); };
       $('cabLocCancel').onclick = function () { ov.remove(); };
       $('cabGpsBtn').onclick = function () { runGpsFill('cabLoc', 'cabLocStatus'); };
