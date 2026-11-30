@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   APIProvider,
   Map as GoogleMap,
@@ -47,11 +47,17 @@ const MapViewportController: React.FC<{
   const map = useMap();
   useEffect(() => {
     if (!map) return;
+    try {
+      const g = (window as unknown as { google?: { maps?: { event?: { trigger: (m: unknown, ev: string) => void } } } }).google;
+      g?.maps?.event?.trigger(map, 'resize');
+    } catch {
+      // ignore
+    }
     if (selectedPos) {
       map.panTo(selectedPos);
       map.setZoom(14);
     } else {
-      map.panTo(center);
+      map.setCenter(center);
     }
   }, [map, center, selectedPos]);
   return null;
@@ -87,6 +93,29 @@ export const NearbyMapPane: React.FC = () => {
   const [mapsKey, setMapsKey] = useState<string>('');
   const [keyLoading, setKeyLoading] = useState(true);
   const [gmpError, setGmpError] = useState(false);
+  const mapBoxRef = useRef<HTMLDivElement | null>(null);
+  const [paneVisible, setPaneVisible] = useState(false);
+
+  useEffect(() => {
+    const el = mapBoxRef.current;
+    if (!el) return;
+    const check = () => {
+      if (el.offsetWidth > 0 && el.offsetHeight > 0) {
+        setPaneVisible(true);
+      }
+    };
+    check();
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(check);
+      ro.observe(el);
+    }
+    window.addEventListener('resize', check);
+    return () => {
+      window.removeEventListener('resize', check);
+      if (ro) ro.disconnect();
+    };
+  }, []);
 
   const syncFromWindow = useCallback(() => {
     if (typeof kcWin.visibleBooks === 'function') {
@@ -119,9 +148,11 @@ export const NearbyMapPane: React.FC = () => {
       if (active) setGmpError(true);
     };
     window.addEventListener('gmp-quota-exceeded', onGmpErr);
+    window.addEventListener('gmp-map-error', onGmpErr);
     return () => {
       active = false;
       window.removeEventListener('gmp-quota-exceeded', onGmpErr);
+      window.removeEventListener('gmp-map-error', onGmpErr);
     };
   }, []);
 
@@ -370,8 +401,8 @@ export const NearbyMapPane: React.FC = () => {
       )}
 
       <div className="kc-nearby-grid">
-        <div className="kc-nearby-map-box">
-          {keyLoading ? (
+        <div className="kc-nearby-map-box" ref={mapBoxRef}>
+          {keyLoading || !paneVisible ? (
             <div className="kc-nearby-placeholder">Xarita yuklanmoqda...</div>
           ) : !mapsKey || gmpError ? (
             <div style={{ width: '100%', height: '450px' }}>
@@ -389,7 +420,7 @@ export const NearbyMapPane: React.FC = () => {
             </div>
           ) : (
             <div style={{ width: '100%', height: '450px' }}>
-              <APIProvider apiKey={mapsKey} language="uz" region="UZ">
+              <APIProvider apiKey={mapsKey} language="uz" region="UZ" onError={() => setGmpError(true)}>
                 <GoogleMap
                   mapId="DEMO_MAP_ID"
                   internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}

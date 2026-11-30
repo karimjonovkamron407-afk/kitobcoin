@@ -26,12 +26,21 @@ interface KcPickerWin {
   openMapPicker?: (opts: MapPickerOptions) => void;
 }
 
-const PickerViewport: React.FC<{ center: { lat: number; lng: number } }> = ({ center }) => {
+const PickerViewport: React.FC<{ center: { lat: number; lng: number }; zoomLevel: number }> = ({ center, zoomLevel }) => {
   const map = useMap();
   useEffect(() => {
     if (!map) return;
+    try {
+      const g = (window as unknown as { google?: { maps?: { event?: { trigger: (m: unknown, ev: string) => void } } } }).google;
+      g?.maps?.event?.trigger(map, 'resize');
+    } catch {
+      // ignore
+    }
     map.panTo(center);
-  }, [map, center]);
+    if (zoomLevel > 0) {
+      map.setZoom(Math.max(map.getZoom() || 12, zoomLevel));
+    }
+  }, [map, center, zoomLevel]);
   return null;
 };
 
@@ -46,6 +55,7 @@ export const MapPickerModal: React.FC = () => {
     lat: 41.2995,
     lng: 69.2401,
   });
+  const [zoomTarget, setZoomTarget] = useState<number>(12);
   const [resolvedLoc, setResolvedLoc] = useState<OwnerLocation>({});
   const [searchText, setSearchText] = useState<string>('');
   const [busy, setBusy] = useState<boolean>(false);
@@ -65,9 +75,11 @@ export const MapPickerModal: React.FC = () => {
       if (active) setGmpError(true);
     };
     window.addEventListener('gmp-quota-exceeded', onGmpErr);
+    window.addEventListener('gmp-map-error', onGmpErr);
     return () => {
       active = false;
       window.removeEventListener('gmp-quota-exceeded', onGmpErr);
+      window.removeEventListener('gmp-map-error', onGmpErr);
     };
   }, []);
 
@@ -77,6 +89,7 @@ export const MapPickerModal: React.FC = () => {
       const init = incoming.initialLoc;
       const startCoords = getLocationCoords(init);
       setPinPos({ lat: startCoords.lat, lng: startCoords.lng });
+      setZoomTarget(startCoords.precision === 'gps' ? 14 : 12);
       setResolvedLoc(init || {});
       const preQuery = [init?.school, init?.street, init?.mahalla, init?.city, init?.district, init?.region]
         .filter(Boolean)
@@ -135,6 +148,7 @@ export const MapPickerModal: React.FC = () => {
     try {
       const geo = await geocodeAddress({ address: searchText.trim() });
       setPinPos({ lat: geo.lat, lng: geo.lng });
+      setZoomTarget(14);
       setResolvedLoc((prev) => ({
         ...prev,
         lat: geo.lat,
@@ -180,6 +194,7 @@ export const MapPickerModal: React.FC = () => {
     setStatusMsg('⏳ GPS orqali joriy joylashuv olinmoqda...');
     try {
       const pos = await getBestGeoPosition();
+      setZoomTarget(15);
       await pickCoords(pos.coords.latitude, pos.coords.longitude);
     } catch (err: unknown) {
       const code = (err as { code?: number } | null)?.code;
@@ -292,12 +307,12 @@ export const MapPickerModal: React.FC = () => {
               onMapClick={(lat, lng) => pickCoords(lat, lng)}
             />
           ) : (
-            <APIProvider apiKey={mapsKey} language="uz" region="UZ">
+            <APIProvider apiKey={mapsKey} language="uz" region="UZ" onError={() => setGmpError(true)}>
               <GoogleMap
                 mapId="DEMO_MAP_ID"
                 internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
                 defaultCenter={pinPos}
-                defaultZoom={12}
+                defaultZoom={zoomTarget}
                 gestureHandling="greedy"
                 style={{ width: '100%', height: '100%' }}
                 onClick={(ev) => {
@@ -307,7 +322,7 @@ export const MapPickerModal: React.FC = () => {
                   }
                 }}
               >
-                <PickerViewport center={pinPos} />
+                <PickerViewport center={pinPos} zoomLevel={zoomTarget} />
                 <AdvancedMarker position={pinPos} title="Tanlangan nuqta">
                   <Pin background="#7c3aed" borderColor="#ffffff" glyphColor="#ffffff" />
                 </AdvancedMarker>

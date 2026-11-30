@@ -44,7 +44,7 @@ declare global {
 }
 
 window.gm_authFailure = () => {
-  window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+  window.dispatchEvent(new CustomEvent('gmp-map-error'));
 };
 
 const origConsoleError = console.error.bind(console);
@@ -55,6 +55,15 @@ console.error = (...args: unknown[]) => {
     joined.includes('QuotaExceededError')
   ) {
     window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+  } else if (
+    joined.includes('RefererNotAllowedMapError') ||
+    joined.includes('InvalidKeyMapError') ||
+    joined.includes('ApiNotActivatedMapError') ||
+    joined.includes('ApiProjectMapError') ||
+    joined.includes('BillingNotEnabledMapError') ||
+    joined.includes('MissingKeyMapError')
+  ) {
+    window.dispatchEvent(new CustomEvent('gmp-map-error'));
   }
   origConsoleError(...args);
 };
