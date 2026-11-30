@@ -215,21 +215,40 @@ async function startServer() {
     }
 
     try {
-      const osmUrl = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=uz&accept-language=uz,ru,en&q=${encodeURIComponent(queryText)}`;
-      const r = await fetch(osmUrl, {
-        headers: { 'User-Agent': 'KitobCoin/1.0 (https://kitobcoin.vercel.app)', 'Accept': 'application/json' },
-      });
-      const arr = (await r.json().catch(() => [])) as Array<{ lat?: string; lon?: string; display_name?: string; place_id?: number }>;
-      const first = Array.isArray(arr) ? arr[0] : null;
-      const lat = first ? Number(first.lat) : NaN;
-      const lng = first ? Number(first.lon) : NaN;
-      if (first && Number.isFinite(lat) && Number.isFinite(lng)) {
-        return res.json({
-          lat,
-          lng,
-          formattedAddress: first.display_name || queryText,
-          placeId: first.place_id ? String(first.place_id) : '',
+      const tiers: string[][] = rawAddress
+        ? [[rawAddress]]
+        : [
+            [school, street, mahalla, city, district, region],
+            [street, mahalla, city, district, region],
+            [mahalla, city, district, region],
+            [city, district, region],
+            [district, region],
+            [region],
+          ].map((arr) => arr.filter(Boolean));
+
+      const tried = new Set<string>();
+      for (const tier of tiers) {
+        if (!tier.length) continue;
+        const raw = tier.join(', ');
+        const q = raw + (raw.toLowerCase().includes('zbekiston') ? '' : ", O'zbekiston");
+        if (tried.has(q)) continue;
+        tried.add(q);
+        const osmUrl = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=uz&accept-language=uz,ru,en&q=${encodeURIComponent(q)}`;
+        const r = await fetch(osmUrl, {
+          headers: { 'User-Agent': 'KitobCoin/1.0 (https://kitobcoin.vercel.app)', 'Accept': 'application/json' },
         });
+        const arr = (await r.json().catch(() => [])) as Array<{ lat?: string; lon?: string; display_name?: string; place_id?: number }>;
+        const first = Array.isArray(arr) ? arr[0] : null;
+        const lat = first ? Number(first.lat) : NaN;
+        const lng = first ? Number(first.lon) : NaN;
+        if (first && Number.isFinite(lat) && Number.isFinite(lng)) {
+          return res.json({
+            lat,
+            lng,
+            formattedAddress: first.display_name || q,
+            placeId: first.place_id ? String(first.place_id) : '',
+          });
+        }
       }
       return res.status(404).json({ error: 'Ko‘rsatilgan manzil xaritadan topilmadi.' });
     } catch (err) {

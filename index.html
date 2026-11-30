@@ -1192,11 +1192,16 @@ html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3e
         <option>Qoraqalpog‘iston Respublikasi</option>
       </select>
     </label>
-    <label>Tuman<input id="bookLocDistrict" type="text" placeholder="Masalan: Chilonzor tumani" maxlength="60"></label>
-    <label>Shahar / Qishloq<input id="bookLocCity" type="text" placeholder="Masalan: Toshkent" maxlength="60"></label>
-    <label>Mahalla<input id="bookLocMahalla" type="text" placeholder="Masalan: Do‘stlik MFY" maxlength="60"></label>
-    <label>Ko‘cha<input id="bookLocStreet" type="text" placeholder="Masalan: Bunyodkor ko‘chasi, 12" maxlength="80"></label>
-    <label>Maktab / Mo‘ljal<input id="bookLocSchool" type="text" placeholder="Masalan: 103-maktab" maxlength="80"></label>
+    <label>Tuman
+      <select id="bookLocDistrict">
+        <option value="">Tanlang</option>
+      </select>
+      <input id="bookLocDistrictCustom" type="text" placeholder="Tanlang" maxlength="60" hidden style="margin-top:6px">
+    </label>
+    <label>Shahar / Qishloq<input id="bookLocCity" type="text" placeholder="Tanlang" maxlength="60"></label>
+    <label>Mahalla<input id="bookLocMahalla" type="text" placeholder="Tanlang" maxlength="60"></label>
+    <label>Ko‘cha<input id="bookLocStreet" type="text" placeholder="Tanlang" maxlength="80"></label>
+    <label>Maktab / Mo‘ljal<input id="bookLocSchool" type="text" placeholder="Tanlang" maxlength="80"></label>
   </div>
   <input type="hidden" id="bookLocLat">
   <input type="hidden" id="bookLocLng">
@@ -1666,11 +1671,16 @@ html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3e
               <option>Qoraqalpog‘iston Respublikasi</option>
             </select>
           </label>
-          <label>Tuman<input id="regLocDistrict" type="text" placeholder="Masalan: Chilonzor tumani" maxlength="60" required></label>
-          <label>Shahar / Qishloq<input id="regLocCity" type="text" placeholder="Masalan: Toshkent" maxlength="60"></label>
-          <label>Mahalla<input id="regLocMahalla" type="text" placeholder="Masalan: Do‘stlik MFY" maxlength="60"></label>
-          <label>Ko‘cha<input id="regLocStreet" type="text" placeholder="Masalan: Bunyodkor, 12" maxlength="80"></label>
-          <label>Maktab<input id="regLocSchool" type="text" placeholder="Masalan: 103-maktab" maxlength="80"></label>
+          <label>Tuman
+            <select id="regLocDistrict" required>
+              <option value="">Tanlang</option>
+            </select>
+            <input id="regLocDistrictCustom" type="text" placeholder="Tanlang" maxlength="60" hidden style="margin-top:6px">
+          </label>
+          <label>Shahar / Qishloq<input id="regLocCity" type="text" placeholder="Tanlang" maxlength="60"></label>
+          <label>Mahalla<input id="regLocMahalla" type="text" placeholder="Tanlang" maxlength="60"></label>
+          <label>Ko‘cha<input id="regLocStreet" type="text" placeholder="Tanlang" maxlength="80"></label>
+          <label>Maktab<input id="regLocSchool" type="text" placeholder="Tanlang" maxlength="80"></label>
         </div>
         <input type="hidden" id="regLocLat">
         <input type="hidden" id="regLocLng">
@@ -2758,10 +2768,14 @@ document.getElementById('addBookForm').addEventListener('submit', event => {
         }
 
         event.target.reset();
-        ['bookLocLat', 'bookLocLng', 'bookLocFormatted'].forEach(id => {
+        ['bookLocLat', 'bookLocLng', 'bookLocFormatted', 'bookLocDistrictCustom'].forEach(id => {
             const el = document.getElementById(id);
-            if (el) el.value = '';
+            if (el) {
+                el.value = '';
+                if (id === 'bookLocDistrictCustom') el.hidden = true;
+            }
         });
+        if (typeof window.__syncLocDistricts === 'function') window.__syncLocDistricts('bookLoc', '');
         const _addLocSt = document.getElementById('addLocStatus');
         if (_addLocSt) { _addLocSt.textContent = ''; _addLocSt.style.color = ''; }
         if (_exModeInp) _exModeInp.value = 'both';
@@ -3122,6 +3136,7 @@ setTimeout(observeReveals, 100);
       }
     } else if (u && hasCloud() && !window.isOwner()) {
       try {
+        if (window.getPlatformOwnerUid) window.getPlatformOwnerUid().catch(() => {});
         const snap = await cloudDb.collection("admins").doc(u.uid).get();
         v = snap.exists;
         if (snap.exists) {
@@ -6032,12 +6047,13 @@ service cloud.firestore {
         && request.resource.data.text.size() <= 500
         && request.resource.data.get('removed', false) == false
         && canAct('muteComments');
-      allow update: if signedIn() && (
-        adminPerm('canModerate', true)
-        || (resource.data.uid == request.auth.uid
-            && request.resource.data.diff(resource.data).affectedKeys()
-                 .hasOnly(['removed', 'removedBy', 'removedAt']))
-      );
+      allow update: if isOwner()
+        || (signedIn() && (
+          (adminPerm('canModerate', true) && notOwnerOrAdminTarget(resource.data.uid))
+          || (resource.data.uid == request.auth.uid
+              && request.resource.data.diff(resource.data).affectedKeys()
+                   .hasOnly(['removed', 'removedBy', 'removedAt']))
+        ));
       allow delete: if false;
     }
 
@@ -6052,7 +6068,9 @@ service cloud.firestore {
     // ---------- Mute / Ban ----------
     match /restrictions/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || adminPerm('canModerate', true));
-      allow list, create, update, delete: if adminPerm('canModerate', true);
+      allow list: if adminPerm('canModerate', true);
+      allow create, update, delete: if isOwner()
+        || (adminPerm('canModerate', true) && notOwnerOrAdminTarget(uid));
     }
 
     // ---------- Almashuv bir martalik kodlari ----------
@@ -7564,7 +7582,9 @@ service cloud.firestore {
         const btns = mk("span");
         btns.style.cssText = "display:inline-flex;gap:10px";
         const own = me && c.uid === me.uid;
-        if (!c.removed && (own || adm)) {
+        const targetIsOwner = !!(c.uid && window.__platformOwnerUid && c.uid === window.__platformOwnerUid);
+        const actorIsOwner = !!(window.isOwner && window.isOwner());
+        if (!c.removed && (own || (adm && (!targetIsOwner || actorIsOwner)))) {
           const d = mk("button", "cm-del", "O‘chirish");
           d.type = "button";
           d.onclick = async () => {
@@ -7582,8 +7602,8 @@ service cloud.firestore {
           };
           btns.append(d);
         }
-        // Admin istalgan paytda izoh egasiga mute / ban bera oladi
-        if (adm && !own && c.uid && window.modAsk && window.setRestriction) {
+        // Admin istalgan paytda oddiy foydalanuvchiga mute / ban bera oladi (Sayt egasiga chora ko‘rib bo‘lmaydi)
+        if (adm && !own && c.uid && !targetIsOwner && window.modAsk && window.setRestriction) {
           const mu = mk("button", "cm-del", "🔇 Mute"); mu.type = "button"; mu.style.color = "#fbbf24";
           mu.onclick = async () => {
             const r = await window.modAsk("🔇 " + c.nick + " — izohdan mute"); if (!r) return;
@@ -8672,10 +8692,44 @@ window.renderNotifs = function () {
     },
     region(s) {
       const sel = select([{ v: '', t: 'Tanlang' }].concat(REGIONS), s.regionV || '');
-      const d = input('text', s.district || '', 40, 'Masalan: Yashnobod tumani');
-      openModal('Hudud', wrap(field('Viloyat / shahar', sel), field('Tuman', d)), () => {
+      const distSel = select([{ v: '', t: 'Tanlang' }], '');
+      const distCustom = input('text', '', 40, 'Tanlang');
+      distCustom.hidden = true;
+      distCustom.style.marginTop = '6px';
+      const fillDist = (reg, curVal) => {
+        const list = (window.__kcHelpers && window.__kcHelpers.getDistrictsForRegion)
+          ? window.__kcHelpers.getDistrictsForRegion(reg)
+          : [];
+        const matched = (window.__kcHelpers && window.__kcHelpers.matchUzDistrict)
+          ? window.__kcHelpers.matchUzDistrict(reg, curVal)
+          : (curVal || '');
+        distSel.replaceChildren();
+        const defOpt = document.createElement('option'); defOpt.value = ''; defOpt.textContent = 'Tanlang';
+        distSel.append(defOpt);
+        list.forEach(item => {
+          const op = document.createElement('option'); op.value = item; op.textContent = item;
+          distSel.append(op);
+        });
+        if (matched && !list.includes(matched)) {
+          const op = document.createElement('option'); op.value = matched; op.textContent = matched;
+          distSel.append(op);
+        }
+        const oth = document.createElement('option'); oth.value = '__other__'; oth.textContent = 'Boshqa (qo‘lda yozish)...';
+        distSel.append(oth);
+        distSel.value = matched || '';
+        distCustom.hidden = true;
+      };
+      fillDist(s.regionV || '', s.district || '');
+      sel.addEventListener('change', () => fillDist(sel.value, ''));
+      distSel.addEventListener('change', () => {
+        distCustom.hidden = distSel.value !== '__other__';
+        if (!distCustom.hidden) distCustom.focus();
+      });
+      const distWrap = wrap(distSel, distCustom);
+      openModal('Hudud', wrap(field('Viloyat / shahar', sel), field('Tuman', distWrap)), () => {
         if (!sel.value) return showErr('Viloyat yoki shaharni tanlang.');
-        save({ regionV: sel.value, district: d.value.trim() }); closeModal(); window.renderSettings(); toast('✅ Saqlandi');
+        const distVal = distSel.value === '__other__' ? distCustom.value.trim() : distSel.value.trim();
+        save({ regionV: sel.value, district: distVal }); closeModal(); window.renderSettings(); toast('✅ Saqlandi');
       });
     },
     birth(s) {
@@ -9230,10 +9284,28 @@ window.renderNotifs = function () {
     });
   };
 
-  // ---------- Cheklov qo‘yish / olib tashlash (faqat admin) ----------
+  // ---------- Cheklov qo‘yish / olib tashlash (Sayt egasiga chora ko‘rib bo‘lmaydi) ----------
+  async function isProtectedFromDiscipline(uid) {
+    if (!uid) return false;
+    const ownUid = window.__platformOwnerUid || (window.getPlatformOwnerUid ? await window.getPlatformOwnerUid() : "");
+    if (ownUid && uid === ownUid) return true;
+    const amOwner = !!(window.isOwner && window.isOwner());
+    if (!amOwner && db()) {
+      try {
+        const admSnap = await db().collection("admins").doc(uid).get();
+        if (admSnap.exists) return true;
+      } catch (e) {}
+    }
+    return false;
+  }
+
   window.setRestriction = async function (uid, nick, patch, reason) {
     const me = window.kitobCoinCurrentUser;
     if (!isAdm() || !me || !db() || !uid) return false;
+    if (await isProtectedFromDiscipline(uid)) {
+      toast("❌ Sayt egasi (Owner) yoki adminga chora ko‘rib bo‘lmaydi.");
+      return false;
+    }
     try {
       await db().collection("restrictions").doc(uid).set(
         Object.assign({ uid, nick: nick || "", reason: reason || "", by: me.uid, at: Date.now() }, patch),
@@ -9259,6 +9331,10 @@ window.renderNotifs = function () {
   };
   window.liftRestriction = async function (uid) {
     if (!isAdm() || !db()) return;
+    if (await isProtectedFromDiscipline(uid)) {
+      toast("❌ Sayt egasi yoki admin chekloviga ruxsat yo‘q.");
+      return;
+    }
     const me = window.kitobCoinCurrentUser;
     try {
       await db().collection("restrictions").doc(uid).delete();
@@ -9358,7 +9434,8 @@ window.renderNotifs = function () {
       try { await db().collection("reports").doc(r.id).update({ status, action: action || "", reviewedBy: window.kitobCoinCurrentUser.uid, reviewedAt: Date.now() }); } catch (e) {}
       ov.remove(); await syncMod(true);
     };
-    if (r.targetUid) {
+    const targetIsOwner = !!(r.targetUid && window.__platformOwnerUid && r.targetUid === window.__platformOwnerUid);
+    if (r.targetUid && !targetIsOwner) {
       if (r.type === "chat") {
         const mu = mk("button", "btn secondary", "🔇 Chatda mute"); mu.type = "button";
         mu.onclick = async () => {
@@ -10262,7 +10339,11 @@ window.renderNotifs = function () {
     if ($('catalogPane')) $('catalogPane').hidden = tab !== 'catalog';
     if ($('nearbyPane')) $('nearbyPane').hidden = tab !== 'nearby';
     if ($('wishlistPane')) $('wishlistPane').hidden = tab !== 'wishlist';
-    if (tab === 'nearby' && typeof window.__kcRefreshNearby === 'function') window.__kcRefreshNearby();
+    if (tab === 'nearby') {
+      if (typeof window.__kcRefreshNearby === 'function') window.__kcRefreshNearby();
+      requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); });
+      setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 120);
+    }
     if (tab === 'wishlist') renderWishlist();
   });
 
@@ -10457,11 +10538,19 @@ window.renderNotifs = function () {
 (function () {
   var $ = function (id) { return document.getElementById(id); };
 
+  function readDistrictVal(prefix) {
+    var sel = $(prefix + 'District');
+    var custom = $(prefix + 'DistrictCustom');
+    if (!sel) return '';
+    if (sel.value === '__other__') return (custom && custom.value || '').trim();
+    return (sel.value || '').trim();
+  }
+
   function cleanLocFromInputs(prefix) {
     var helpers = window.__kcHelpers;
     var raw = {
       region: ($(prefix + 'Region') && $(prefix + 'Region').value || '').trim(),
-      district: ($(prefix + 'District') && $(prefix + 'District').value || '').trim(),
+      district: readDistrictVal(prefix),
       city: ($(prefix + 'City') && $(prefix + 'City').value || '').trim(),
       mahalla: ($(prefix + 'Mahalla') && $(prefix + 'Mahalla').value || '').trim(),
       street: ($(prefix + 'Street') && $(prefix + 'Street').value || '').trim(),
@@ -10478,12 +10567,11 @@ window.renderNotifs = function () {
   }
 
   function matchUzRegion(rawRegion) {
+    if (window.__kcHelpers && window.__kcHelpers.matchUzRegion) {
+      return window.__kcHelpers.matchUzRegion(rawRegion);
+    }
     var r = String(rawRegion || '').trim().toLowerCase();
     if (!r) return '';
-    var list = (window.__kcHelpers && window.__kcHelpers.UZ_REGIONS) || [];
-    for (var i = 0; i < list.length; i++) {
-      if (list[i].toLowerCase() === r) return list[i];
-    }
     if (r.includes('tashkent city') || r === 'tashkent' || r === 'toshkent' || r.includes('тошкент ш')) return 'Toshkent shahri';
     if (r.includes('tashkent') || r.includes('toshkent')) return 'Toshkent viloyati';
     if (r.includes('samarkand') || r.includes('samarqand')) return 'Samarqand viloyati';
@@ -10498,16 +10586,69 @@ window.renderNotifs = function () {
     if (r.includes('jizzakh') || r.includes('jizzax')) return 'Jizzax viloyati';
     if (r.includes('sirdary') || r.includes('syrdarya')) return 'Sirdaryo viloyati';
     if (r.includes('karakalpak') || r.includes('qoraqalpo')) return 'Qoraqalpog‘iston Respublikasi';
-    return rawRegion;
+    return String(rawRegion || '').trim();
   }
+
+  function syncDistrictSelect(prefix, selectedDistrict) {
+    var regEl = $(prefix + 'Region');
+    var distEl = $(prefix + 'District');
+    var customEl = $(prefix + 'DistrictCustom');
+    if (!distEl) return;
+    if (distEl.tagName !== 'SELECT') {
+      if (selectedDistrict !== undefined) distEl.value = selectedDistrict;
+      return;
+    }
+    var reg = regEl ? regEl.value : '';
+    var helpers = window.__kcHelpers;
+    var list = (helpers && helpers.getDistrictsForRegion) ? helpers.getDistrictsForRegion(reg) : [];
+    var target = selectedDistrict
+      ? ((helpers && helpers.matchUzDistrict) ? helpers.matchUzDistrict(reg, selectedDistrict) : String(selectedDistrict).trim())
+      : '';
+
+    distEl.replaceChildren();
+    var defOp = document.createElement('option');
+    defOp.value = '';
+    defOp.textContent = 'Tanlang';
+    distEl.append(defOp);
+
+    list.forEach(function (dName) {
+      var op = document.createElement('option');
+      op.value = dName;
+      op.textContent = dName;
+      distEl.append(op);
+    });
+
+    if (target && list.indexOf(target) === -1) {
+      var extraOp = document.createElement('option');
+      extraOp.value = target;
+      extraOp.textContent = target;
+      distEl.append(extraOp);
+    }
+
+    var otherOp = document.createElement('option');
+    otherOp.value = '__other__';
+    otherOp.textContent = 'Boshqa (qo‘lda yozish)...';
+    distEl.append(otherOp);
+
+    distEl.value = target || '';
+    if (customEl) {
+      customEl.hidden = distEl.value !== '__other__';
+      if (distEl.value !== '__other__') customEl.value = '';
+    }
+  }
+  window.__syncLocDistricts = syncDistrictSelect;
 
   function fillInputs(prefix, loc) {
     if (!loc) return;
-    if ($(prefix + 'Region') && loc.region) {
-      var matched = matchUzRegion(loc.region);
-      if (matched) $(prefix + 'Region').value = matched;
+    var matchedReg = loc.region ? matchUzRegion(loc.region) : '';
+    if ($(prefix + 'Region') && matchedReg) {
+      $(prefix + 'Region').value = matchedReg;
     }
-    if ($(prefix + 'District') && loc.district) $(prefix + 'District').value = loc.district;
+    var curReg = ($(prefix + 'Region') && $(prefix + 'Region').value) || matchedReg || '';
+    syncDistrictSelect(prefix, loc.district || '');
+    if (loc.district && !curReg && $(prefix + 'District')) {
+      syncDistrictSelect(prefix, loc.district);
+    }
     if ($(prefix + 'City') && loc.city) $(prefix + 'City').value = loc.city;
     if ($(prefix + 'Mahalla') && loc.mahalla) $(prefix + 'Mahalla').value = (window.__kcHelpers ? window.__kcHelpers.cleanMahalla(loc.mahalla) : loc.mahalla);
     if ($(prefix + 'Street') && loc.street) $(prefix + 'Street').value = loc.street;
@@ -10520,12 +10661,23 @@ window.renderNotifs = function () {
   async function runGpsFill(prefix, statusId) {
     var st = $(statusId);
     if (!navigator.geolocation) {
-      if (st) st.textContent = '⚠️ Brauzeringizda GPS aniqlash mavjud emas.';
+      if (st) { st.style.color = 'var(--warn)'; st.textContent = '⚠️ Brauzeringizda GPS aniqlash mavjud emas — «🗺 Xaritadan topish» dan foydalaning.'; }
       if (typeof showToast === 'function') showToast('⚠️ Brauzeringizda GPS aniqlash mavjud emas.');
       return;
     }
     if (st) { st.style.color = 'var(--cyan)'; st.textContent = '⏳ GPS orqali manzil aniqlanmoqda...'; }
-    navigator.geolocation.getCurrentPosition(async function (pos) {
+    try {
+      var pos;
+      if (window.__kcHelpers && window.__kcHelpers.getBestGeoPosition) {
+        pos = await window.__kcHelpers.getBestGeoPosition();
+      } else {
+        pos = await new Promise(function (resolve, reject) {
+          navigator.geolocation.getCurrentPosition(resolve, function (err) {
+            if (err && err.code === 1) { reject(err); return; }
+            navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
+          }, { enableHighAccuracy: true, timeout: 7000, maximumAge: 60000 });
+        });
+      }
       var lat = pos.coords.latitude, lng = pos.coords.longitude;
       if ($(prefix + 'Lat')) $(prefix + 'Lat').value = String(lat);
       if ($(prefix + 'Lng')) $(prefix + 'Lng').value = String(lng);
@@ -10540,13 +10692,13 @@ window.renderNotifs = function () {
       } catch (e) {}
       if (st) { st.style.color = 'var(--ok)'; st.textContent = '✅ GPS koordinata olindi (' + lat.toFixed(4) + ', ' + lng.toFixed(4) + '). Viloyat/tuman maydonlarini ham tekshiring.'; }
       if (typeof showToast === 'function') showToast('✅ GPS koordinata saqlandi');
-    }, function (err) {
+    } catch (err) {
       var msg = (err && err.code === 1)
-        ? '⚠️ GPS ruxsati berilmadi — «Xaritadan topish» tugmasi orqali belgilang.'
-        : '⚠️ GPS aniqlanmadi — «Xaritadan topish» tugmasidan foydalaning.';
+        ? '⚠️ GPS ruxsati berilmadi — brauzerdagi 🔒 belgisidan Joylashuvga ruxsat bering yoki «🗺 Xaritadan topish» ni bosing.'
+        : '⚠️ GPS aniqlanmadi — «🗺 Xaritadan topish» tugmasidan foydalaning.';
       if (st) { st.style.color = 'var(--warn)'; st.textContent = msg; }
       if (typeof showToast === 'function') showToast(msg);
-    }, { enableHighAccuracy: true, timeout: 10000 });
+    }
   }
 
   async function resolveGeocode(prefix, statusId, force) {
@@ -10582,7 +10734,7 @@ window.renderNotifs = function () {
   }
 
   function bindLocInputClear(prefix, statusId) {
-    ['Region', 'District', 'City', 'Mahalla', 'Street', 'School'].forEach(function (suffix) {
+    ['Region', 'District', 'DistrictCustom', 'City', 'Mahalla', 'Street', 'School'].forEach(function (suffix) {
       var el = $(prefix + suffix);
       if (!el || el.dataset.kcLocBound) return;
       el.dataset.kcLocBound = '1';
@@ -10593,10 +10745,27 @@ window.renderNotifs = function () {
         var st = $(statusId);
         if (st && st.textContent) st.textContent = '';
       };
-      el.addEventListener('input', clearGeo);
-      if (suffix === 'Region') el.addEventListener('change', clearGeo);
+      if (suffix === 'Region') {
+        el.addEventListener('change', function () {
+          syncDistrictSelect(prefix, '');
+          clearGeo();
+        });
+      } else if (suffix === 'District') {
+        el.addEventListener('change', function () {
+          var custom = $(prefix + 'DistrictCustom');
+          if (custom) {
+            custom.hidden = el.value !== '__other__';
+            if (!custom.hidden) custom.focus();
+          }
+          clearGeo();
+        });
+      } else {
+        el.addEventListener('input', clearGeo);
+      }
     });
+    syncDistrictSelect(prefix, readDistrictVal(prefix));
   }
+
   function openLocPicker(prefix, statusId) {
     if (typeof window.openMapPicker === 'function') {
       var cur = cleanLocFromInputs(prefix);
@@ -10617,8 +10786,16 @@ window.renderNotifs = function () {
     }
   }
 
-  bindLocInputClear('regLoc', 'regLocStatus');
-  bindLocInputClear('bookLoc', 'addLocStatus');
+  function initLocControls() {
+    bindLocInputClear('regLoc', 'regLocStatus');
+    bindLocInputClear('bookLoc', 'addLocStatus');
+    syncDistrictSelect('regLoc', readDistrictVal('regLoc'));
+    syncDistrictSelect('bookLoc', readDistrictVal('bookLoc'));
+  }
+  initLocControls();
+  window.addEventListener('kc-helpers-ready', initLocControls);
+  window.addEventListener('load', initLocControls);
+
   if ($('btnRegLocGps')) $('btnRegLocGps').addEventListener('click', function () { runGpsFill('regLoc', 'regLocStatus'); });
   if ($('btnRegLocGeocode')) $('btnRegLocGeocode').addEventListener('click', function () { openLocPicker('regLoc', 'regLocStatus'); });
   if ($('btnAddLocGps')) $('btnAddLocGps').addEventListener('click', function () { runGpsFill('bookLoc', 'addLocStatus'); });
@@ -10663,11 +10840,11 @@ window.renderNotifs = function () {
         '</div>' +
         '<div class="kc-loc-grid">' +
           '<label>Viloyat<select id="cabLocRegion">' + regOpts + '</select></label>' +
-          '<label>Tuman<input id="cabLocDistrict" type="text" maxlength="60"></label>' +
-          '<label>Shahar / Qishloq<input id="cabLocCity" type="text" maxlength="60"></label>' +
-          '<label>Mahalla<input id="cabLocMahalla" type="text" maxlength="60"></label>' +
-          '<label>Ko‘cha<input id="cabLocStreet" type="text" maxlength="80"></label>' +
-          '<label>Maktab / Mo‘ljal<input id="cabLocSchool" type="text" maxlength="80"></label>' +
+          '<label>Tuman<select id="cabLocDistrict"><option value="">Tanlang</option></select><input id="cabLocDistrictCustom" type="text" placeholder="Tanlang" maxlength="60" hidden style="margin-top:6px"></label>' +
+          '<label>Shahar / Qishloq<input id="cabLocCity" type="text" placeholder="Tanlang" maxlength="60"></label>' +
+          '<label>Mahalla<input id="cabLocMahalla" type="text" placeholder="Tanlang" maxlength="60"></label>' +
+          '<label>Ko‘cha<input id="cabLocStreet" type="text" placeholder="Tanlang" maxlength="80"></label>' +
+          '<label>Maktab / Mo‘ljal<input id="cabLocSchool" type="text" placeholder="Tanlang" maxlength="80"></label>' +
         '</div>' +
         '<input type="hidden" id="cabLocLat"><input type="hidden" id="cabLocLng"><input type="hidden" id="cabLocFormatted">' +
         '<small class="kc-loc-status" id="cabLocStatus" style="display:block;margin:8px 0"></small>' +
