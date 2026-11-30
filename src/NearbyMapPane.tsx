@@ -43,7 +43,8 @@ interface BookWithDistance {
 const MapViewportController: React.FC<{
   center: { lat: number; lng: number };
   selectedPos: { lat: number; lng: number } | null;
-}> = ({ center, selectedPos }) => {
+  hasGpsFix: boolean;
+}> = ({ center, selectedPos, hasGpsFix }) => {
   const map = useMap();
   useEffect(() => {
     if (!map) return;
@@ -58,8 +59,11 @@ const MapViewportController: React.FC<{
       map.setZoom(14);
     } else {
       map.setCenter(center);
+      if (hasGpsFix) {
+        map.setZoom(14);
+      }
     }
-  }, [map, center, selectedPos]);
+  }, [map, center, selectedPos, hasGpsFix]);
   return null;
 };
 
@@ -261,10 +265,12 @@ export const NearbyMapPane: React.FC = () => {
   const totalVisible = books.filter((b) => b.approved === true && !b.exchanged && (!myUid || b.ownerUid !== myUid)).length;
   const withoutLocationCount = Math.max(0, totalVisible - nearbyList.length);
 
-  const detectCurrentLocation = async () => {
-    setLocError('');
+  const autoGpsTriedRef = useRef(false);
+
+  const detectCurrentLocation = useCallback(async (silent = false) => {
+    if (!silent) setLocError('');
     if (!navigator.geolocation) {
-      setLocError('Brauzeringizda GPS aniqlash mavjud emas.');
+      if (!silent) setLocError('Brauzeringizda GPS aniqlash mavjud emas.');
       return;
     }
     setLocating(true);
@@ -283,16 +289,25 @@ export const NearbyMapPane: React.FC = () => {
         setPosLabel(`GPS nuqta (${lat.toFixed(4)}, ${lng.toFixed(4)})`);
       }
     } catch (err: unknown) {
-      const code = (err as { code?: number } | null)?.code;
-      setLocError(
-        code === 1
-          ? 'GPS ruxsati berilmadi. Brauzer manzil satridan Joylashuv (Location) ruxsatini yoqing yoki manzilni yozib qidiring.'
-          : 'GPS hozircha ishlamadi. Yuqoridagi maydonga tuman/manzilni yozib qidiring.'
-      );
+      if (!silent) {
+        const code = (err as { code?: number } | null)?.code;
+        setLocError(
+          code === 1
+            ? 'GPS ruxsati berilmadi. Brauzer manzil satridan Joylashuv (Location) ruxsatini yoqing yoki manzilni yozib qidiring.'
+            : 'GPS hozircha ishlamadi. Yuqoridagi maydonga tuman/manzilni yozib qidiring.'
+        );
+      }
     } finally {
       setLocating(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (paneVisible && !hasGpsFix && !autoGpsTriedRef.current) {
+      autoGpsTriedRef.current = true;
+      void detectCurrentLocation(true);
+    }
+  }, [paneVisible, hasGpsFix, detectCurrentLocation]);
 
   const handleSearchAddress = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -328,7 +343,7 @@ export const NearbyMapPane: React.FC = () => {
           <button
             type="button"
             className="btn primary"
-            onClick={detectCurrentLocation}
+            onClick={() => detectCurrentLocation(false)}
             disabled={locating}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
           >
@@ -408,7 +423,7 @@ export const NearbyMapPane: React.FC = () => {
             <div style={{ width: '100%', height: '450px' }}>
               <OsmFallbackMap
                 center={userPos}
-                zoom={11}
+                zoom={hasGpsFix ? 14 : 11}
                 height={450}
                 userPos={userPos}
                 selectedMarkerId={selectedId}
@@ -425,7 +440,7 @@ export const NearbyMapPane: React.FC = () => {
                   mapId="DEMO_MAP_ID"
                   internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
                   defaultCenter={userPos}
-                  defaultZoom={11}
+                  defaultZoom={hasGpsFix ? 14 : 11}
                   gestureHandling="greedy"
                   disableDefaultUI={false}
                   style={{ width: '100%', height: '100%' }}
@@ -433,6 +448,7 @@ export const NearbyMapPane: React.FC = () => {
                   <MapViewportController
                     center={userPos}
                     selectedPos={selectedItem ? { lat: selectedItem.lat, lng: selectedItem.lng } : null}
+                    hasGpsFix={hasGpsFix}
                   />
                   <AdvancedMarker position={userPos} title="Sizning joylashuvingiz">
                     <Pin background="#06b6d4" borderColor="#ecfeff" glyphColor="#083344" />

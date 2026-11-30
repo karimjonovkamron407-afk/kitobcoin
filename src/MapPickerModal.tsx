@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   APIProvider,
   Map as GoogleMap,
@@ -62,6 +62,7 @@ export const MapPickerModal: React.FC = () => {
   const [statusMsg, setStatusMsg] = useState<string>(
     'Xaritadan kerakli nuqtani bosing yoki manzilni qidiring.'
   );
+  const [autoGpsSeq, setAutoGpsSeq] = useState<number>(0);
 
   useEffect(() => {
     let active = true;
@@ -98,36 +99,34 @@ export const MapPickerModal: React.FC = () => {
       setStatusMsg(
         preQuery
           ? 'Qidiruv natijasini tekshiring yoki xaritadan aniq nuqtani bosing.'
-          : 'Xaritadan aniq joylashuvni bosing yoki yuqoridan qidiring.'
+          : '⏳ Joriy joylashuvingiz aniqlanmoqda...'
       );
+      if (typeof init?.lat !== 'number' || typeof init?.lng !== 'number') {
+        setAutoGpsSeq((n) => n + 1);
+      }
     };
     return () => {
       delete kcWin.openMapPicker;
     };
   }, [kcWin]);
 
-  if (!opts) return null;
-
-  const close = () => setOpts(null);
-
-  const pickCoords = async (lat: number, lng: number) => {
+  const pickCoords = useCallback(async (lat: number, lng: number) => {
     setPinPos({ lat, lng });
     setBusy(true);
     setStatusMsg('⏳ Tanlangan nuqta manzili aniqlanmoqda...');
     try {
       const rev = await reverseGeocodeCoords(lat, lng);
-      const next: OwnerLocation = {
-        ...resolvedLoc,
-        region: rev.region || resolvedLoc.region || '',
-        district: rev.district || resolvedLoc.district || '',
-        city: rev.city || resolvedLoc.city || '',
-        mahalla: rev.mahalla || resolvedLoc.mahalla || '',
-        street: rev.street || resolvedLoc.street || '',
+      setResolvedLoc((prev) => ({
+        ...prev,
+        region: rev.region || prev.region || '',
+        district: rev.district || prev.district || '',
+        city: rev.city || prev.city || '',
+        mahalla: rev.mahalla || prev.mahalla || '',
+        street: rev.street || prev.street || '',
         formattedAddress: rev.formattedAddress || '',
         lat,
         lng,
-      };
-      setResolvedLoc(next);
+      }));
       setStatusMsg(
         '✅ Tanlandi: ' +
           (rev.formattedAddress || `${lat.toFixed(5)}, ${lng.toFixed(5)}`)
@@ -138,7 +137,46 @@ export const MapPickerModal: React.FC = () => {
     } finally {
       setBusy(false);
     }
-  };
+  }, []);
+
+  const useGpsHere = useCallback(
+    async (silent = false) => {
+      if (!navigator.geolocation) {
+        if (!silent) setStatusMsg('⚠️ Brauzeringizda GPS aniqlash mavjud emas.');
+        return;
+      }
+      setBusy(true);
+      if (!silent) setStatusMsg('⏳ GPS orqali joriy joylashuv olinmoqda...');
+      try {
+        const pos = await getBestGeoPosition();
+        setZoomTarget(15);
+        await pickCoords(pos.coords.latitude, pos.coords.longitude);
+      } catch (err: unknown) {
+        setBusy(false);
+        if (!silent) {
+          const code = (err as { code?: number } | null)?.code;
+          setStatusMsg(
+            code === 1
+              ? '⚠️ GPS ruxsati berilmadi. Xaritadan qo‘lda tanlang.'
+              : '⚠️ GPS aniqlanmadi. Xarita ustidan qo‘lda bosing.'
+          );
+        } else {
+          setStatusMsg('Xaritadan aniq joylashuvni bosing yoki yuqoridan qidiring.');
+        }
+      }
+    },
+    [pickCoords]
+  );
+
+  useEffect(() => {
+    if (autoGpsSeq > 0 && opts) {
+      void useGpsHere(true);
+    }
+  }, [autoGpsSeq, opts, useGpsHere]);
+
+  if (!opts) return null;
+
+  const close = () => setOpts(null);
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -182,28 +220,6 @@ export const MapPickerModal: React.FC = () => {
       );
     } finally {
       setBusy(false);
-    }
-  };
-
-  const useGpsHere = async () => {
-    if (!navigator.geolocation) {
-      setStatusMsg('⚠️ Brauzeringizda GPS aniqlash mavjud emas.');
-      return;
-    }
-    setBusy(true);
-    setStatusMsg('⏳ GPS orqali joriy joylashuv olinmoqda...');
-    try {
-      const pos = await getBestGeoPosition();
-      setZoomTarget(15);
-      await pickCoords(pos.coords.latitude, pos.coords.longitude);
-    } catch (err: unknown) {
-      const code = (err as { code?: number } | null)?.code;
-      setBusy(false);
-      setStatusMsg(
-        code === 1
-          ? '⚠️ GPS ruxsati berilmadi. Xaritadan qo‘lda tanlang.'
-          : '⚠️ GPS aniqlanmadi. Xarita ustidan qo‘lda bosing.'
-      );
     }
   };
 
@@ -268,7 +284,7 @@ export const MapPickerModal: React.FC = () => {
           <button
             type="button"
             className="btn secondary"
-            onClick={useGpsHere}
+            onClick={() => useGpsHere(false)}
             disabled={busy}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
           >
@@ -292,7 +308,7 @@ export const MapPickerModal: React.FC = () => {
           ) : !mapsKey || gmpError ? (
             <OsmFallbackMap
               center={pinPos}
-              zoom={12}
+              zoom={zoomTarget}
               height={330}
               markers={[
                 {

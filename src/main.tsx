@@ -8,6 +8,7 @@ import {
   UZ_REGIONS,
   UZ_DISTRICTS,
   cleanMahalla,
+  fetchDistrictPlaces,
   formatLocationLine,
   geocodeAddress,
   getBestGeoPosition,
@@ -28,6 +29,7 @@ declare global {
       UZ_REGIONS: string[];
       UZ_DISTRICTS: Record<string, string[]>;
       cleanMahalla: typeof cleanMahalla;
+      fetchDistrictPlaces: typeof fetchDistrictPlaces;
       formatLocationLine: typeof formatLocationLine;
       hasRealLocation: typeof hasRealLocation;
       normalizeOwnerLocation: typeof normalizeOwnerLocation;
@@ -72,6 +74,7 @@ window.__kcHelpers = {
   UZ_REGIONS,
   UZ_DISTRICTS,
   cleanMahalla,
+  fetchDistrictPlaces,
   formatLocationLine,
   hasRealLocation,
   normalizeOwnerLocation,

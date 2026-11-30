@@ -607,3 +607,81 @@ export async function reverseGeocodeCoords(
   }
   throw new Error('Manzil aniqlanmadi.');
 }
+
+export interface DistrictPlacesResult {
+  cities: string[];
+  mahallas: string[];
+  streets: string[];
+  schools: string[];
+}
+
+const districtPlacesClientCache = new Map<string, Promise<DistrictPlacesResult>>();
+
+export async function fetchDistrictPlaces(payload: {
+  region?: string;
+  district?: string;
+  lat?: number;
+  lng?: number;
+}): Promise<DistrictPlacesResult> {
+  const region = (payload.region || '').trim();
+  const district = (payload.district || '').trim();
+  if (!region && !district) {
+    return { cities: [], mahallas: [], streets: [], schools: [] };
+  }
+
+  const key = `${region.toLowerCase()}|${district.toLowerCase()}`;
+  const existing = districtPlacesClientCache.get(key);
+  if (existing) return existing;
+
+  const promise = (async (): Promise<DistrictPlacesResult> => {
+    try {
+      const coords =
+        typeof payload.lat === 'number' && typeof payload.lng === 'number' && Number.isFinite(payload.lat) && Number.isFinite(payload.lng)
+          ? { lat: payload.lat, lng: payload.lng }
+          : getLocationCoords({ region, district });
+
+      const res = await fetch('/api/maps/district-places', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          region,
+          district,
+          lat: coords.lat,
+          lng: coords.lng,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as Partial<DistrictPlacesResult> & {
+        quotaExceeded?: boolean;
+      };
+      if (res.status === 429 || data.quotaExceeded) {
+        window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+      }
+      if (res.ok) {
+        return {
+          cities: Array.isArray(data.cities) ? data.cities : [],
+          mahallas: Array.isArray(data.mahallas) ? data.mahallas : [],
+          streets: Array.isArray(data.streets) ? data.streets : [],
+          schools: Array.isArray(data.schools) ? data.schools : [],
+        };
+      }
+    } catch {
+      // Fallback below
+    }
+    districtPlacesClientCache.delete(key);
+    return {
+      cities:
+        region === 'Toshkent shahri'
+          ? ['Toshkent']
+          : district && /shahri$/i.test(district)
+            ? [district.replace(/\s+shahri$/i, '').trim()]
+            : [],
+      mahallas: [],
+      streets: [],
+      schools: [],
+    };
+  })();
+
+  districtPlacesClientCache.set(key, promise);
+  return promise;
+}
+
