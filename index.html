@@ -1164,7 +1164,6 @@ html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3e
   <input type="hidden" id="bookExchangeMode" value="both">
   <div id="addExModeTabs" class="ach-tabs" style="margin:0;flex-wrap:wrap">
     <button type="button" class="ach-tab on" data-exmode="both">🔄 + 🪙 Kitob yoki Coin</button>
-    <button type="button" class="ach-tab" data-exmode="book">🔄 Faqat kitobga</button>
     <button type="button" class="ach-tab" data-exmode="coin">🪙 Faqat Coin bilan</button>
   </div>
 </div>
@@ -1282,7 +1281,8 @@ html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3e
 </div>
 <div id="marathonBanner" class="marathon-banner" hidden>
   <strong id="marathonTitle">Oylik kitob marafoni</strong>
-  <span>Oy yakunida eng ko‘p kitob almashgan Top-3 foydalanuvchiga marafon nishoni va bepul Premium kunlari beriladi (🥇 7 kun · 🥈 5 kun · 🥉 3 kun).</span>
+  <span>Oy yakunida eng ko‘p kitob almashgan Top-3 foydalanuvchiga Coin mukofotlari beriladi: 🥇 1-o‘rin: 40 🪙 Coin · 🥈 2-o‘rin: 25 🪙 Coin · 🥉 3-o‘rin: 15 🪙 Coin.</span>
+  <div id="marathonPrevWinners" style="margin-top:8px;padding-top:8px;border-top:1px solid #7c5cff33;font-size:12.5px" hidden></div>
 </div>
 <div class="section-head"><h2 id="ratingListTitle">Top kitobxonlar</h2></div>
 <div id="leaderboard" class="history"></div>
@@ -1489,6 +1489,14 @@ html[data-theme="light"] .marathon-banner{background:linear-gradient(135deg,#f3e
       <input id="grantCoins" type="number" min="1" max="100000" placeholder="Coin" style="max-width:100px">
       <button class="btn primary" type="submit">🪙 Coin berish</button>
     </form>
+    <div id="marathonAdminCard" class="card" style="margin:0 0 12px;padding:12px 14px" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+        <strong style="font-size:14px">🏁 Oylik marafon mukofotlari</strong>
+        <small style="color:var(--muted)">🥇 40 🪙 · 🥈 25 🪙 · 🥉 15 🪙</small>
+      </div>
+      <div id="marathonAdminStatus" style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Tekshirilmoqda...</div>
+      <button id="btnSettleMarathon" class="btn secondary" type="button" style="font-size:12.5px;padding:7px 12px">🏁 O‘tgan oy g‘oliblariga Coin berish</button>
+    </div>
     <div id="pendingDonates" class="history"></div>
   </div>
   <div id="admPaneUsers" hidden>
@@ -2509,7 +2517,7 @@ function renderBooks() {
                 <p>${escapeHTML(book.author)}${book.ownerUid && window.usersTrustMap && window.usersTrustMap[book.ownerUid] ? '<span class="trust-badge">🛡 Ishonchli (' + window.usersTrustMap[book.ownerUid] + ')</span>' : ''}</p>
                 <p>${escapeHTML(book.condition)} · ${escapeHTML(book.category || 'Boshqa')}</p>
                 ${(window.__kcHelpers && book.ownerLocation && window.__kcHelpers.formatLocationLine(book.ownerLocation)) ? `<p class="kc-loc-pill">📍 ${escapeHTML(window.__kcHelpers.formatLocationLine(book.ownerLocation))}</p>` : ''}
-                <div style="margin:8px 0" onclick="event.stopPropagation()">${starsHTML(book.id, true)}</div>
+                <div style="margin:8px 0">${starsHTML(book.id, true)}</div>
                 ${book.telegram ? `<p class="telegram">✈ ${tgLink(book.telegram)}</p>` : `<p class="telegram">💬 Sayt chati orqali</p>`}
                 ${book.exchangeMode !== 'coin' && book.wantBook ? `<p>🔄 <b>${escapeHTML(book.wantBook)}</b></p>` : ''}
                 ${Number(book.coinPrice) > 0 ? `<p class="price">🪙 ${book.exchangeMode === 'coin' ? ('Faqat Coin: ' + Number(book.coinPrice) + ' Coin') : (Number(book.coinPrice) + ' Coin bilan ham almashish mumkin')}</p>` : ''}
@@ -2567,7 +2575,8 @@ const _ff = document.getElementById('filterFavs');
 if (_ff) _ff.addEventListener('change', renderBooks);
 
 document.addEventListener('click', e => {
-    const star = e.target.closest('.stars[data-rate] span[data-s]');
+    const starTarget = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement;
+    const star = starTarget && starTarget.closest ? starTarget.closest('.stars[data-rate] span[data-s]') : null;
     if (star) {
         e.stopPropagation();
         if (!window.kitobCoinCurrentUser) { openAuth(); return; }
@@ -2575,7 +2584,9 @@ document.addEventListener('click', e => {
         const id = wrap.dataset.book;
         const s = Number(star.dataset.s);
         if (setBookRating(id, s)) {
-            wrap.querySelectorAll('span').forEach((el, i) => el.classList.toggle('on', i < s));
+            const host = wrap.parentElement;
+            if (host) host.innerHTML = starsHTML(id, true);
+            else wrap.querySelectorAll('span').forEach((el, i) => el.classList.toggle('on', i < s));
             if (typeof renderBooks === 'function') renderBooks();
             showToast('⭐ ' + s + ' yulduz');
         }
@@ -3922,6 +3933,10 @@ setTimeout(observeReveals, 100);
       : (hasAnyPerm ? "1 bosish bilan tasdiqlang" : "Sizda hozircha admin ruxsatlari o‘chirilgan.");
     if ((canApproveCoins || canCoins) && window.renderPendingDonates) window.renderPendingDonates();
     if ((canApproveCoins || canCoins) && window.syncCoins) window.syncCoins();
+    const marCard = $("marathonAdminCard");
+    if (marCard) marCard.hidden = !canCoins;
+    if (canCoins && typeof window.renderMarathonAdminCard === "function") window.renderMarathonAdminCard();
+    if (canCoins && typeof window.maybeAutoSettleMarathon === "function") window.maybeAutoSettleMarathon();
     if (canUsers) {
       loadAdminUsers();
     } else {
@@ -6457,7 +6472,7 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // ---------- Bildirishnomalar (mute / ban / admin javobi / referal) ----------
+    // ---------- Bildirishnomalar (mute / ban / admin javobi / referal / marafon) ----------
     match /notifications/{id} {
       allow get, list: if signedIn() && resource.data.uid == request.auth.uid;
       allow create: if isOwner()
@@ -6465,6 +6480,7 @@ service cloud.firestore {
         || adminPerm('canApproveBooks', true)
         || adminPerm('canApproveExchanges', true)
         || adminPerm('canApproveCoins', true)
+        || adminPerm('canManageCoins', false)
         || (signedIn() && request.resource.data.uid == request.auth.uid)
         || (signedIn()
             && request.resource.data.type == 'referral'
@@ -6474,6 +6490,13 @@ service cloud.firestore {
         && resource.data.uid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'readAt']);
       allow delete: if isOwner() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // ---------- Oylik marafon mukofotlari (1-o'rin 40 Coin, 2-o'rin 25 Coin, 3-o'rin 15 Coin) ----------
+    match /marathonAwards/{monthKey} {
+      allow read: if true;
+      allow create, update: if isOwner() || adminPerm('canManageCoins', false);
+      allow delete: if isOwner();
     }
 
     // ---------- Fikr, taklif va noroziliklar (Feedback) ----------
@@ -7701,7 +7724,7 @@ service cloud.firestore {
 
   // Kartadagi tugma/havolaga bosilganda oyna ochilmasin
   window.cardClick = (e, id) => {
-    if (e.target.closest("button, a, select, input")) return;
+    if (e.target.closest("button, a, select, input, .stars[data-rate]")) return;
     openBook(id);
   };
 
@@ -10577,7 +10600,10 @@ window.renderNotifs = function () {
     ["Coin bilan olish","Взять за монеты","Get with Coins"],["Kitob / Coin bilan almashish","Обмен на книгу / монеты","Swap with book / Coins"],
     ["Umumiy","Общий","Overall"],["Oylik marafon","Ежемесячный марафон","Monthly marathon"],
     ["Oylik kitob marafoni","Ежемесячный книжный марафон","Monthly book marathon"],
-    ["Oy yakunida eng ko‘p kitob almashgan Top-3 foydalanuvchiga marafon nishoni va bepul Premium kunlari beriladi (🥇 7 kun · 🥈 5 kun · 🥉 3 kun).","В конце месяца Топ-3 участника по обменам получат значок марафона и бесплатные дни Premium (🥇 7 дн. · 🥈 5 дн. · 🥉 3 дн.).","At month end, the Top 3 swappers earn the marathon badge and free Premium days (🥇 7d · 🥈 5d · 🥉 3d)."],
+    ["Oy yakunida eng ko‘p kitob almashgan Top-3 foydalanuvchiga Coin mukofotlari beriladi: 🥇 1-o‘rin: 40 🪙 Coin · 🥈 2-o‘rin: 25 🪙 Coin · 🥉 3-o‘rin: 15 🪙 Coin.","В конце месяца Топ-3 участника по обменам получают призы в монетах: 🥇 1 место: 40 🪙 монет · 🥈 2 место: 25 🪙 монет · 🥉 3 место: 15 🪙 монет.","At month end, the Top 3 swappers earn Coin prizes: 🥇 #1: 40 🪙 Coins · 🥈 #2: 25 🪙 Coins · 🥉 #3: 15 🪙 Coins."],
+    ["🥇 +40 🪙 Coin","🥇 +40 🪙 монет","🥇 +40 🪙 Coins"],
+    ["🥈 +25 🪙 Coin","🥈 +25 🪙 монет","🥈 +25 🪙 Coins"],
+    ["🥉 +15 🪙 Coin","🥉 +15 🪙 монет","🥉 +15 🪙 Coins"],
     ["Ballar tizimi","Система баллов","Points system"],["Almashuv tasdiqlash","Подтверждение обмена","Confirm swap"],
     ["Izoh qoldirish","Оставить комментарий","Post comment"],["Yutuqlar bonusi","Бонус за достижения","Achievement bonus"],
     ["Barcha kitobxonlar","Все читатели","All readers"],["Bu oy hali marafon natijalari yo‘q.","В этом месяце результатов марафона пока нет.","No marathon results this month yet."],
@@ -10854,6 +10880,17 @@ window.renderNotifs = function () {
     var d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
   };
+  var prevMonthKey = function () {
+    var d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() - 1);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  };
+  var MARATHON_PRIZES = [
+    { rank: 1, medal: '🥇', coins: 40 },
+    { rank: 2, medal: '🥈', coins: 25 },
+    { rank: 3, medal: '🥉', coins: 15 }
+  ];
   var getMyMonthlyStats = function () {
     var u = window.kitobCoinCurrentUser;
     var mk = curMonthKey();
@@ -10875,16 +10912,174 @@ window.renderNotifs = function () {
     pushPoints(true);
   };
 
+  var _marathonAutoSettling = false;
+  window.settlePreviousMonthMarathon = async function (manual) {
+    var db = (typeof cloudDb !== 'undefined') ? cloudDb : null;
+    var me = window.kitobCoinCurrentUser;
+    var canGrant = !!(window.canAdminCoins && window.canAdminCoins());
+    if (!db || !me || !canGrant) {
+      if (manual && typeof showToast === 'function') showToast('❌ Faqat Sayt egasi yoki Coin admini marafon Coinini bera oladi.');
+      return null;
+    }
+    var pmk = prevMonthKey();
+    try {
+      var existing = await db.collection('marathonAwards').doc(pmk).get();
+      if (existing.exists && existing.data() && Array.isArray(existing.data().winners) && existing.data().winners.length) {
+        if (manual && typeof showToast === 'function') showToast('ℹ️ ' + pmk + ' marafoni mukofotlari allaqachon berilgan.');
+        return existing.data();
+      }
+      var uSnap = await db.collection('users').get();
+      var candidates = [];
+      uSnap.forEach(function (d) {
+        var x = d.data() || {};
+        if (!x.uid) x.uid = d.id;
+        if (x.monthKey === pmk && Number(x.monthlyExchanges) > 0) candidates.push(x);
+      });
+      candidates.sort(function (a, b) {
+        var ea = Number(a.monthlyExchanges) || 0, eb = Number(b.monthlyExchanges) || 0;
+        if (eb !== ea) return eb - ea;
+        var dp = (Number(b.points) || 0) - (Number(a.points) || 0);
+        if (dp !== 0) return dp;
+        return String(a.nickname || '').localeCompare(String(b.nickname || ''));
+      });
+      var top3 = candidates.slice(0, 3);
+      if (!top3.length) {
+        if (manual && typeof showToast === 'function') showToast('ℹ️ O‘tgan oy (' + pmk + ') uchun marafon almashuvlari topilmadi.');
+        return null;
+      }
+      var run = window.kcWithTokenRetry || function (fn) { return fn(); };
+      var winners = [];
+      for (var i = 0; i < top3.length; i++) {
+        var w = top3[i];
+        var pr = MARATHON_PRIZES[i];
+        var grantId = 'marathon_' + pmk + '_' + pr.rank;
+        var nick = w.nickname || w.nick || 'Foydalanuvchi';
+        await run(function () {
+          return db.collection('coinGrants').doc(grantId).set({
+            uid: w.uid,
+            nick: nick,
+            coins: pr.coins,
+            type: 'marathon',
+            monthKey: pmk,
+            rank: pr.rank,
+            reason: 'Oylik marafon (' + pmk + ') ' + pr.rank + '-o‘rin',
+            at: Date.now(),
+            grantedBy: me.uid
+          });
+        });
+        if (typeof window.sendUserNotif === 'function') {
+          await window.sendUserNotif(
+            w.uid,
+            '🏁 Tabriklaymiz! Oylik marafonda (' + pmk + ') ' + pr.rank + '-o‘rinni egalladingiz: +' + pr.coins + ' 🪙 Coin!',
+            'coin'
+          );
+        }
+        winners.push({
+          rank: pr.rank,
+          medal: pr.medal,
+          uid: w.uid,
+          nick: nick,
+          coins: pr.coins,
+          exchanges: Number(w.monthlyExchanges) || 0
+        });
+      }
+      var awardDoc = {
+        monthKey: pmk,
+        winners: winners,
+        settledAt: Date.now(),
+        settledBy: me.uid
+      };
+      await run(function () { return db.collection('marathonAwards').doc(pmk).set(awardDoc); });
+      if (window.mailAdmin) {
+        window.mailAdmin('MARAFON MUKOFOTLARI — ' + pmk, {
+          'Hodisa': 'Oylik marafon yakunlandi',
+          'Oy': pmk,
+          'G‘oliblar': winners.map(function (x) { return x.medal + ' @' + x.nick + ' (+' + x.coins + ' Coin, ' + x.exchanges + ' almashuv)'; }).join(' | '),
+          'Tasdiqladi': me.email || me.displayName || me.uid
+        });
+      }
+      if (typeof showToast === 'function') showToast('🏁 ' + pmk + ' marafoni g‘oliblariga Coin berildi!');
+      if (typeof window.syncCoins === 'function') window.syncCoins(true);
+      if (typeof window.renderMarathonAdminCard === 'function') window.renderMarathonAdminCard();
+      if (typeof window.renderLeaderboard === 'function') window.renderLeaderboard();
+      return awardDoc;
+    } catch (err) {
+      if (err && err.code === 'permission-denied' && window.showRulesFixModal) window.showRulesFixModal(err);
+      else if (manual && typeof showToast === 'function') showToast('❌ Marafon mukofoti berilmadi: ' + ((err && (err.code || err.message)) || 'xatolik'));
+      return null;
+    }
+  };
+
+  window.renderMarathonAdminCard = async function () {
+    var statusEl = $('marathonAdminStatus');
+    var btn = $('btnSettleMarathon');
+    var db = (typeof cloudDb !== 'undefined') ? cloudDb : null;
+    if (!statusEl || !btn || !db) return;
+    var pmk = prevMonthKey();
+    btn.textContent = '🏁 ' + pmk + ' g‘oliblariga Coin berish';
+    try {
+      var doc = await db.collection('marathonAwards').doc(pmk).get();
+      if (doc.exists && doc.data() && Array.isArray(doc.data().winners) && doc.data().winners.length) {
+        var ws = doc.data().winners.map(function (w) {
+          return w.medal + ' @' + (w.nick || '?') + ' (+' + w.coins + ' 🪙)';
+        }).join(' · ');
+        statusEl.textContent = '✅ ' + pmk + ' yakunlangan: ' + ws;
+        btn.disabled = true;
+      } else {
+        statusEl.textContent = '⏳ O‘tgan oy (' + pmk + ') mukofotlari hali berilmagan (1-o‘rin: 40 🪙, 2-o‘rin: 25 🪙, 3-o‘rin: 15 🪙).';
+        btn.disabled = false;
+      }
+    } catch (e) {
+      statusEl.textContent = 'O‘tgan oy: ' + pmk + ' · 🥇 40 🪙 · 🥈 25 🪙 · 🥉 15 🪙';
+      btn.disabled = false;
+    }
+  };
+
+  var _btnSettle = $('btnSettleMarathon');
+  if (_btnSettle) {
+    _btnSettle.addEventListener('click', async function () {
+      _btnSettle.disabled = true;
+      await window.settlePreviousMonthMarathon(true);
+      await window.renderMarathonAdminCard();
+    });
+  }
+
+  window.maybeAutoSettleMarathon = function () {
+    if (_marathonAutoSettling) return;
+    if (window.canAdminCoins && window.canAdminCoins()) {
+      _marathonAutoSettling = true;
+      window.settlePreviousMonthMarathon(false).finally(function () {
+        if (typeof window.renderMarathonAdminCard === 'function') window.renderMarathonAdminCard();
+      });
+    }
+  };
+  setTimeout(function () { window.maybeAutoSettleMarathon(); }, 4500);
+
   var origLB = window.renderLeaderboard;
   window.renderLeaderboard = function () {
     if (origLB && activeRatingTab === 'overall') origLB();
     var db = (typeof cloudDb !== 'undefined') ? cloudDb : null, me = window.kitobCoinCurrentUser, list = $('leaderboard');
-    var mBanner = $('marathonBanner'), titleEl = $('ratingListTitle');
+    var mBanner = $('marathonBanner'), titleEl = $('ratingListTitle'), prevBox = $('marathonPrevWinners');
     if (mBanner) mBanner.hidden = activeRatingTab !== 'marathon';
     if (titleEl) {
       titleEl.textContent = activeRatingTab === 'marathon' ? ('Oylik marafon (' + curMonthKey() + ')') : 'Barcha kitobxonlar';
     }
     if (!db || !me || !list) return;
+
+    if (activeRatingTab === 'marathon' && prevBox) {
+      var pmk = prevMonthKey();
+      db.collection('marathonAwards').doc(pmk).get().then(function (doc) {
+        if (doc.exists && doc.data() && Array.isArray(doc.data().winners) && doc.data().winners.length) {
+          var line = doc.data().winners.map(function (w) {
+            return w.medal + ' @' + (w.nick || '?') + ' (+' + w.coins + ' 🪙)';
+          }).join(' · ');
+          prevBox.textContent = '🏆 O‘tgan oy g‘oliblari (' + pmk + '): ' + line;
+          prevBox.hidden = false;
+        } else {
+          prevBox.hidden = true;
+        }
+      }).catch(function () { if (prevBox) prevBox.hidden = true; });
+    }
 
     db.collection('users').get().then(function (snap) {
       var rows = [];
@@ -10922,7 +11117,7 @@ window.renderNotifs = function () {
           return;
         }
         mRows.forEach(function (u, i) {
-          var prize = i === 0 ? '🏆 +7 kun' : i === 1 ? '+5 kun' : i === 2 ? '+3 kun' : '';
+          var prize = i === 0 ? '🥇 +40 🪙 Coin' : i === 1 ? '🥈 +25 🪙 Coin' : i === 2 ? '🥉 +15 🪙 Coin' : '';
           var med = medals[i] || ((i + 1) + '.');
           var right = '🔄 ' + (Number(u.monthlyExchanges) || 0) + ' almashuv · ⭐ ' + (u.points || 0);
           list.append(window.kcMakeLeaderRow(u, med, right, prize, u.uid === me.uid));
@@ -11504,13 +11699,15 @@ window.renderNotifs = function () {
     var keepMah = v.mahalla !== undefined ? v.mahalla : readLocField(prefix, 'Mahalla');
     var keepStr = v.street !== undefined ? v.street : readLocField(prefix, 'Street');
     var keepSch = v.school !== undefined ? v.school : readLocField(prefix, 'School');
+    var cityForQuery = v.cityQuery !== undefined ? v.cityQuery : '';
 
     if (!region && !district) {
       resetSubSelects(prefix, { city: keepCity, mahalla: keepMah, street: keepStr, school: keepSch });
       return;
     }
 
-    var areaKey = region.toLowerCase() + '|' + district.toLowerCase();
+    var baseKey = region.toLowerCase() + '|' + district.toLowerCase();
+    var areaKey = baseKey + '|' + cityForQuery.toLowerCase();
     var cached = placesCacheByPrefix[areaKey];
     if (cached) {
       populateLocSelect(prefix, 'City', cached.cities, keepCity, false);
@@ -11523,17 +11720,20 @@ window.renderNotifs = function () {
     var seq = (placesReqSeq[prefix] || 0) + 1;
     placesReqSeq[prefix] = seq;
 
-    populateLocSelect(prefix, 'City', [], keepCity, true);
-    populateLocSelect(prefix, 'Mahalla', [], keepMah, true);
-    populateLocSelect(prefix, 'Street', [], keepStr, true);
-    populateLocSelect(prefix, 'School', [], keepSch, true);
+    var baseCached = placesCacheByPrefix[baseKey] || { cities: [], mahallas: [], streets: [], schools: [] };
+    if (!cityForQuery) {
+      populateLocSelect(prefix, 'City', [], keepCity, true);
+    }
+    populateLocSelect(prefix, 'Mahalla', baseCached.mahallas || [], keepMah, true);
+    populateLocSelect(prefix, 'Street', baseCached.streets || [], keepStr, true);
+    populateLocSelect(prefix, 'School', baseCached.schools || [], keepSch, true);
 
     var helpers = window.__kcHelpers;
     if (!helpers || !helpers.fetchDistrictPlaces) {
-      populateLocSelect(prefix, 'City', [], keepCity, false);
-      populateLocSelect(prefix, 'Mahalla', [], keepMah, false);
-      populateLocSelect(prefix, 'Street', [], keepStr, false);
-      populateLocSelect(prefix, 'School', [], keepSch, false);
+      populateLocSelect(prefix, 'City', baseCached.cities || [], keepCity, false);
+      populateLocSelect(prefix, 'Mahalla', baseCached.mahallas || [], keepMah, false);
+      populateLocSelect(prefix, 'Street', baseCached.streets || [], keepStr, false);
+      populateLocSelect(prefix, 'School', baseCached.schools || [], keepSch, false);
       return;
     }
 
@@ -11542,22 +11742,44 @@ window.renderNotifs = function () {
     var data = await helpers.fetchDistrictPlaces({
       region: region,
       district: district,
+      city: cityForQuery || undefined,
       lat: Number.isFinite(latVal) && latVal !== 0 ? latVal : undefined,
       lng: Number.isFinite(lngVal) && lngVal !== 0 ? lngVal : undefined
     });
 
     if (placesReqSeq[prefix] !== seq) return;
-    placesCacheByPrefix[areaKey] = data;
+    var mergeList = function (a, b) {
+      var seen = new Set();
+      var out = [];
+      [].concat(a || [], b || []).forEach(function (item) {
+        var s = String(item || '').trim();
+        if (!s) return;
+        var k = s.toLowerCase();
+        if (seen.has(k)) return;
+        seen.add(k);
+        out.push(s);
+      });
+      return out;
+    };
+    var merged = cityForQuery
+      ? {
+          cities: mergeList(baseCached.cities, data.cities),
+          mahallas: mergeList(data.mahallas, baseCached.mahallas),
+          streets: mergeList(data.streets, baseCached.streets),
+          schools: mergeList(data.schools, baseCached.schools)
+        }
+      : data;
+    placesCacheByPrefix[areaKey] = merged;
 
     var curCity = readLocField(prefix, 'City') || keepCity;
     var curMah = readLocField(prefix, 'Mahalla') || keepMah;
     var curStr = readLocField(prefix, 'Street') || keepStr;
     var curSch = readLocField(prefix, 'School') || keepSch;
 
-    populateLocSelect(prefix, 'City', data.cities || [], curCity, false);
-    populateLocSelect(prefix, 'Mahalla', data.mahallas || [], curMah, false);
-    populateLocSelect(prefix, 'Street', data.streets || [], curStr, false);
-    populateLocSelect(prefix, 'School', data.schools || [], curSch, false);
+    populateLocSelect(prefix, 'City', merged.cities || [], curCity, false);
+    populateLocSelect(prefix, 'Mahalla', merged.mahallas || [], curMah, false);
+    populateLocSelect(prefix, 'Street', merged.streets || [], curStr, false);
+    populateLocSelect(prefix, 'School', merged.schools || [], curSch, false);
   }
 
   function fillInputs(prefix, loc) {
@@ -11699,6 +11921,9 @@ window.renderNotifs = function () {
             if (!custom.hidden) custom.focus();
           }
           clearGeo();
+          if (suffix === 'City' && el.value && el.value !== '__other__') {
+            loadDistrictPlacesForPrefix(prefix, { city: el.value, cityQuery: el.value });
+          }
         });
       } else {
         el.addEventListener('input', clearGeo);

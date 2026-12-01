@@ -1,0 +1,6 @@
+{
+  "name": "KitobCoin",
+  "description": "O‘zbekistonda bepul kitob almashish, yaqin nuqtadan kitob topish, o‘qib tugatilgan kitoblar bo‘yicha test yechish va ball yig‘ish platformasi.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
