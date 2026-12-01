@@ -1,0 +1,451 @@
+function buildSchools(maxNum, extra = []) {
+  const out = [];
+  for (let i = 1; i <= maxNum; i++) out.push(`${i}-maktab`);
+  return out.concat(extra);
+}
+
+export const CENTRAL_WEST_DB = {
+  // ==================== SAMARQAND VILOYATI (16) ====================
+  'samarqand shahri': {
+    cities: ['Samarqand', 'Kimyogarlar', 'Farhod', 'Xishrav', 'Qorasuv'],
+    mahallas: [
+      'Afrosiyob MFY', 'Alisher Navoiy MFY', 'Amir Temur MFY', 'Bog‘ibaland MFY', 'Bog‘ishamol MFY',
+      'Chorsu MFY', 'Dahbed MFY', 'Farhod MFY', 'G‘iyosiddin Jamshid MFY', 'Hazora MFY',
+      'Hofiz Sheroziy MFY', 'Kimyogarlar MFY', 'Ko‘ksaroy MFY', 'Lolazor MFY',
+      'Mikrorayon A', 'Mikrorayon B', 'Motrid MFY', 'Namozgoh MFY', 'Qorasuv massivi',
+      'Registon MFY', 'Ruhobod MFY', 'Sartepa massivi', 'Shohi Zinda MFY', 'Siyob MFY',
+      'So‘g‘diyona massivi', 'Temiryo‘lchilar MFY', 'Ulug‘bek rasadxonasi MFY',
+      'Universitet xiyoboni MFY', 'Xishrav MFY', 'Yangiobod MFY', 'Maroqand MFY', 'Bog‘i Temur MFY',
+    ],
+    streets: [
+      'Amir Temur ko‘chasi', 'Beruniy ko‘chasi', 'Buyuk Ipak Yo‘li ko‘chasi', 'Dahbed ko‘chasi',
+      'Gagarin ko‘chasi', 'Mirzo Ulug‘bek ko‘chasi', 'Narpay ko‘chasi', 'O‘zbekiston ko‘chasi',
+      'Panjakent ko‘chasi', 'Registon ko‘chasi', 'Rudakiy ko‘chasi', 'Shohi Zinda ko‘chasi',
+      'Spitamen shoh ko‘chasi', 'Toshkent ko‘chasi', 'Universitet xiyoboni', 'Bo‘stonsaroy ko‘chasi',
+    ],
+    schools: buildSchools(83, [
+      'Samarqand shahridagi Prezident maktabi',
+      'Samarqand shahar 1-sonli ixtisoslashtirilgan maktab-internati (PIIMA)',
+      'Samarqand shahar 2-sonli ixtisoslashtirilgan maktab (PIIMA)',
+      '6-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (6-IDUM)',
+      '14-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (14-IDUM)',
+      '21-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (21-IDUM)',
+      '37-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (37-IDUM)',
+      '51-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (51-IDUM)',
+      'SamDU qoshidagi akademik litsey',
+      'SamDChTI qoshidagi akademik litsey',
+      'Samarqand olimpiya va paralimpiya sport maktab-internati',
+      'Samarqand bolalar musiqa va san’at maktabi',
+    ]),
+  },
+  'kattaqorgon shahri': {
+    cities: ['Kattaqo‘rg‘on', 'Ingichka'],
+    mahallas: [
+      'Amir Temur MFY', 'Chinobod MFY', 'Do‘stlik MFY', 'Ingichka MFY', 'Kunchiqar MFY',
+      'Navbahor MFY', 'Ziyo MFY', 'Qorako‘l MFY', 'Miyanqol MFY', 'Yakkabog‘ MFY', 'Yangi hayot MFY',
+    ],
+    streets: ['Amir Temur ko‘chasi', 'Alisher Navoiy ko‘chasi', 'Mustaqillik ko‘chasi', 'O‘zbekiston ko‘chasi', 'Samarqand ko‘chasi'],
+    schools: buildSchools(20, [
+      'Kattaqo‘rg‘on shahar ixtisoslashtirilgan maktabi (PIIMA)',
+      '11-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (11-IDUM)',
+      '17-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (17-IDUM)',
+      'Kattaqo‘rg‘on bolalar musiqa va san’at maktabi',
+    ]),
+  },
+  'bulungur': {
+    cities: ['Bulung‘ur', 'Kildon', 'Fozil Yo‘ldosh', 'Navbahor', 'Sohibkor'],
+    mahallas: ['Bulung‘ur MFY', 'Do‘stlik MFY', 'Fozil Yo‘ldosh MFY', 'Kildon MFY', 'Navbahor MFY', 'Sohibkor MFY', 'Kattasoy MFY', 'O‘zbekiston MFY'],
+    streets: ['Mustaqillik ko‘chasi', 'Amir Temur ko‘chasi', 'Fozil Yo‘ldosh ko‘chasi', 'Toshkent yo‘li'],
+    schools: buildSchools(71, [
+      'Bulung‘ur tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+    ]),
+  },
+  'ishtixon': {
+    cities: ['Ishtixon', 'Mitan', 'Sug‘ot', 'Xalqobod', 'Azamat', 'Shayxlar'],
+    mahallas: ['Azamat MFY', 'Ishtixon MFY', 'Mitan MFY', 'Shayxlar MFY', 'Sug‘ot MFY', 'Xalqobod MFY', 'Qoraqo‘yli MFY', 'Ravot MFY'],
+    streets: ['Ishtixon ko‘chasi', 'Mustaqillik ko‘chasi', 'Alisher Navoiy ko‘chasi', 'Mitan ko‘chasi'],
+    schools: buildSchools(92, [
+      'Ishtixon tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+      'Ishtixon bolalar musiqa va san’at maktabi',
+    ]),
+  },
+  'jomboy': {
+    cities: ['Jomboy', 'Qangli', 'Dehqonobod', 'Eski Jomboy', 'Qoramo‘yin', 'Zarafshon'],
+    mahallas: ['Dehqonobod MFY', 'Eski Jomboy MFY', 'Jomboy MFY', 'Qangli MFY', 'Qoramo‘yin MFY', 'Zarafshon MFY', 'Sarichashma MFY'],
+    streets: ['Mustaqillik ko‘chasi', 'Amir Temur ko‘chasi', 'Toshkent yo‘li', 'Navoiy ko‘chasi'],
+    schools: buildSchools(56, [
+      'Jomboy tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '40-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (40-IDUM)',
+    ]),
+  },
+  'kattaqorgon': {
+    cities: ['Payshanba', 'Kadan', 'Mundiyon', 'Valijon', 'Mo‘minxo‘ja'],
+    mahallas: ['Payshanba MFY', 'Kadan MFY', 'Mundiyon MFY', 'Valijon MFY', 'Mo‘minxo‘ja MFY', 'Jumabozor MFY', 'Saroyqo‘rg‘on MFY'],
+    streets: ['Payshanba ko‘chasi', 'Mustaqillik ko‘chasi', 'Navoiy ko‘chasi', 'Buxoro yo‘li'],
+    schools: buildSchools(104, [
+      'Kattaqo‘rg‘on tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+    ]),
+  },
+  'narpay': {
+    cities: ['Oqtosh', 'Mirbozor', 'Islom Shoir', 'Kosagar', 'Qorako‘l', 'Toshko‘prik'],
+    mahallas: ['Islom Shoir MFY', 'Kosagar MFY', 'Mirbozor MFY', 'Oqtosh MFY', 'Qorako‘l MFY', 'Toshko‘prik MFY', 'Nogoraxona MFY'],
+    streets: ['Islom Shoir ko‘chasi', 'Mustaqillik ko‘chasi', 'Oqtosh ko‘chasi', 'Navoiy ko‘chasi'],
+    schools: buildSchools(70, [
+      'Narpay tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '17-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (17-IDUM)',
+      'Oqtosh bolalar musiqa va san’at maktabi',
+    ]),
+  },
+  'nurobod': {
+    cities: ['Nurobod', 'Sazag‘on', 'Jom', 'Tim', 'Olg‘a', 'Nurbuloq'],
+    mahallas: ['Jom MFY', 'Nurbuloq MFY', 'Nurobod MFY', 'Olg‘a MFY', 'Sazag‘on MFY', 'Tim MFY', 'Mehnatkash MFY'],
+    streets: ['Mustaqillik ko‘chasi', 'Nurobod ko‘chasi', 'Navoiy ko‘chasi', 'Sazag‘on ko‘chasi'],
+    schools: buildSchools(77, [
+      'Nurobod tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+    ]),
+  },
+  'oqdaryo': {
+    cities: ['Loyish', 'Dahbed', 'Kumushkent', 'Primkent', 'Yangikent', 'Qorateri'],
+    mahallas: ['Dahbed MFY', 'Kumushkent MFY', 'Loyish MFY', 'Primkent MFY', 'Yangikent MFY', 'Qorateri MFY', 'Pichoqchi MFY'],
+    streets: ['Amir Temur ko‘chasi', 'Loyish ko‘chasi', 'Dahbed ko‘chasi', 'Mustaqillik ko‘chasi'],
+    schools: buildSchools(55, [
+      'Oqdaryo tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+    ]),
+  },
+  'pastdargom': {
+    cities: ['Juma', 'Charxin', 'Go‘zalkent', 'Balxiyon', 'Jag‘alboyli', 'Nayman'],
+    mahallas: ['Balxiyon MFY', 'Charxin MFY', 'Go‘zalkent MFY', 'Jag‘alboyli MFY', 'Juma MFY', 'Nayman MFY', 'Arabxona MFY'],
+    streets: ['Mustaqillik ko‘chasi', 'Amir Temur ko‘chasi', 'Juma ko‘chasi', 'Charxin ko‘chasi'],
+    schools: buildSchools(129, [
+      'Pastdarg‘om tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+      '28-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (28-IDUM)',
+      'Juma bolalar musiqa va san’at maktabi',
+    ]),
+  },
+  'paxtachi': {
+    cities: ['Ziyovuddin', 'Sultonobod', 'Xumor', 'Qarnabota', 'Toma', 'Istiqlol'],
+    mahallas: ['Qarnabota MFY', 'Sultonobod MFY', 'Toma MFY', 'Xumor MFY', 'Ziyovuddin MFY', 'Istiqlol MFY', 'Kattaariq MFY'],
+    streets: ['Mustaqillik ko‘chasi', 'Ziyovuddin ko‘chasi', 'Navoiy ko‘chasi', 'Buxoro yo‘li'],
+    schools: buildSchools(48, [
+      'Paxtachi tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '21-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (21-IDUM)',
+    ]),
+  },
+  'payariq': {
+    cities: ['Payariq', 'Chelak', 'Xo‘ja Ismoil', 'Ko‘kdala', 'To‘polos', 'G‘allaorol'],
+    mahallas: ['Chelak MFY', 'Ko‘kdala MFY', 'Payariq MFY', 'To‘polos MFY', 'Xo‘ja Ismoil MFY', 'G‘allaorol MFY', 'Boshqo‘rg‘on MFY'],
+    streets: ['Samarqand ko‘chasi', 'Payariq ko‘chasi', 'Chelak ko‘chasi', 'Mustaqillik ko‘chasi'],
+    schools: buildSchools(101, [
+      'Payariq tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+      'Payariq bolalar musiqa va san’at maktabi',
+    ]),
+  },
+  'qoshrabot': {
+    cities: ['Qo‘shrabot', 'Zarkent', 'Zarmitan', 'Jo‘sh', 'Pichot', 'Oqtepa'],
+    mahallas: ['Jo‘sh MFY', 'Pichot MFY', 'Qo‘shrabot MFY', 'Zarkent MFY', 'Zarmitan MFY', 'Oqtepa MFY', 'Bo‘ston MFY'],
+    streets: ['Mustaqillik ko‘chasi', 'Qo‘shrabot ko‘chasi', 'Zarmitan ko‘chasi', 'Navoiy ko‘chasi'],
+    schools: buildSchools(85, [
+      'Qo‘shrabot tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+    ]),
+  },
+  'samarqand': {
+    cities: ['Gulobod', 'Ohalik', 'Mironqul', 'Dashtakibolo', 'Rajabamin', 'Qaynama'],
+    mahallas: ['Gulobod MFY', 'Ohalik MFY', 'Mironqul MFY', 'Dashtakibolo MFY', 'Rajabamin MFY', 'Qaynama MFY', 'Jo‘yi Soy MFY'],
+    streets: ['Gulobod ko‘chasi', 'Mironqul ko‘chasi', 'Ohalik yo‘li', 'Registon yo‘li'],
+    schools: buildSchools(55, [
+      'Samarqand tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+    ]),
+  },
+  'toyloq': {
+    cities: ['Toyloq', 'Bog‘izog‘on', 'G‘o‘lba', 'Tepa qishloq', 'So‘chak', 'Charog‘bon'],
+    mahallas: ['Bog‘izog‘on MFY', 'G‘o‘lba MFY', 'So‘chak MFY', 'Tepa qishloq MFY', 'Toyloq MFY', 'Charog‘bon MFY', 'Jumabozor MFY'],
+    streets: ['Amir Temur ko‘chasi', 'Toyloq ko‘chasi', 'Bog‘izog‘on ko‘chasi', 'Mustaqillik ko‘chasi'],
+    schools: buildSchools(61, [
+      'Toyloq tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+      'Toyloq olimpiya va paralimpiya sport maktab-internati',
+    ]),
+  },
+  'urgut': {
+    cities: ['Urgut', 'G‘o‘s', 'Jartepa', 'Pochvon', 'Beshkon', 'Qoratepa', 'Sanchiqul', 'Bahrin', 'Ispanza', 'Omonqo‘ton'],
+    mahallas: [
+      'Bahrin MFY', 'Beshkon MFY', 'Choshtepa MFY', 'G‘o‘s MFY', 'Ispanza MFY',
+      'Jartepa MFY', 'Navoiy MFY', 'Omonqo‘ton MFY', 'Pochvon MFY', 'Qoratepa MFY',
+      'Sanchiqul MFY', 'Urgut MFY', 'Sariqtepa MFY', 'Tersak MFY',
+    ],
+    streets: ['Navoiy shoh ko‘chasi', 'Mustaqillik ko‘chasi', 'Amir Temur ko‘chasi', 'Urgut ko‘chasi', 'G‘o‘s yo‘li'],
+    schools: buildSchools(151, [
+      'Urgut tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+      '2-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (2-IDUM)',
+      'Urgut bolalar musiqa va san’at maktabi',
+    ]),
+  },
+
+  // ==================== BUXORO VILOYATI (13) ====================
+  'buxoro shahri': {
+    cities: ['Buxoro', 'Sitorai Mohi Xosa'],
+    mahallas: [
+      '5-mikrorayon', '6-mikrorayon', 'Abdulxoliq G‘ijduvoniy MFY', 'Bahouddin Naqshband MFY',
+      'Do‘stlik MFY', 'Fayzobod MFY', 'Havzi Nav MFY', 'Jo‘ybor MFY', 'Kalobod MFY',
+      'Labi Hovuz MFY', 'Otbozor MFY', 'Sitorai Mohi Xosa MFY', 'Toqi Sarrofon MFY',
+      'Somoniylar MFY', 'Mirzo Ulug‘bek MFY', 'Furqat MFY', 'Alisher Navoiy MFY',
+    ],
+    streets: [
+      'Bahouddin Naqshband ko‘chasi', 'Ibn Sino ko‘chasi', 'Islom Karimov ko‘chasi',
+      'Mirzo Ulug‘bek ko‘chasi', 'Mustaqillik ko‘chasi', 'Muhammad Iqbol ko‘chasi',
+      'Piridastgir ko‘chasi', 'Qayum Murtazoyev ko‘chasi', 'Hofiz Tanish Buxoriy ko‘chasi',
+    ],
+    schools: buildSchools(43, [
+      'Buxoro shahridagi Prezident maktabi',
+      'Buxoro shahar 1-sonli ixtisoslashtirilgan maktab-internati (PIIMA)',
+      'Buxoro shahar 2-sonli ixtisoslashtirilgan maktab (PIIMA)',
+      '2-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (2-IDUM)',
+      '17-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (17-IDUM)',
+      '35-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (35-IDUM)',
+      'BuxDU qoshidagi Qorako‘l akademik litseyi',
+      'Buxoro olimpiya va paralimpiya sport maktab-internati',
+      'Buxoro bolalar musiqa va san’at maktabi',
+    ]),
+  },
+  'kogon shahri': {
+    cities: ['Kogon'],
+    mahallas: [
+      'Bobur MFY', 'Do‘stlik MFY', 'Buxoro shoh ko‘chasi MFY', 'Temiryo‘lchilar MFY',
+      'Nurafshon MFY', 'Ziyokor MFY', 'Beruniy MFY', 'Alisher Navoiy MFY',
+    ],
+    streets: ['Buxoro shoh ko‘chasi', 'Do‘stlik ko‘chasi', 'Mustaqillik ko‘chasi', 'Temiryo‘lchilar ko‘chasi'],
+    schools: buildSchools(10, [
+      'Kogon shahar ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+      'Kogon bolalar musiqa va san’at maktabi',
+    ]),
+  },
+  'buxoro': {
+    cities: ['Galaosiyo', 'Rabotipoyon', 'Shergiron', 'Bog‘ikalon', 'Losha', 'Kunjiqal’a'],
+    mahallas: ['Galaosiyo MFY', 'Rabotipoyon MFY', 'Shergiron MFY', 'Bog‘ikalon MFY', 'Losha MFY', 'Kunjiqal’a MFY', 'Yangiobod MFY'],
+    streets: ['Galaosiyo ko‘chasi', 'Mustaqillik ko‘chasi', 'Samarqand yo‘li', 'Navoiy ko‘chasi'],
+    schools: buildSchools(54, [
+      'Buxoro tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+    ]),
+  },
+  'gijduvon': {
+    cities: ['G‘ijduvon', 'Zarangari', 'Soktari', 'Pamo‘za', 'Gajdumak', 'Pozagari', 'Zafarobod'],
+    mahallas: ['Abduxoliq G‘ijduvoniy MFY', 'G‘ijduvon MFY', 'Gajdumak MFY', 'Pozagari MFY', 'Soktari MFY', 'Zarangari MFY', 'Zafarobod MFY'],
+    streets: ['A. G‘ijduvoniy ko‘chasi', 'Yusuf Hamadoniy ko‘chasi', 'Mustaqillik ko‘chasi', 'Buxoro ko‘chasi'],
+    schools: buildSchools(66, [
+      'G‘ijduvon tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+      '5-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (5-IDUM)',
+      'G‘ijduvon bolalar musiqa va san’at maktabi',
+    ]),
+  },
+  'jondor': {
+    cities: ['Jondor', 'Xumdanak', 'Dalmun', 'Qaroli', 'Aleli', 'Samonchuq'],
+    mahallas: ['Aleli MFY', 'Dalmun MFY', 'Jondor MFY', 'Qaroli MFY', 'Xumdanak MFY', 'Samonchuq MFY', 'Lolo MFY'],
+    streets: ['Mahmud Tarobiy ko‘chasi', 'Mustaqillik ko‘chasi', 'Jondor ko‘chasi', 'Navoiy ko‘chasi'],
+    schools: buildSchools(50, [
+      'Jondor tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '2-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (2-IDUM)',
+    ]),
+  },
+  'kogon': {
+    cities: ['Tutikunda', 'Sarayon', 'Beklar', 'Yangihayot', 'Siyozpoyon'],
+    mahallas: ['Beklar MFY', 'Sarayon MFY', 'Tutikunda MFY', 'Yangihayot MFY', 'Siyozpoyon MFY', 'Xo‘ja Yakshaba MFY'],
+    streets: ['Bahauddin Naqshband yo‘li', 'Sarayon ko‘chasi', 'Mustaqillik ko‘chasi'],
+    schools: buildSchools(24, [
+      'Kogon tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+    ]),
+  },
+  'olot': {
+    cities: ['Olot', 'Chandir', 'Qirlishon', 'Kesakli', 'Jumabo‘zor', 'Solaqorovul'],
+    mahallas: ['Chandir MFY', 'Jumabo‘zor MFY', 'Kesakli MFY', 'Olot MFY', 'Qirlishon MFY', 'Solaqorovul MFY'],
+    streets: ['Olot shoh ko‘chasi', 'Mustaqillik ko‘chasi', 'Amudaryo ko‘chasi', 'Navoiy ko‘chasi'],
+    schools: buildSchools(36, [
+      'Olot tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '31-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (31-IDUM)',
+    ]),
+  },
+  'peshku': {
+    cities: ['Yangibozor', 'Peshku', 'Xurram', 'Afshona', 'Zandani', 'Qalaymirishkor'],
+    mahallas: ['Afshona MFY', 'Peshku MFY', 'Xurram MFY', 'Yangibozor MFY', 'Zandani MFY', 'Qalaymirishkor MFY'],
+    streets: ['Ibn Sino ko‘chasi', 'Yangibozor ko‘chasi', 'Mustaqillik ko‘chasi', 'Afshona ko‘chasi'],
+    schools: buildSchools(46, [
+      'Peshku tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '18-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (18-IDUM)',
+    ]),
+  },
+  'qorakol': {
+    cities: ['Qorako‘l', 'Sayyot', 'Qozon', 'Jig‘achi', 'Bandboshi', 'Yangibozor'],
+    mahallas: ['Bandboshi MFY', 'Jig‘achi MFY', 'Qorako‘l MFY', 'Qozon MFY', 'Sayyot MFY', 'Yangibozor MFY', 'Chekirchi MFY'],
+    streets: ['Ulug‘bek ko‘chasi', 'Mustaqillik ko‘chasi', 'Qorako‘l ko‘chasi', 'Navoiy ko‘chasi'],
+    schools: buildSchools(55, [
+      'Qorako‘l Xalqaro matematika maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+      'Qorako‘l bolalar musiqa va san’at maktabi',
+    ]),
+  },
+  'qorovulbozor': {
+    cities: ['Qorovulbozor', 'Jarqoq', 'Bo‘zachi', 'Navbahor'],
+    mahallas: ['Bo‘zachi MFY', 'Jarqoq MFY', 'Navbahor MFY', 'Qorovulbozor MFY', 'Cho‘lquvar MFY'],
+    streets: ['Qorovulbozor ko‘chasi', 'Mustaqillik ko‘chasi', 'Neftchilar ko‘chasi'],
+    schools: buildSchools(8, [
+      'Qorovulbozor tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+    ]),
+  },
+  'romitan': {
+    cities: ['Romitan', 'Gazli', 'Qizilravot', 'Bog‘iturkon', 'Sho‘rcha', 'Chelong‘u'],
+    mahallas: ['Bog‘iturkon MFY', 'Gazli MFY', 'Qizilravot MFY', 'Romitan MFY', 'Sho‘rcha MFY', 'Chelong‘u MFY'],
+    streets: ['Romitan ko‘chasi', 'Mustaqillik ko‘chasi', 'Gazli ko‘chasi', 'Navoiy ko‘chasi'],
+    schools: buildSchools(43, [
+      'Romitan tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+    ]),
+  },
+  'shofirkon': {
+    cities: ['Shofirkon', 'Tezguzar', 'Denov', 'Vardonze', 'Chandir', 'Jilvon'],
+    mahallas: ['Chandir MFY', 'Denov MFY', 'Shofirkon MFY', 'Tezguzar MFY', 'Vardonze MFY', 'Jilvon MFY', 'Jo‘ynav MFY'],
+    streets: ['Xo‘ja Orif Revgariy ko‘chasi', 'Mustaqillik ko‘chasi', 'Shofirkon ko‘chasi', 'Navoiy ko‘chasi'],
+    schools: buildSchools(56, [
+      'Shofirkon tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+      'Shofirkon bolalar musiqa va san’at maktabi',
+    ]),
+  },
+  'vobkent': {
+    cities: ['Vobkent', 'Kosari', 'Xayrobod', 'Pirmast', 'Shirin', 'Kumushkent'],
+    mahallas: ['Kosari MFY', 'Pirmast MFY', 'Shirin MFY', 'Vobkent MFY', 'Xayrobod MFY', 'Kumushkent MFY', 'Rozmoz MFY'],
+    streets: ['Vobkent ko‘chasi', 'Mustaqillik ko‘chasi', 'Navoiy ko‘chasi', 'Minorai Kalon yo‘li'],
+    schools: buildSchools(42, [
+      'Vobkent tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+    ]),
+  },
+
+  // ==================== NAVOIY VILOYATI (11) ====================
+  'navoiy shahri': {
+    cities: ['Navoiy', 'Tinchlik'],
+    mahallas: [
+      '7-mikrorayon', '8-mikrorayon', '9-mikrorayon', '10-mikrorayon', '11-mikrorayon',
+      'Alisher Navoiy MFY', 'Binokor MFY', 'Do‘stlik MFY', 'Guliston MFY', 'Kimyogar MFY',
+      'Me’mor MFY', 'Tinchlik MFY', 'Vatan MFY', 'Yoshlik MFY', 'Matonat MFY', 'Zarafshon MFY',
+    ],
+    streets: [
+      'Islom Karimov shoh ko‘chasi', 'Me’morlar ko‘chasi', 'G‘alaba shoh ko‘chasi',
+      'Alisher Navoiy ko‘chasi', 'Xalqlar do‘stligi ko‘chasi', 'Amir Temur ko‘chasi', 'Navro‘z ko‘chasi',
+    ],
+    schools: buildSchools(22, [
+      'Navoiy shahridagi Prezident maktabi',
+      'Navoiy shahar 1-sonli ixtisoslashtirilgan maktab-internati (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+      '11-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (11-IDUM)',
+      'NDPI qoshidagi akademik litsey',
+      'Navoiy olimpiya va paralimpiya sport maktab-internati',
+      'Navoiy bolalar musiqa va san’at maktabi',
+    ]),
+  },
+  'zarafshon shahri': {
+    cities: ['Zarafshon', 'Muruntov', 'Oltinsoy'],
+    mahallas: [
+      '1-mikrorayon', '2-mikrorayon', '3-mikrorayon', '4-mikrorayon', '6-mikrorayon', '12-mikrorayon',
+      'Alisher Navoiy MFY', 'Geolog MFY', 'Muruntov MFY', 'Oltin Vodiy MFY', 'Yulduz MFY',
+    ],
+    streets: ['Zarafshon shoh ko‘chasi', 'Mustaqillik ko‘chasi', 'Geologlar ko‘chasi', 'Navoiy ko‘chasi'],
+    schools: buildSchools(13, [
+      'Zarafshon shahar ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+      'Zarafshon bolalar musiqa va san’at maktabi',
+    ]),
+  },
+  'gozgon shahri': {
+    cities: ['G‘ozg‘on', 'Marmarobod', 'Shayxon'],
+    mahallas: ['G‘ozg‘on MFY', 'Marmarobod MFY', 'Shayxon MFY', 'Tinchlik MFY'],
+    streets: ['G‘ozg‘on ko‘chasi', 'Mustaqillik ko‘chasi', 'Marmar ko‘chasi'],
+    schools: buildSchools(4, ['G‘ozg‘on shahar ixtisoslashtirilgan maktabi (PIIMA)']),
+  },
+  'karmana': {
+    cities: ['Karmana', 'Malikrabot', 'Hazora', 'Qosim Shayx', 'Talqoq', 'Jaloyir'],
+    mahallas: ['Hazora MFY', 'Karmana MFY', 'Malikrabot MFY', 'Qosim Shayx MFY', 'Talqoq MFY', 'Jaloyir MFY', 'Arg‘un MFY'],
+    streets: ['Amir Temur ko‘chasi', 'Mustaqillik ko‘chasi', 'Karmana ko‘chasi', 'Navoiy ko‘chasi'],
+    schools: buildSchools(31, [
+      'Karmana tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+    ]),
+  },
+  'konimex': {
+    cities: ['Konimex', 'Zafarobod', 'Sho‘rko‘l', 'Yangig‘azg‘on', 'Boymurot'],
+    mahallas: ['Konimex MFY', 'Sho‘rko‘l MFY', 'Yangig‘azg‘on MFY', 'Zafarobod MFY', 'Boymurot MFY'],
+    streets: ['Mustaqillik ko‘chasi', 'Konimex ko‘chasi', 'Navoiy ko‘chasi'],
+    schools: buildSchools(45, [
+      'Konimex tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+    ]),
+  },
+  'navbahor': {
+    cities: ['Beshrabot', 'Kalkonota', 'Keskanterak', 'Yangiqo‘rg‘on', 'Saroy', 'Arabxona'],
+    mahallas: ['Beshrabot MFY', 'Kalkonota MFY', 'Keskanterak MFY', 'Saroy MFY', 'Arabxona MFY', 'Yangiqo‘rg‘on MFY'],
+    streets: ['Beshrabot ko‘chasi', 'Mustaqillik ko‘chasi', 'Navoiy ko‘chasi'],
+    schools: buildSchools(38, [
+      'Navbahor tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+    ]),
+  },
+  'nurota': {
+    cities: ['Nurota', 'Chuya', 'Sentob', 'Temirqovuq', 'Dehibaland', 'G‘ozg‘on'],
+    mahallas: ['Chuya MFY', 'Dehibaland MFY', 'Nurota MFY', 'Sentob MFY', 'Temirqovuq MFY', 'Chashma MFY'],
+    streets: ['Chashma ko‘chasi', 'Mustaqillik ko‘chasi', 'Nurota ko‘chasi', 'Navoiy ko‘chasi'],
+    schools: buildSchools(55, [
+      'Nurota tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+    ]),
+  },
+  'qiziltepa': {
+    cities: ['Qiziltepa', 'Bo‘ston', 'G‘ardiyon', 'Vang‘ozi', 'O‘rtaqo‘rg‘on', 'Toshrabot'],
+    mahallas: ['Bo‘ston MFY', 'G‘ardiyon MFY', 'O‘rtaqo‘rg‘on MFY', 'Qiziltepa MFY', 'Vang‘ozi MFY', 'Toshrabot MFY'],
+    streets: ['O‘zbekiston ko‘chasi', 'Mustaqillik ko‘chasi', 'Qiziltepa ko‘chasi', 'Navoiy ko‘chasi'],
+    schools: buildSchools(43, [
+      'Qiziltepa tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+    ]),
+  },
+  'tomdi': {
+    cities: ['Tomdibuloq', 'Ayaqquduq', 'Keregetov', 'Shiyeli', 'Keriz'],
+    mahallas: ['Ayaqquduq MFY', 'Keregetov MFY', 'Shiyeli MFY', 'Tomdibuloq MFY', 'Keriz MFY'],
+    streets: ['Tomdibuloq ko‘chasi', 'Mustaqillik ko‘chasi', 'Abay ko‘chasi'],
+    schools: buildSchools(28, [
+      'Tomdi tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+    ]),
+  },
+  'uchquduq': {
+    cities: ['Uchquduq', 'Shalxar', 'Mingbuloq', 'Kokpatas', 'Uzunquduq'],
+    mahallas: ['Abay MFY', 'Altintov MFY', 'Do‘stlik MFY', 'Kokpatas MFY', 'Mingbuloq MFY', 'Uchquduq MFY', 'Shalxar MFY'],
+    streets: ['Mustaqillik ko‘chasi', 'Uchquduq ko‘chasi', 'Geologlar ko‘chasi'],
+    schools: buildSchools(20, [
+      'Uchquduq tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '20-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (20-IDUM)',
+    ]),
+  },
+  'xatirchi': {
+    cities: ['Yangirabot', 'Langar', 'Oltinsoy', 'Pulkan', 'Zarafshon', 'Chig‘atoy'],
+    mahallas: ['Langar MFY', 'Oltinsoy MFY', 'Pulkan MFY', 'Yangirabot MFY', 'Zarafshon MFY', 'Chig‘atoy MFY', 'Qoracha MFY'],
+    streets: ['Yangirabot ko‘chasi', 'Mustaqillik ko‘chasi', 'Pulkan ko‘chasi', 'Navoiy ko‘chasi'],
+    schools: buildSchools(89, [
+      'Xatirchi tumani ixtisoslashtirilgan maktabi (PIIMA)',
+      '1-sonli ixtisoslashtirilgan davlat umumta’lim maktabi (1-IDUM)',
+      'Xatirchi bolalar musiqa va san’at maktabi',
+    ]),
+  },
+};
