@@ -11,6 +11,7 @@ export interface OsmMarkerItem {
   ownerNick?: string;
   color: string;
   scale?: number;
+  badge?: string;
 }
 
 interface OsmFallbackMapProps {
@@ -20,6 +21,8 @@ interface OsmFallbackMapProps {
   userPos?: { lat: number; lng: number } | null;
   markers?: OsmMarkerItem[];
   selectedMarkerId?: string | null;
+  fitPoints?: Array<{ lat: number; lng: number }>;
+  fitSeq?: number;
   onMapClick?: (lat: number, lng: number) => void;
   onMarkerClick?: (id: string) => void;
   onActionExchange?: (id: string) => void;
@@ -30,6 +33,9 @@ interface LeafletLike {
   map: (el: HTMLElement, opts?: Record<string, unknown>) => any;
   tileLayer: (url: string, opts?: Record<string, unknown>) => any;
   circleMarker: (latlng: [number, number], opts?: Record<string, unknown>) => any;
+  marker?: (latlng: [number, number], opts?: Record<string, unknown>) => any;
+  divIcon?: (opts?: Record<string, unknown>) => any;
+  latLngBounds?: (pts: Array<[number, number]>) => any;
   layerGroup: () => any;
 }
 
@@ -95,6 +101,8 @@ export const OsmFallbackMap: React.FC<OsmFallbackMapProps> = ({
   userPos,
   markers = [],
   selectedMarkerId,
+  fitPoints,
+  fitSeq = 0,
   onMapClick,
   onMarkerClick,
   onActionExchange,
@@ -192,6 +200,8 @@ export const OsmFallbackMap: React.FC<OsmFallbackMapProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const lastFitSeqRef = useRef(0);
+
   useEffect(() => {
     if (!ready || !mapRef.current) return;
     try {
@@ -201,15 +211,28 @@ export const OsmFallbackMap: React.FC<OsmFallbackMapProps> = ({
     } catch {
       // ignore
     }
+    const L = window.L;
+    if (fitSeq > 0 && fitSeq !== lastFitSeqRef.current && fitPoints && fitPoints.length > 1 && L?.latLngBounds) {
+      lastFitSeqRef.current = fitSeq;
+      try {
+        const bounds = L.latLngBounds(fitPoints.map((p) => [p.lat, p.lng]));
+        mapRef.current.fitBounds(bounds, { padding: [42, 42], maxZoom: 15, animate: true });
+        return;
+      } catch {
+        // fall through
+      }
+    }
     const selected = markersRef.current.find((m) => m.id === selectedMarkerId);
     if (selected) {
       mapRef.current.setView([selected.lat, selected.lng], Math.max(mapRef.current.getZoom() || zoom, 14), {
         animate: true,
       });
     } else {
-      mapRef.current.panTo([center.lat, center.lng], { animate: true });
+      mapRef.current.setView([center.lat, center.lng], Math.max(mapRef.current.getZoom() || zoom, zoom), {
+        animate: true,
+      });
     }
-  }, [ready, center.lat, center.lng, selectedMarkerId, zoom]);
+  }, [ready, center.lat, center.lng, selectedMarkerId, zoom, fitSeq, fitPoints]);
 
   useEffect(() => {
     const L = window.L;
@@ -218,11 +241,20 @@ export const OsmFallbackMap: React.FC<OsmFallbackMapProps> = ({
     layer.clearLayers();
 
     if (userPos) {
+      L.circleMarker([userPos.lat, userPos.lng], {
+        radius: 20,
+        color: '#3b82f6',
+        weight: 1,
+        opacity: 0.35,
+        fillColor: '#3b82f6',
+        fillOpacity: 0.16,
+      }).addTo(layer);
+
       const userPin = L.circleMarker([userPos.lat, userPos.lng], {
-        radius: 9,
-        color: '#ecfeff',
+        radius: 8,
+        color: '#ffffff',
         weight: 3,
-        fillColor: '#06b6d4',
+        fillColor: '#2563eb',
         fillOpacity: 1,
       }).addTo(layer);
       userPin.bindTooltip('Sizning joylashuvingiz');
@@ -230,13 +262,25 @@ export const OsmFallbackMap: React.FC<OsmFallbackMapProps> = ({
 
     markers.forEach((m) => {
       const isSel = m.id === selectedMarkerId;
-      const pin = L.circleMarker([m.lat, m.lng], {
-        radius: isSel ? 11 : m.scale && m.scale > 1 ? 10 : 8,
-        color: '#ffffff',
-        weight: 2.5,
-        fillColor: m.color,
-        fillOpacity: 0.95,
-      }).addTo(layer);
+      let pin: any;
+      if (m.badge && L.marker && L.divIcon) {
+        const sz = isSel ? 34 : 28;
+        const icon = L.divIcon({
+          className: '',
+          iconSize: [sz, sz],
+          iconAnchor: [sz / 2, sz / 2],
+          html: `<div style="width:${sz}px;height:${sz}px;border-radius:999px;background:${m.color};color:#fff;border:2.5px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:${isSel ? 14 : 12}px;font-family:Inter,sans-serif;">${m.badge}</div>`,
+        });
+        pin = L.marker([m.lat, m.lng], { icon }).addTo(layer);
+      } else {
+        pin = L.circleMarker([m.lat, m.lng], {
+          radius: isSel ? 11 : m.scale && m.scale > 1 ? 10 : 8,
+          color: '#ffffff',
+          weight: 2.5,
+          fillColor: m.color,
+          fillOpacity: 0.95,
+        }).addTo(layer);
+      }
 
       if (m.title) {
         pin.bindTooltip(m.title);

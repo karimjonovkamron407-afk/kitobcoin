@@ -19,6 +19,7 @@ import {
   matchUzRegion,
   normalizeOwnerLocation,
   reverseGeocodeCoords,
+  searchMapPlaces,
 } from './locationUtils';
 
 declare global {
@@ -40,6 +41,7 @@ declare global {
       getLocationCoords: typeof getLocationCoords;
       matchUzRegion: typeof matchUzRegion;
       matchUzDistrict: typeof matchUzDistrict;
+      searchMapPlaces: typeof searchMapPlaces;
       getQuizDoneMap: typeof getQuizDoneMap;
     };
   }
@@ -85,6 +87,7 @@ window.__kcHelpers = {
   getLocationCoords,
   matchUzRegion,
   matchUzDistrict,
+  searchMapPlaces,
   getQuizDoneMap,
 };
 window.dispatchEvent(new CustomEvent('kc-helpers-ready'));
