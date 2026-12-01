@@ -11664,8 +11664,15 @@ window.renderNotifs = function () {
       if (selectedDistrict !== undefined) distEl.value = selectedDistrict;
       return;
     }
-    var reg = regEl ? regEl.value : '';
     var helpers = window.__kcHelpers;
+    var reg = regEl ? regEl.value : '';
+    if (!reg && selectedDistrict && helpers && helpers.inferRegionForDistrict && regEl) {
+      var inferredReg = helpers.inferRegionForDistrict(selectedDistrict);
+      if (inferredReg) {
+        regEl.value = inferredReg;
+        reg = inferredReg;
+      }
+    }
     var list = (helpers && helpers.getDistrictsForRegion) ? helpers.getDistrictsForRegion(reg) : [];
     var target = selectedDistrict
       ? ((helpers && helpers.matchUzDistrict) ? helpers.matchUzDistrict(reg, selectedDistrict) : String(selectedDistrict).trim())
@@ -11692,8 +11699,11 @@ window.renderNotifs = function () {
   };
 
   async function loadDistrictPlacesForPrefix(prefix, explicitValues) {
-    var region = ($(prefix + 'Region') && $(prefix + 'Region').value || '').trim();
-    var district = readLocField(prefix, 'District');
+    var helpers = window.__kcHelpers;
+    var rawRegion = ($(prefix + 'Region') && $(prefix + 'Region').value || '').trim();
+    var rawDistrict = readLocField(prefix, 'District');
+    var region = (helpers && helpers.matchUzRegion && rawRegion) ? helpers.matchUzRegion(rawRegion) : rawRegion;
+    var district = (helpers && helpers.matchUzDistrict && rawDistrict) ? helpers.matchUzDistrict(region, rawDistrict) : rawDistrict;
     var v = explicitValues || {};
     var keepCity = v.city !== undefined ? v.city : readLocField(prefix, 'City');
     var keepMah = v.mahalla !== undefined ? v.mahalla : readLocField(prefix, 'Mahalla');
@@ -11709,7 +11719,7 @@ window.renderNotifs = function () {
     var baseKey = region.toLowerCase() + '|' + district.toLowerCase();
     var areaKey = baseKey + '|' + cityForQuery.toLowerCase();
     var cached = placesCacheByPrefix[areaKey];
-    if (cached) {
+    if (cached && (cached.cities.length || cached.mahallas.length || cached.streets.length || cached.schools.length)) {
       populateLocSelect(prefix, 'City', cached.cities, keepCity, false);
       populateLocSelect(prefix, 'Mahalla', cached.mahallas, keepMah, false);
       populateLocSelect(prefix, 'Street', cached.streets, keepStr, false);
@@ -11720,20 +11730,20 @@ window.renderNotifs = function () {
     var seq = (placesReqSeq[prefix] || 0) + 1;
     placesReqSeq[prefix] = seq;
 
-    var baseCached = placesCacheByPrefix[baseKey] || { cities: [], mahallas: [], streets: [], schools: [] };
-    if (!cityForQuery) {
-      populateLocSelect(prefix, 'City', [], keepCity, true);
-    }
-    populateLocSelect(prefix, 'Mahalla', baseCached.mahallas || [], keepMah, true);
-    populateLocSelect(prefix, 'Street', baseCached.streets || [], keepStr, true);
-    populateLocSelect(prefix, 'School', baseCached.schools || [], keepSch, true);
+    var instant = (helpers && helpers.getInstantDistrictPlaces)
+      ? helpers.getInstantDistrictPlaces(region, district)
+      : { cities: [], mahallas: [], streets: [], schools: [] };
+    var baseCached = placesCacheByPrefix[baseKey] || instant;
+    var hasInstant = Boolean(baseCached.cities.length || baseCached.mahallas.length || baseCached.streets.length || baseCached.schools.length);
 
-    var helpers = window.__kcHelpers;
+    if (!cityForQuery) {
+      populateLocSelect(prefix, 'City', baseCached.cities || [], keepCity, !hasInstant);
+    }
+    populateLocSelect(prefix, 'Mahalla', baseCached.mahallas || [], keepMah, !hasInstant);
+    populateLocSelect(prefix, 'Street', baseCached.streets || [], keepStr, !hasInstant);
+    populateLocSelect(prefix, 'School', baseCached.schools || [], keepSch, !hasInstant);
+
     if (!helpers || !helpers.fetchDistrictPlaces) {
-      populateLocSelect(prefix, 'City', baseCached.cities || [], keepCity, false);
-      populateLocSelect(prefix, 'Mahalla', baseCached.mahallas || [], keepMah, false);
-      populateLocSelect(prefix, 'Street', baseCached.streets || [], keepStr, false);
-      populateLocSelect(prefix, 'School', baseCached.schools || [], keepSch, false);
       return;
     }
 
@@ -11768,8 +11778,15 @@ window.renderNotifs = function () {
           streets: mergeList(data.streets, baseCached.streets),
           schools: mergeList(data.schools, baseCached.schools)
         }
-      : data;
-    placesCacheByPrefix[areaKey] = merged;
+      : {
+          cities: mergeList(data.cities, instant.cities),
+          mahallas: mergeList(data.mahallas, instant.mahallas),
+          streets: mergeList(data.streets, instant.streets),
+          schools: mergeList(data.schools, instant.schools)
+        };
+    if (merged.cities.length || merged.mahallas.length || merged.streets.length || merged.schools.length) {
+      placesCacheByPrefix[areaKey] = merged;
+    }
 
     var curCity = readLocField(prefix, 'City') || keepCity;
     var curMah = readLocField(prefix, 'Mahalla') || keepMah;
@@ -11784,19 +11801,23 @@ window.renderNotifs = function () {
 
   function fillInputs(prefix, loc) {
     if (!loc) return;
+    var helpers = window.__kcHelpers;
     var matchedReg = loc.region ? matchUzRegion(loc.region) : '';
+    if (!matchedReg && loc.district && helpers && helpers.inferRegionForDistrict) {
+      matchedReg = helpers.inferRegionForDistrict(loc.district);
+    }
     if ($(prefix + 'Region') && matchedReg) {
       $(prefix + 'Region').value = matchedReg;
     }
     var curReg = ($(prefix + 'Region') && $(prefix + 'Region').value) || matchedReg || '';
-    syncDistrictSelect(prefix, loc.district || '');
-    if (loc.district && !curReg && $(prefix + 'District')) {
-      syncDistrictSelect(prefix, loc.district);
-    }
-    var cityVal = loc.city || '';
-    var mahVal = loc.mahalla ? (window.__kcHelpers ? window.__kcHelpers.cleanMahalla(loc.mahalla) : loc.mahalla) : '';
-    var strVal = loc.street || '';
-    var schVal = loc.school || '';
+    var cleanDist = loc.district
+      ? ((helpers && helpers.matchUzDistrict) ? helpers.matchUzDistrict(curReg, loc.district) : loc.district)
+      : '';
+    syncDistrictSelect(prefix, cleanDist);
+    var cityVal = loc.city ? ((helpers && helpers.cleanPlaceLabel) ? helpers.cleanPlaceLabel(loc.city) : loc.city) : '';
+    var mahVal = loc.mahalla ? ((helpers && helpers.cleanMahalla) ? helpers.cleanMahalla(loc.mahalla) : loc.mahalla) : '';
+    var strVal = loc.street ? ((helpers && helpers.cleanPlaceLabel) ? helpers.cleanPlaceLabel(loc.street) : loc.street) : '';
+    var schVal = loc.school ? ((helpers && helpers.cleanPlaceLabel) ? helpers.cleanPlaceLabel(loc.school) : loc.school) : '';
 
     if ($(prefix + 'Lat') && typeof loc.lat === 'number') $(prefix + 'Lat').value = String(loc.lat);
     if ($(prefix + 'Lng') && typeof loc.lng === 'number') $(prefix + 'Lng').value = String(loc.lng);
