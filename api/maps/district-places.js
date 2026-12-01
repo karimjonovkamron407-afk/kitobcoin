@@ -1,68 +1,17 @@
+import {
+  getBuiltInDistrictPlaces,
+  cleanPlaceLabel,
+  sortPlaceList,
+  belongsToArea,
+  isValidCityLabel,
+  isValidMahallaLabel,
+  isValidStreetLabel,
+  isValidSchoolLabel,
+} from './uz-places-data.js';
+
 const SOLUTION_ID = 'gmp_mcp_codeassist_v1_aistudio';
 const districtPlacesCache = new Map();
-const DISTRICT_PLACES_TTL_MS = 60 * 60 * 1000;
-
-function cleanPlaceLabel(raw) {
-  return String(raw || '')
-    .replace(/\s+/g, ' ')
-    .replace(/^["'«]+|["'»]+$/g, '')
-    .trim();
-}
-
-function isJunkPlaceLabel(val, region, district) {
-  if (!val || val.length < 2) return true;
-  const low = val.toLowerCase();
-  if (/^[23456789cfghjmpqrvwx]{4}\+[23456789cfghjmpqrvwx]{2,}/i.test(val)) return true;
-  if (/^\d{5,6}$/.test(val)) return true;
-  if (/unnamed\s+road/i.test(low)) return true;
-  const lowNorm = low.replace(/[‘’'`´ʼʻ]/g, "'");
-  if (
-    lowNorm === 'mahalla' ||
-    lowNorm === 'mfy' ||
-    lowNorm === 'maktab' ||
-    lowNorm === "ko'cha" ||
-    lowNorm === "o'zbekiston" ||
-    lowNorm === 'uzbekistan' ||
-    lowNorm === "mahalla fuqarolar yig'ini" ||
-    lowNorm === 'mahalla mfy' ||
-    lowNorm === 'mahalla guzari' ||
-    lowNorm === 'guzar'
-  ) {
-    return true;
-  }
-  const norm = (s) =>
-    String(s || '')
-      .toLowerCase()
-      .replace(/[‘’'`´ʼ]/g, '')
-      .replace(/\b(tumani|shahri|viloyati|respublikasi)\b/g, '')
-      .trim();
-  if (region && norm(val) === norm(region)) return true;
-  if (district && norm(val) === norm(district)) return true;
-  return false;
-}
-
-function sortPlaceList(items, numericFirst = false) {
-  const seen = new Set();
-  const unique = [];
-  for (const raw of items) {
-    const cleaned = cleanPlaceLabel(raw);
-    if (!cleaned) continue;
-    const key = cleaned.toLowerCase().replace(/[‘’'`´ʼ]/g, "'");
-    if (seen.has(key)) continue;
-    seen.add(key);
-    unique.push(cleaned);
-  }
-  return unique.sort((a, b) => {
-    if (numericFirst) {
-      const na = a.match(/^(\d+)/);
-      const nb = b.match(/^(\d+)/);
-      if (na && nb) return Number(na[1]) - Number(nb);
-      if (na) return -1;
-      if (nb) return 1;
-    }
-    return a.localeCompare(b, 'uz');
-  });
-}
+const DISTRICT_PLACES_TTL_MS = 6 * 60 * 60 * 1000;
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -80,6 +29,7 @@ export default async function handler(req, res) {
 
   const region = typeof body.region === 'string' ? body.region.trim() : '';
   const district = typeof body.district === 'string' ? body.district.trim() : '';
+  const city = typeof body.city === 'string' ? body.city.trim() : '';
   const lat = Number(body.lat);
   const lng = Number(body.lng);
 
@@ -87,24 +37,28 @@ export default async function handler(req, res) {
     return res.status(200).json({ cities: [], mahallas: [], streets: [], schools: [] });
   }
 
-  const cacheKey = `${region.toLowerCase()}|${district.toLowerCase()}`;
+  const cacheKey = `${region.toLowerCase()}|${district.toLowerCase()}|${city.toLowerCase()}`;
   const cached = districtPlacesCache.get(cacheKey);
   if (cached && Date.now() - cached.ts < DISTRICT_PLACES_TTL_MS) {
     return res.status(200).json({ ...cached.data, cached: true });
   }
 
-  const cities = [];
-  const mahallas = [];
-  const streets = [];
-  const schools = [];
+  const builtIn = getBuiltInDistrictPlaces(region, district);
+  const cities = [...builtIn.cities];
+  const mahallas = [...builtIn.mahallas];
+  const streets = [...builtIn.streets];
+  const schools = [...builtIn.schools];
 
-  if (region === 'Toshkent shahri') {
+  const isTashkentCity = region.toLowerCase().includes('toshkent shah');
+
+  if (isTashkentCity) {
     cities.push('Toshkent');
   } else if (district && /shahri$/i.test(district)) {
     cities.push(district.replace(/\s+shahri$/i, '').trim());
   }
+  if (city && !isTashkentCity) cities.push(city);
 
-  const areaLabel = [district, region, "O'zbekiston"].filter(Boolean).join(', ');
+  const areaLabel = [city, district, region, "O'zbekiston"].filter(Boolean).join(', ');
   const apiKey = (
     process.env.VITE_GOOGLE_MAPS_API_KEY ||
     process.env.GOOGLE_MAPS_API_KEY ||
@@ -112,155 +66,185 @@ export default async function handler(req, res) {
   ).trim();
   let quotaHit = false;
 
-  const runPlacesSearch = async (textQuery) => {
+  const runPlacesSearch = async (textQuery, maxPages = 2) => {
     if (!apiKey || apiKey === 'MY_GOOGLE_MAPS_API_KEY') return [];
-    const payloadBody = {
-      textQuery,
-      languageCode: 'uz',
-      regionCode: 'uz',
-      pageSize: 20,
-    };
-    if (Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0)) {
-      payloadBody.locationBias = {
-        circle: {
-          center: { latitude: lat, longitude: lng },
-          radius: 20000.0,
-        },
+    const collected = [];
+    let pageToken;
+
+    for (let page = 0; page < maxPages; page++) {
+      const payloadBody = {
+        textQuery,
+        languageCode: 'uz',
+        regionCode: 'uz',
+        pageSize: 20,
       };
-    }
-    try {
-      const r = await fetch('https://places.googleapis.com/v1/places:searchText', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Goog-Api-Key': apiKey,
-          'X-Goog-Maps-Solution-ID': SOLUTION_ID,
-          'X-Goog-FieldMask': 'places.displayName,places.formattedAddress,places.addressComponents,places.types',
-        },
-        body: JSON.stringify(payloadBody),
-      });
-      const data = await r.json().catch(() => ({}));
-      if (r.status === 429 || data?.error?.status === 'RESOURCE_EXHAUSTED') {
-        quotaHit = true;
-        return [];
+      if (pageToken) payloadBody.pageToken = pageToken;
+      if (Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0)) {
+        payloadBody.locationBias = {
+          circle: {
+            center: { latitude: lat, longitude: lng },
+            radius: isTashkentCity ? 7000.0 : 20000.0,
+          },
+        };
       }
-      return Array.isArray(data.places) ? data.places : [];
-    } catch {
-      return [];
+      try {
+        const r = await fetch('https://places.googleapis.com/v1/places:searchText', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Goog-Api-Key': apiKey,
+            'X-Goog-Maps-Solution-ID': SOLUTION_ID,
+            'X-Goog-FieldMask':
+              'places.displayName,places.formattedAddress,places.addressComponents,places.types,nextPageToken',
+          },
+          body: JSON.stringify(payloadBody),
+        });
+        const data = await r.json().catch(() => ({}));
+        if (r.status === 429 || data?.error?.status === 'RESOURCE_EXHAUSTED') {
+          quotaHit = true;
+          break;
+        }
+        if (Array.isArray(data.places)) {
+          collected.push(...data.places);
+        }
+        if (!data.nextPageToken || !Array.isArray(data.places) || data.places.length < 15) {
+          break;
+        }
+        pageToken = data.nextPageToken;
+      } catch {
+        break;
+      }
     }
+    return collected;
   };
 
   const collectAddressComponents = (item) => {
+    if (!belongsToArea(item.formattedAddress, item.addressComponents, region, district)) return;
     for (const c of item.addressComponents || []) {
       const types = c.types || [];
       const txt = cleanPlaceLabel(c.longText || c.shortText);
-      if (!txt || isJunkPlaceLabel(txt, region, district)) continue;
+      if (!txt) continue;
       if (types.includes('locality')) {
-        cities.push(txt);
+        if (!isTashkentCity && isValidCityLabel(txt, region, district)) cities.push(txt);
       } else if (
         types.includes('sublocality') ||
         types.includes('sublocality_level_1') ||
         types.includes('sublocality_level_2') ||
         types.includes('neighborhood')
       ) {
-        mahallas.push(txt);
+        if (isValidMahallaLabel(txt, region, district)) mahallas.push(txt);
       } else if (types.includes('route')) {
-        streets.push(txt);
+        if (isValidStreetLabel(txt, region, district)) streets.push(txt);
       }
     }
   };
 
-  if (apiKey && apiKey !== 'MY_GOOGLE_MAPS_API_KEY') {
-    const [mahallaRes, streetRes, schoolRes, cityRes] = await Promise.all([
-      runPlacesSearch(`mahalla MFY, ${areaLabel}`),
-      runPlacesSearch(`ko'chasi, ${areaLabel}`),
-      runPlacesSearch(`maktab, ${areaLabel}`),
-      runPlacesSearch(`qishloq shaharcha, ${areaLabel}`),
-    ]);
+  const osmQuery = async (q) => {
+    try {
+      const u = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=40&countrycodes=uz&accept-language=uz,ru,en&q=${encodeURIComponent(q)}`;
+      const r = await fetch(u, {
+        headers: { 'User-Agent': 'KitobCoin/1.0 (https://kitobcoin.vercel.app)', Accept: 'application/json' },
+        signal: AbortSignal.timeout(4500),
+      });
+      if (!r.ok) return [];
+      const arr = await r.json().catch(() => []);
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  };
 
-    for (const item of mahallaRes) {
-      collectAddressComponents(item);
-      const name = cleanPlaceLabel(item.displayName?.text);
-      if (name && !isJunkPlaceLabel(name, region, district)) mahallas.push(name);
+  const placesTask =
+    apiKey && apiKey !== 'MY_GOOGLE_MAPS_API_KEY'
+      ? Promise.all([
+          runPlacesSearch(`mahalla MFY, ${areaLabel}`, 3),
+          runPlacesSearch(`mahalla fuqarolar yig'ini, ${areaLabel}`, 2),
+          runPlacesSearch(`ko'chasi, ${areaLabel}`, 3),
+          runPlacesSearch(`ulitsa street shoh ko'chasi, ${areaLabel}`, 2),
+          runPlacesSearch(`maktab, ${areaLabel}`, 3),
+          runPlacesSearch(`umumiy o'rta ta'lim maktabi, ${areaLabel}`, 2),
+          runPlacesSearch(`ixtisoslashtirilgan maktab IDUM litsey gimnaziya, ${areaLabel}`, 2),
+          isTashkentCity ? Promise.resolve([]) : runPlacesSearch(`qishloq shaharcha QFY, ${areaLabel}`, 2),
+        ])
+      : Promise.resolve([[], [], [], [], [], [], [], []]);
+
+  const osmTask = Promise.all([
+    osmQuery(`mahalla, ${areaLabel}`),
+    osmQuery(`ko'cha, ${areaLabel}`),
+    osmQuery(`maktab, ${areaLabel}`),
+    isTashkentCity ? Promise.resolve([]) : osmQuery(`qishloq, ${areaLabel}`),
+  ]);
+
+  const [placesResults, osmResults] = await Promise.all([placesTask, osmTask]);
+  const [mahRes1, mahRes2, strRes1, strRes2, schRes1, schRes2, schRes3, cityRes] = placesResults;
+  const [osmMah, osmStr, osmSch, osmCity] = osmResults;
+
+  for (const item of [...mahRes1, ...mahRes2]) {
+    if (!belongsToArea(item.formattedAddress, item.addressComponents, region, district)) continue;
+    collectAddressComponents(item);
+    const name = cleanPlaceLabel(item.displayName?.text);
+    if (isValidMahallaLabel(name, region, district)) mahallas.push(name);
+  }
+  for (const item of [...strRes1, ...strRes2]) {
+    if (!belongsToArea(item.formattedAddress, item.addressComponents, region, district)) continue;
+    collectAddressComponents(item);
+    const name = cleanPlaceLabel(item.displayName?.text);
+    if (
+      isValidStreetLabel(name, region, district) &&
+      (/ko['‘`’]?cha|prospekt|avenue|street|tor\b|berk\b|mavze|shoh|yo['‘`’]?li|xiyobon|daha|massiv|guzar/i.test(name) ||
+        (item.types || []).includes('route'))
+    ) {
+      streets.push(name);
     }
-    for (const item of streetRes) {
-      collectAddressComponents(item);
-      const name = cleanPlaceLabel(item.displayName?.text);
-      if (name && !isJunkPlaceLabel(name, region, district)) {
-        if (/ko['‘`’]?cha|prospekt|avenue|street|st\b|tor\b|mavze|shoh/i.test(name) || (item.types || []).includes('route')) {
-          streets.push(name);
-        }
-      }
-    }
-    for (const item of schoolRes) {
-      collectAddressComponents(item);
-      const name = cleanPlaceLabel(item.displayName?.text);
-      if (!name || isJunkPlaceLabel(name, region, district)) continue;
-      const low = name.toLowerCase();
-      if (/(vazirli|boshqarma|hokimiyat)/i.test(low) && !/maktab|litsey|gimnaz/i.test(low)) continue;
-      const types = item.types || [];
-      if (
-        types.includes('school') ||
+  }
+  for (const item of [...schRes1, ...schRes2, ...schRes3]) {
+    if (!belongsToArea(item.formattedAddress, item.addressComponents, region, district)) continue;
+    collectAddressComponents(item);
+    const name = cleanPlaceLabel(item.displayName?.text);
+    const types = item.types || [];
+    if (
+      isValidSchoolLabel(name, region, district) &&
+      (types.includes('school') ||
         types.includes('secondary_school') ||
         types.includes('primary_school') ||
-        /maktab|litsey|gimnaz|idum|shkola|школа|school|\d+\s*-/i.test(low)
-      ) {
-        schools.push(name);
-      }
+        /maktab|litsey|gimnaz|idum|imi|ixtisos|internat|prezident|ijod|school|\d+\s*-/i.test(name))
+    ) {
+      schools.push(name);
     }
-    for (const item of cityRes) {
-      collectAddressComponents(item);
-      const name = cleanPlaceLabel(item.displayName?.text);
-      if (name && !isJunkPlaceLabel(name, region, district)) {
-        const types = item.types || [];
-        if (
-          types.includes('locality') ||
-          types.includes('administrative_area_level_3') ||
-          types.includes('sublocality') ||
-          /qishloq|shahar|shaharcha|poselka|ovul/i.test(name)
-        ) {
-          cities.push(name);
-        }
-      }
+  }
+  for (const item of cityRes) {
+    if (isTashkentCity || !belongsToArea(item.formattedAddress, item.addressComponents, region, district)) continue;
+    collectAddressComponents(item);
+    const name = cleanPlaceLabel(item.displayName?.text);
+    const types = item.types || [];
+    if (
+      isValidCityLabel(name, region, district) &&
+      (types.includes('locality') ||
+        types.includes('administrative_area_level_3') ||
+        /qishloq|shahar|shaharcha|poselka|ovul/i.test(name))
+    ) {
+      cities.push(name);
     }
   }
 
-  if (!schools.length && !streets.length && !mahallas.length && !quotaHit) {
-    const osmQuery = async (q) => {
-      try {
-        const u = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=15&countrycodes=uz&accept-language=uz,ru,en&q=${encodeURIComponent(q)}`;
-        const r = await fetch(u, {
-          headers: { 'User-Agent': 'KitobCoin/1.0 (https://kitobcoin.vercel.app)', Accept: 'application/json' },
-        });
-        if (!r.ok) return [];
-        const arr = await r.json().catch(() => []);
-        return Array.isArray(arr) ? arr : [];
-      } catch {
-        return [];
-      }
-    };
-
-    const [osmMah, osmStr, osmSch] = await Promise.all([
-      osmQuery(`mahalla, ${areaLabel}`),
-      osmQuery(`ko'cha, ${areaLabel}`),
-      osmQuery(`maktab, ${areaLabel}`),
-    ]);
-
-    for (const row of osmMah) {
-      const a = row.address || {};
-      if (a.city || a.town || a.village) cities.push(a.city || a.town || a.village);
-      const m = row.name || a.neighbourhood || a.suburb || a.quarter || '';
-      if (m && !isJunkPlaceLabel(m, region, district)) mahallas.push(m);
-    }
-    for (const row of osmStr) {
-      const a = row.address || {};
-      const st = row.name || a.road || '';
-      if (st && !isJunkPlaceLabel(st, region, district)) streets.push(st);
-    }
-    for (const row of osmSch) {
-      const sc = row.name || (row.display_name ? row.display_name.split(',')[0] : '');
-      if (sc && !isJunkPlaceLabel(sc, region, district)) schools.push(sc);
-    }
+  for (const row of [...osmMah, ...osmCity]) {
+    if (row.display_name && !belongsToArea(row.display_name, null, region, district)) continue;
+    const a = row.address || {};
+    const cName = cleanPlaceLabel(a.city || a.town || a.village || a.hamlet || '');
+    if (!isTashkentCity && isValidCityLabel(cName, region, district)) cities.push(cName);
+    const m = cleanPlaceLabel(row.name || a.neighbourhood || a.suburb || a.quarter || '');
+    if (isValidMahallaLabel(m, region, district)) mahallas.push(m);
+  }
+  for (const row of osmStr) {
+    if (row.display_name && !belongsToArea(row.display_name, null, region, district)) continue;
+    const a = row.address || {};
+    const st = cleanPlaceLabel(row.name || a.road || '');
+    if (isValidStreetLabel(st, region, district)) streets.push(st);
+  }
+  for (const row of osmSch) {
+    if (row.display_name && !belongsToArea(row.display_name, null, region, district)) continue;
+    const sc = cleanPlaceLabel(row.name || (row.display_name ? row.display_name.split(',')[0] : ''));
+    if (isValidSchoolLabel(sc, region, district)) schools.push(sc);
   }
 
   if (quotaHit && !schools.length && !streets.length && !mahallas.length) {
@@ -275,10 +259,10 @@ export default async function handler(req, res) {
   }
 
   const result = {
-    cities: sortPlaceList(cities).slice(0, 40),
-    mahallas: sortPlaceList(mahallas).slice(0, 50),
-    streets: sortPlaceList(streets).slice(0, 50),
-    schools: sortPlaceList(schools, true).slice(0, 60),
+    cities: sortPlaceList(cities).slice(0, 200),
+    mahallas: sortPlaceList(mahallas).slice(0, 350),
+    streets: sortPlaceList(streets).slice(0, 350),
+    schools: sortPlaceList(schools, true).slice(0, 350),
   };
 
   if (result.cities.length || result.mahallas.length || result.streets.length || result.schools.length) {
